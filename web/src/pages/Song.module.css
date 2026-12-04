@@ -1,0 +1,67 @@
+/* Song (Figma 7v2, 1.12) */
+.cover {
+  display: block;
+  width: 72px;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.filters {
+  margin-bottom: var(--space-5);
+}
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 220px));
+  gap: var(--space-4);
+}
+@media (max-width: 700px) {
+  .kpis {
+    grid-template-columns: 1fr;
+  }
+}
+/* Product/Mono large, at the KPI size */
+.value {
+  font-family: var(--font-mono);
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -1px;
+  line-height: 1.1;
+}
+.note {
+  margin-top: var(--space-2);
+  font-size: 0.75rem;
+  color: var(--dusk);
+}
+.section {
+  margin-top: var(--space-4);
+}
+.slots {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+.slots th {
+  padding: var(--space-2) var(--space-3);
+  background: var(--raised);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: left;
+  text-transform: uppercase;
+  color: var(--secondary);
+}
+.slots td {
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--divider);
+}
+.slots a {
+  color: var(--text);
+  text-decoration: none;
+}
+.slots a:hover {
+  color: var(--rain);
+  text-decoration: underline;
+}
+.num {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+}

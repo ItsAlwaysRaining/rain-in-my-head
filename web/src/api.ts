@@ -565,3 +565,31 @@ export const fetchTopSongs = (p: { artist_keys: string[]; preset?: Preset; start
     end: p.end,
     per_artist: p.per_artist === undefined ? undefined : String(p.per_artist),
   });
+
+export type Song =
+  | { found: false }
+  | {
+      found: true;
+      range: SlotRange;
+      range_label: string;
+      track_key: string;
+      name: string;
+      artist: string;
+      artist_key: string;
+      album: string | null;
+      thumb: string | null;
+      plays: number;
+      /** Change vs. the previous period of equal length, null when there's no earlier data */
+      plays_delta: number | null;
+      all_time_plays: number;
+      first_played: string;
+      genre: string | null;
+      /** Rank among songs of its artist's top genre in the range */
+      rank: number | null;
+      minutes: number;
+      minutes_per_play: number;
+      monthly: MonthPlays[];
+      slots: { day: string; hour: number; plays: number; share: number }[];
+    };
+
+export const fetchSong = (p: { track?: string; preset?: Preset; start?: string; end?: string }) => getJson<Song>("/api/song", { ...p });

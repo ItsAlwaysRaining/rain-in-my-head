@@ -44,6 +44,8 @@ export const PAGE_KEYS = {
   "/browse/artist": "artist",
   "/browse/when-you-listen": "slot",
   "/browse/mainstream": "mainstream",
+  // The Song page is part of the Artist drill-down, so the same key opens it.
+  "/browse/song": "artist",
   "/recipes": "playlists",
   "/generate": "playlists",
   "/dig-deep": "analyst",
@@ -62,6 +64,7 @@ const PAGES: Record<string, string> = {
   "/browse/artist": "Artist",
   "/browse/when-you-listen": "When you listen",
   "/browse/mainstream": "Mainstream vs. niche",
+  "/browse/song": "Song",
   "/owner/visitors": "Visitors",
   "/storm": "Storm",
   "/login": "Log in",

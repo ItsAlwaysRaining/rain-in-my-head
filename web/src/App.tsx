@@ -19,6 +19,7 @@ import NewArtists from "./pages/NewArtists";
 import Overview from "./pages/Overview";
 import { Generate } from "./pages/Placeholders";
 import Slot from "./pages/Slot";
+import Song from "./pages/Song";
 import Playlists from "./pages/Playlists";
 import Storm from "./pages/Storm";
 import Visitors from "./pages/Visitors";
@@ -228,6 +229,7 @@ function Shell() {
               <Route path="/browse/genre" element={<RequireAccess page="genre"><Genre /></RequireAccess>} />
               <Route path="/browse/artist" element={<RequireAccess page="artist"><Artist /></RequireAccess>} />
               <Route path="/browse/when-you-listen" element={<RequireAccess page="slot"><Slot /></RequireAccess>} />
+              <Route path="/browse/song" element={<RequireAccess page="artist"><Song /></RequireAccess>} />
               <Route path="/browse/mainstream" element={<RequireAccess page="mainstream"><Mainstream /></RequireAccess>} />
               <Route path="/recipes" element={<RequireAccess page="playlists"><Playlists /></RequireAccess>} />
               <Route path="/generate" element={<Generate />} />
