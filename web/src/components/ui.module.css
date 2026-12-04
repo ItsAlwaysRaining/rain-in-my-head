@@ -1,8 +1,8 @@
-/* Card (Elevation/Raised) */
+/* Card (Figma 7v2 Cards & banners): HUD-dark panel with a hairline border. */
 .card {
-  background: var(--surface);
+  background: var(--hud);
+  border: 1px solid var(--divider);
   border-radius: var(--radius);
-  box-shadow: var(--shadow-raised);
   padding: var(--space-5);
   min-width: 0;
 }
@@ -27,23 +27,26 @@
 /* KPI */
 .kpi {
   min-width: 0;
-  background: var(--surface);
+  background: var(--hud);
+  border: 1px solid var(--divider);
   border-radius: var(--radius);
-  box-shadow: var(--shadow-raised);
   padding: var(--space-4) var(--space-5);
 }
+/* Product/Overline: Syne Bold 13 */
 .kpiLabel {
   font-size: 0.8125rem;
-  font-weight: 400;
+  font-weight: 700;
 }
-/* KPI value: Lexend Medium 32 */
+/* Product/Mono large: Atkinson Hyperlegible Mono ExtraBold, scaled to 32 for the KPI row */
 .kpiValue {
+  font-family: var(--font-mono);
   font-size: 2rem;
-  font-weight: 500;
-  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -1px;
+  line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
-/* Delta pill: Lexend Regular 12.8 */
+/* Delta pill: Product/Caption */
 .delta {
   display: inline-block;
   margin-top: var(--space-1);
@@ -80,11 +83,12 @@
   border-bottom: 2px solid transparent;
 }
 .tab:hover {
-  color: var(--night-strong);
+  color: var(--rain-bright);
 }
 .tabActive {
-  color: var(--night);
-  border-bottom-color: var(--night);
+  color: var(--rain);
+  font-weight: 700;
+  border-bottom-color: var(--rain);
 }
 .tabPanel {
   padding-top: var(--space-5);
@@ -96,10 +100,10 @@
   flex-direction: column;
   min-width: 0;
 }
-/* Label semibold: Lexend SemiBold 15 */
+/* Product/Label: Syne Bold 16 */
 .fieldLabel {
-  font-size: 0.9375rem;
-  font-weight: 600;
+  font-size: 1rem;
+  font-weight: 700;
   padding: 0;
   margin-bottom: var(--space-2);
 }
@@ -110,23 +114,26 @@
   flex-wrap: wrap;
   gap: var(--space-2);
 }
+/* Filter chips (Figma 7v2 Breadcrumbs & filters): Product/Control; selected = Rain fill, dark text. */
 .chip,
 .chipOn {
   border-radius: 999px;
-  padding: var(--space-1) var(--space-3);
-  font-size: 0.8125rem;
+  padding: 6px var(--space-4);
+  font-size: 0.875rem;
+  font-weight: 600;
   cursor: pointer;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  box-shadow: var(--shadow-raised);
+  border: 1px solid var(--border);
+  background: transparent;
 }
 .chip:hover {
-  border-color: var(--night);
+  border-color: var(--rain);
+  color: var(--rain-bright);
 }
 .chipOn {
-  background: var(--night-soft);
-  border-color: var(--night);
-  font-weight: 600;
+  background: var(--rain);
+  border-color: var(--rain);
+  color: var(--page);
+  font-weight: 700;
 }
 
 /* Segmented (Scrobbles / Hours) */
@@ -185,30 +192,32 @@
 }
 
 /* Buttons */
+/* Buttons (Figma 7v2 Buttons): Product/Control. Primary = Rain fill with dark text; secondary = HUD with a border. */
 .primary,
 .secondary {
   border-radius: 6px;
-  padding: var(--space-1) var(--space-3);
+  padding: 10px var(--space-4);
   font-size: 0.875rem;
   font-weight: 600;
+  line-height: 1.25;
   cursor: pointer;
   white-space: nowrap;
-  box-shadow: var(--shadow-raised);
 }
 .primary {
-  background: var(--night);
+  background: var(--rain);
   color: var(--page);
-  border: 1px solid var(--night);
+  border: 1px solid var(--rain);
 }
 .primary:hover {
-  background: var(--night-strong);
+  background: var(--rain-bright);
+  border-color: var(--rain-bright);
 }
 .secondary {
-  background: var(--surface);
-  border: 1px solid var(--line);
+  background: var(--hud);
+  border: 1px solid var(--border);
 }
 .secondary:hover {
-  border-color: var(--night);
+  border-color: var(--text);
 }
 /* ButtonLink: an <a> doesn't get the button resets in theme.css. */
 a.primary,
@@ -231,9 +240,11 @@ a.secondary {
   border-radius: var(--radius);
   font-size: 0.9375rem;
 }
+/* Info banner (Figma 7v2 Cards & banners): Rain surface, Rain-muted border. */
 .info {
-  background: var(--surface);
-  color: var(--night-strong);
+  background: var(--rain-surface);
+  border: 1px solid var(--rain-muted);
+  color: var(--text);
 }
 .success {
   background: var(--rain-surface);
@@ -253,8 +264,8 @@ a.secondary {
   list-style: none;
   margin: 0;
   padding: 0;
-  font-size: 0.8125rem;
-  font-weight: 400;
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 .breadcrumbs li + li::before {
   content: "›";
@@ -269,7 +280,7 @@ a.secondary {
   text-decoration: underline;
 }
 .breadcrumbs span {
-  color: var(--text-muted);
+  color: var(--text);
 }
 
 .back {

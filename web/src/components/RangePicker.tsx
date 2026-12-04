@@ -2,7 +2,8 @@
 // (openspec/specs/dashboard-overview, openspec/specs/genre-page).
 import { useState } from "react";
 import type { Preset } from "../api";
-import { Button, ChipGroup } from "./ui";
+import { CalendarPopover } from "./Calendar";
+import { ChipGroup } from "./ui";
 import styles from "./RangePicker.module.css";
 
 export const PRESETS: Record<Preset, string> = {
@@ -50,43 +51,16 @@ export function RangePicker({
         }}
       />
       {draft && shown && (
-        <div className={styles.customPopup} role="dialog" aria-label="Custom date range" onKeyDown={(e) => e.key === "Escape" && setDraft(null)}>
-          <div className={styles.dates}>
-            <label>
-              From
-              <input
-                type="date"
-                autoFocus
-                value={draft.start}
-                min={shown.data_first}
-                max={draft.end}
-                onChange={(e) => e.target.value && setDraft({ ...draft, start: e.target.value })}
-              />
-            </label>
-            <label>
-              To
-              <input
-                type="date"
-                value={draft.end}
-                min={draft.start}
-                max={shown.data_last}
-                onChange={(e) => e.target.value && setDraft({ ...draft, end: e.target.value })}
-              />
-            </label>
-          </div>
-          <div className={styles.popupActions}>
-            <Button onClick={() => setDraft(null)}>Cancel</Button>
-            <Button
-              variant="primary"
-              onClick={() => {
-                onChange("custom", draft.start, draft.end);
-                setDraft(null);
-              }}
-            >
-              Apply
-            </Button>
-          </div>
-        </div>
+        <CalendarPopover
+          value={draft}
+          min={shown.data_first}
+          max={shown.data_last}
+          onCancel={() => setDraft(null)}
+          onApply={(r) => {
+            onChange("custom", r.start, r.end);
+            setDraft(null);
+          }}
+        />
       )}
     </div>
   );

@@ -75,7 +75,7 @@ export default function NewArtists() {
                   rows={rows}
                   columns={artistColumns()}
                   maxHeight={640}
-                  onRowClick={(a) => navigate(`/dashboards/artist?${new URLSearchParams({ artist: a.artist_key, start: list.start, end: list.end })}`)}
+                  onRowClick={(a) => navigate(`/browse/artist?${new URLSearchParams({ artist: a.artist_key, start: list.start, end: list.end })}`)}
                 />
                 <p className="caption">
                   Showing {formatCount(rows.length)} artists, most played first. Click an artist to see your songs by them.

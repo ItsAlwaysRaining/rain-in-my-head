@@ -133,7 +133,7 @@ function OverviewBody({
   const periodName = selected && (data.grain === "week" ? `the week of ${selected}` : selected);
   // A selected period or a Custom range opens as Custom dates; a preset opens with the same chip.
   const openGenre = (genre: string) =>
-    navigate(`/dashboards/genre?${new URLSearchParams(selected || preset === "custom" ? { genre, preset: "custom", start, end } : { genre, preset })}`);
+    navigate(`/browse/genre?${new URLSearchParams(selected || preset === "custom" ? { genre, preset: "custom", start, end } : { genre, preset })}`);
 
   return (
     <div className={loading ? styles.loading : undefined}>
@@ -172,7 +172,7 @@ function OverviewBody({
                     rows={data.top.artists}
                     columns={topColumns("Artist")}
                     maxHeight={420}
-                    onRowClick={(artist) => navigate(`/dashboards/artist?${new URLSearchParams({ artist: artist.artist_key, start, end })}`)}
+                    onRowClick={(artist) => navigate(`/browse/artist?${new URLSearchParams({ artist: artist.artist_key, start, end })}`)}
                   />
                 ),
               },
@@ -204,7 +204,7 @@ function OverviewBody({
           <VegaChart
             spec={heatSpec}
             onSelect={(v) =>
-              v && navigate(`/dashboards/slot?${new URLSearchParams({ day: String((v.weekday as string[])[0]), hour: String((v.hour as number[])[0]), start, end })}`)
+              v && navigate(`/browse/when-you-listen?${new URLSearchParams({ day: String((v.weekday as string[])[0]), hour: String((v.hour as number[])[0]), start, end })}`)
             }
           />
           <p className="caption">
@@ -212,7 +212,7 @@ function OverviewBody({
           </p>
         </Card>
         <Card title={`New artists per ${data.inner_grain}`}>
-          <VegaChart spec={newSpec} onSelect={(v) => v && navigate(`/dashboards/new-artists?month=${monthOf((v.start as unknown[])[0])}`)} />
+          <VegaChart spec={newSpec} onSelect={(v) => v && navigate(`/browse/new-finds?month=${monthOf((v.start as unknown[])[0])}`)} />
           <p className="caption">{percent(data.new_share)} of plays in this range were artists you first heard that same year.</p>
           <p className="caption">Click a point to see the artists you found that month.</p>
         </Card>
@@ -251,7 +251,7 @@ function OverviewBody({
           <Card title="Mainstream vs. niche (artist's Last.fm listeners)">
             <VegaChart
               spec={bucketSpec}
-              onSelect={(v) => v && navigate(`/dashboards/mainstream?${new URLSearchParams({ bucket: String((v.bucket as string[])[0]), start, end })}`)}
+              onSelect={(v) => v && navigate(`/browse/mainstream?${new URLSearchParams({ bucket: String((v.bucket as string[])[0]), start, end })}`)}
             />
             <p className="caption">Share of your plays by the artist's global listener count. Click a bar to see those artists.</p>
           </Card>

@@ -45,7 +45,7 @@ export default function Artist() {
         {query.error ? (
           <ErrorState error={query.error} />
         ) : (
-          <Notice>No plays found for this artist. Open one from the New artists page in Dashboards.</Notice>
+          <Notice>No plays found for this artist. Open one from the New finds page in Browse.</Notice>
         )}
       </>
     );

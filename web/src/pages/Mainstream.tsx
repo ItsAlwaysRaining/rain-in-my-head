@@ -59,7 +59,7 @@ export function Mainstream() {
           rows={data.artists.slice(0, TOP)}
           columns={columns}
           maxHeight={640}
-          onRowClick={(artist) => navigate(`/dashboards/artist?${new URLSearchParams({ artist: artist.artist_key, start: data.start ?? "", end: data.end ?? "" })}`)}
+          onRowClick={(artist) => navigate(`/browse/artist?${new URLSearchParams({ artist: artist.artist_key, start: data.start ?? "", end: data.end ?? "" })}`)}
         />
         {data.artists.length > TOP && (
           <p className="caption">
