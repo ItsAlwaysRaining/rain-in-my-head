@@ -240,7 +240,7 @@ One-off steps on a machine with an existing clone:
 
 Every page of the TypeScript app is designed in Figma before it's built.
 
-- [Rain in My Head: Design process](https://www.figma.com/design/1rbbEne7pW8oA2JCNmjhrm) (Figma). Pages: 0 Cover, 1 Research, 2 Wireframes, 3 Prototype, 4 Visual design and 5 States. Its Color and Spacing variables and text styles mirror `web/src/theme.css`, so a token change goes in both places.
+- [Rain in My Head: Design process](https://www.figma.com/design/1rbbEne7pW8oA2JCNmjhrm) (Figma). The current product design is the page **7v2 prototype_product**; its Product variables and text styles mirror `web/src/theme.css` and `.streamlit/config.toml`, so a token change goes in all three places.
 - [Design reference](https://claude.ai/artifact/SYxFoSaCHYddYzBtnAKT1M): the palette, type, spacing, writing rules and interaction states on one page.
 
 The Figma file is public: anyone with the link can view it. The About page links to it too.

@@ -1,6 +1,7 @@
 // Pages from the Figma prototype that aren't built yet. Each shows what's planned and links to the
 // GitHub issue that tracks it (specs/005-prototype-redesign, data-model.md).
 import { ComingSoon } from "../components/ComingSoon";
+import { Link } from "react-router";
 import { PageHeader } from "../components/ui";
 
 /** The AI playlist's Coming soon card, shown on the AI page and on the Playlist Generator's AI tab. */
@@ -13,11 +14,16 @@ export function AiPlaylistComingSoon() {
   );
 }
 
-export function Ai() {
+/** Generate Playlist (Figma 7v2, 4.01–4.10): the list you build from Browse and Recipes. Until #99 lands,
+ *  recipes still preview and send from the Recipes page. */
+export function Generate() {
   return (
     <>
-      <PageHeader title="AI" />
-      <AiPlaylistComingSoon />
+      <PageHeader title="Generate Playlist" />
+      <ComingSoon title="Build one playlist from everywhere" issue={99}>
+        Add songs from any Browse page or recipe, review them here, remove what doesn't fit, and send up to 200 tracks to Spotify in one go. For now, make
+        a playlist from <Link to="/recipes">Recipes</Link>.
+      </ComingSoon>
     </>
   );
 }
