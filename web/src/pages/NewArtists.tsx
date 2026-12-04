@@ -8,7 +8,7 @@ import { useNavigate, useSearchParams } from "react-router";
 import { fetchOverview, NO_ART, type OverviewFull } from "../api";
 import { artistColumns } from "../components/columns";
 import { DataTable } from "../components/DataTable";
-import { BackLink, ErrorState, Loading, Notice, PageHeader } from "../components/ui";
+import { BackLink, Card, ErrorState, Loading, Notice, PageHeader } from "../components/ui";
 import { formatCount } from "../format";
 import styles from "./NewArtists.module.css";
 
@@ -40,7 +40,7 @@ export default function NewArtists() {
   return (
     <>
       <BackLink />
-      <PageHeader title={`New artists${list ? ` · ${list.label}` : ""}`}>
+      <PageHeader title={`New artists${list ? ` · ${list.label}` : ""}`} help="Artists you played for the first time in this month, most played first. Click one to see your songs by them.">
         {list ? `${formatCount(rows.length)} artists you played for the first time in ${list.label}` : " "}
       </PageHeader>
 
@@ -63,8 +63,7 @@ export default function NewArtists() {
             </select>
           </label>
 
-          <section className={`${styles.list} ${month.isFetching ? styles.loading : ""}`}>
-            <h3>Artists</h3>
+          <Card title="Artists" range={list?.label} className={`${styles.list} ${month.isFetching ? styles.loading : ""}`}>
             {!list ? (
               <Loading />
             ) : rows.length === 0 ? (
@@ -77,12 +76,10 @@ export default function NewArtists() {
                   maxHeight={640}
                   onRowClick={(a) => navigate(`/browse/artist?${new URLSearchParams({ artist: a.artist_key, start: list.start, end: list.end })}`)}
                 />
-                <p className="caption">
-                  Showing {formatCount(rows.length)} artists, most played first. Click an artist to see your songs by them.
-                </p>
+                <p className="caption">Showing {formatCount(rows.length)} artists, most played first.</p>
               </>
             )}
-          </section>
+          </Card>
         </>
       )}
     </>
