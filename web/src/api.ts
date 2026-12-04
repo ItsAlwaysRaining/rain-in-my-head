@@ -235,6 +235,8 @@ export type Artist =
       cover: string | null;
       /** null means all time */
       period: { start: string; end: string; label: string } | null;
+      /** The range chips' state, when a preset was sent */
+      range: SlotRange | null;
       period_plays: number;
       all_time_plays: number;
       /** ISO day of the first play, all time */
@@ -250,6 +252,7 @@ export interface ArtistParams {
   end?: string;
   /** YYYY-MM: narrows the songs to that month */
   month?: string;
+  preset?: Preset;
 }
 
 export const fetchArtist = (p: ArtistParams) => getJson<Artist>("/api/artist", { ...p });
@@ -292,6 +295,8 @@ export interface SlotTrack {
 export interface Slot {
   day: string;
   hour: number;
+  /** Exclusive end of the slot, hour + 1 for a single hour, up to 24 */
+  end_hour: number;
   /** null when there are no scrobbles at all */
   range: SlotRange | null;
   range_label: string;
@@ -314,6 +319,7 @@ interface SlotRange {
 export interface SlotParams {
   day: string;
   hour: string;
+  end_hour?: string;
   preset?: Preset;
   start?: string;
   end?: string;
