@@ -5,8 +5,12 @@ import { Link } from "react-router";
 import type { Column } from "./DataTable";
 
 /** The Song page for a track over a range (openspec song-page). */
-export const songHref = (track_key: string, start?: string, end?: string) =>
-  `/browse/song?${new URLSearchParams({ track: track_key, ...(start && end ? { start, end } : {}) })}`;
+export const songHref = (track_key: string, start?: string, end?: string, preset?: string) =>
+  `/browse/song?${new URLSearchParams({
+    track: track_key,
+    // A preset carries over as itself, so the Song page shows the same chip; otherwise the dates (Custom).
+    ...(preset && preset !== "custom" ? { preset } : start && end ? { start, end } : {}),
+  })}`;
 
 /** A song name that opens its Song page; the click doesn't also open the row. */
 export const songLink = (name: string, href: string) =>

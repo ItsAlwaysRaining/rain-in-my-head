@@ -168,14 +168,14 @@ function SlotTable({
   onArtist,
 }: {
   tracks: SlotTrack[];
-  range: { start: string; end: string };
+  range: { start: string; end: string; preset?: string };
   scope: string;
   onArtist: (t: SlotTrack) => void;
 }) {
   const selection = useSelection(tracks.length, tracks);
   const { add, dialog } = useAddToPlaylist();
   const cols: Column<SlotTrack>[] = columns.map((c) =>
-    c.key === "name" ? { ...c, render: (t: SlotTrack) => songLink(t.name, songHref(t.track_key, range.start, range.end)) } : c,
+    c.key === "name" ? { ...c, render: (t: SlotTrack) => songLink(t.name, songHref(t.track_key, range.start, range.end, range.preset)) } : c,
   );
   return (
     <>

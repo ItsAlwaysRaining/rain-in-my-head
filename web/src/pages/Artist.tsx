@@ -143,12 +143,12 @@ function Songs({
   artist: string;
   artistKey: string;
   scope: string;
-  range: { start: string; end: string } | null;
+  range: { start: string; end: string; preset?: string } | null;
 }) {
   const rows = useMemo(() => songs.map((s) => ({ ...s, thumb: s.thumb ?? NO_ART })), [songs]);
   const selection = useSelection(rows.length, songs);
   const { add, dialog } = useAddToPlaylist();
-  const columns = useMemo(() => songColumns<(typeof rows)[number]>((r) => songHref(r.track_key, range?.start, range?.end)), [range]);
+  const columns = useMemo(() => songColumns<(typeof rows)[number]>((r) => songHref(r.track_key, range?.start, range?.end, range?.preset)), [range]);
   return (
     <>
       <SelectionLine selection={selection} />

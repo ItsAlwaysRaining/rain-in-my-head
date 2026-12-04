@@ -181,7 +181,7 @@ function SongTable({ songs, artist, range }: { songs: GenreSongs["songs"]; artis
       <SelectionLine selection={selection} />
       <DataTable
         rows={songs}
-        columns={songColumns<GenreSongs["songs"][number]>((s) => songHref(s.track_key, range.start, range.end))}
+        columns={songColumns<GenreSongs["songs"][number]>((s) => songHref(s.track_key, range.start, range.end, range.preset))}
         maxHeight={520}
         selection={selection}
         rowLabel={(s) => s.name}

@@ -194,7 +194,7 @@ function OverviewBody({
                   />
                 ),
               },
-              { key: "tracks", label: "Tracks", content: <TopTracks tracks={data.top.tracks} start={start} end={end} scope={`top tracks, ${shown.toLowerCase()}`} /> },
+              { key: "tracks", label: "Tracks", content: <TopTracks tracks={data.top.tracks} start={start} end={end} preset={selected ? "custom" : preset} scope={`top tracks, ${shown.toLowerCase()}`} /> },
               { key: "albums", label: "Albums", content: <DataTable rows={data.top.albums} columns={topColumns("Album")} maxHeight={420} /> },
               {
                 key: "per-year",
@@ -289,11 +289,11 @@ function OverviewBody({
   );
 }
 
-function TopTracks({ tracks, start, end, scope }: { tracks: TopTrack[]; start: string; end: string; scope: string }) {
+function TopTracks({ tracks, start, end, preset, scope }: { tracks: TopTrack[]; start: string; end: string; preset: string; scope: string }) {
   const selection = useSelection(tracks.length, tracks);
   const { add, dialog } = useAddToPlaylist();
   const columns = topColumns<TopTrack>("Track").map((c) =>
-    c.key === "name" ? { ...c, render: (t: TopTrack) => songLink(t.name, songHref(t.track_key, start, end)) } : c,
+    c.key === "name" ? { ...c, render: (t: TopTrack) => songLink(t.name, songHref(t.track_key, start, end, preset)) } : c,
   );
   return (
     <>
