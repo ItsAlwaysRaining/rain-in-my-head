@@ -5,29 +5,23 @@
 export interface Section {
   path: string;
   label: string;
-  /** Step number shown before primary sections (Figma 7v2 Nav / Header). */
-  step?: number;
-  /** Shorter label for tablet widths. */
+  /** Shorter label for tablet widths (Figma Site Header, Tablet). */
   short?: string;
   pages: readonly string[];
   /** On no hosted tier: only the owner's Mac opens it. */
   ownerOnly?: true;
-  /** Shown after the divider, in the quieter style (About, Contact). */
-  secondary?: true;
 }
 
 /** Top-bar items, left to right. `pages` are the access keys (src/rain_in_my_head/access.py) that open each one. */
 export const SECTIONS = [
-  { path: "/browse", label: "Browse", step: 1, pages: ["overview", "new-artists", "genre", "artist", "slot", "mainstream"] },
-  { path: "/recipes", label: "Recipes", step: 2, pages: ["playlists", "ai"] },
-  { path: "/dig-deep", label: "Dig Deep", step: 3, pages: ["analyst"] },
-  { path: "/generate", label: "Generate Playlist", short: "Generate", step: 4, pages: ["playlists"] },
-  { path: "/about", label: "About", pages: ["about"], secondary: true },
-  { path: "/contact", label: "Contact", pages: ["contact"], secondary: true },
+  { path: "/dashboards", label: "Dashboards", pages: ["overview", "new-artists", "genre", "artist", "slot", "mainstream"] },
+  { path: "/playlists", label: "Playlist Generator", short: "Playlists", pages: ["playlists"] },
+  { path: "/analyst", label: "Analyst", pages: ["analyst"] },
+  { path: "/visitors", label: "Visitors", pages: ["visitors"], ownerOnly: true },
+  { path: "/ai", label: "AI", pages: ["ai"] },
+  { path: "/about", label: "About", pages: ["about"] },
+  { path: "/contact", label: "Contact Me", short: "Contact", pages: ["contact"] },
 ] as const satisfies readonly Section[];
-
-/** The owner's pages: reached from the Owner link, shown only to whoever can open them. */
-export const OWNER = { path: "/owner/visitors", label: "Owner", pages: ["visitors"], ownerOnly: true } as const satisfies Section;
 
 /** Why a section is locked for this visitor, in words (shown to screen readers beside the lock), or null if they can open it. */
 export function lockReason(section: Section, auth: { can: (page: string) => boolean; loggedIn: boolean }): string | null {
@@ -38,17 +32,17 @@ export function lockReason(section: Section, auth: { can: (page: string) => bool
 
 /** The access key for each page. "playlists" is on no tier, so on the hosted site nobody can open it. */
 export const PAGE_KEYS = {
-  "/browse": "overview",
-  "/browse/new-finds": "new-artists",
-  "/browse/genre": "genre",
-  "/browse/artist": "artist",
-  "/browse/when-you-listen": "slot",
-  "/browse/mainstream": "mainstream",
-  "/recipes": "playlists",
-  "/generate": "playlists",
-  "/dig-deep": "analyst",
+  "/dashboards": "overview",
+  "/dashboards/new-artists": "new-artists",
+  "/dashboards/genre": "genre",
+  "/dashboards/artist": "artist",
+  "/dashboards/slot": "slot",
+  "/dashboards/mainstream": "mainstream",
+  "/playlists": "playlists",
+  "/analyst": "analyst",
   // The owner's usage report. On no hosted tier, so only your Mac opens it (specs/012-usage-tracking).
-  "/owner/visitors": "visitors",
+  "/visitors": "visitors",
+  "/ai": "ai",
   "/storm": "storm",
   "/about": "about",
   "/contact": "contact",
@@ -57,12 +51,11 @@ export type PageKey = (typeof PAGE_KEYS)[keyof typeof PAGE_KEYS];
 
 /** Breadcrumb label for each path below a section (the section's own label comes from SECTIONS). */
 const PAGES: Record<string, string> = {
-  "/browse/new-finds": "New finds",
-  "/browse/genre": "Genre",
-  "/browse/artist": "Artist",
-  "/browse/when-you-listen": "When you listen",
-  "/browse/mainstream": "Mainstream vs. niche",
-  "/owner/visitors": "Visitors",
+  "/dashboards/new-artists": "New artists",
+  "/dashboards/genre": "Genre",
+  "/dashboards/artist": "Artist",
+  "/dashboards/slot": "When you listen",
+  "/dashboards/mainstream": "Mainstream vs. niche",
   "/storm": "Storm",
   "/login": "Log in",
 };
@@ -76,7 +69,7 @@ export interface Crumb {
 export function breadcrumbs(pathname: string): Crumb[] {
   if (pathname === "/") return [];
   const crumbs: Crumb[] = [{ label: "Home", to: "/" }];
-  const section = [...SECTIONS, OWNER].find((s) => pathname === s.path || pathname.startsWith(`${s.path}/`));
+  const section = SECTIONS.find((s) => pathname === s.path || pathname.startsWith(`${s.path}/`));
   if (section) crumbs.push({ label: section.label, to: section.path });
   if (PAGES[pathname]) crumbs.push({ label: PAGES[pathname] });
   else if (!section) crumbs.push({ label: "Not found" });

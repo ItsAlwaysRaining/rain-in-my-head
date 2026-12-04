@@ -41,14 +41,3 @@ Lightning SHALL flash fewer than 3 times per second (WCAG 2.3.1). Under `prefers
 #### Scenario: Reduced motion
 - **WHEN** a visitor with `prefers-reduced-motion: reduce` turns Thunder On
 - **THEN** thunder rumbles play and no flash is shown
-
-### Requirement: Escape leaves Storm
-Pressing Escape on Storm SHALL stop any sound and go back to the page the visitor came from, or to the home page if Storm was opened directly. The on-screen hint SHALL say "Press Esc or click the cloud to go back".
-
-#### Scenario: From the home page
-- **WHEN** a visitor opens Storm from the bolt and presses Escape
-- **THEN** the home page opens and no sound plays
-
-#### Scenario: Opened directly
-- **WHEN** a visitor opens `/storm` in a new tab and presses Escape
-- **THEN** the home page opens
