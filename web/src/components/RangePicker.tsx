@@ -31,7 +31,10 @@ export function RangePicker({
   preset,
   shown,
   onChange,
+  label = "Date range",
 }: {
+  /** "Date range · carried over from Overview" on the drill-down pages. */
+  label?: string;
   preset: Preset;
   shown: ShownRange | undefined;
   onChange: (preset: Preset, start?: string, end?: string) => void;
@@ -41,7 +44,7 @@ export function RangePicker({
   return (
     <div className={styles.rangeField}>
       <ChipGroup
-        label="Date range"
+        label={label}
         options={PRESET_KEYS}
         format={(p) => PRESETS[p]}
         value={preset}

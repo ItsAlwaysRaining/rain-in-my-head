@@ -7,14 +7,54 @@ import { formatCount } from "../format";
 import type { Crumb } from "../routes";
 import styles from "./ui.module.css";
 
-/** A raised card, optionally with a chart-title heading and controls on the right of it. */
-export function Card({ title, actions, className, children }: { title?: string; actions?: ReactNode; className?: string; children: ReactNode }) {
+/** An ⓘ button that shows a short explanation on click or focus; Escape hides it. */
+export function Help({ about, children }: { about: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <span className={styles.helpWrap} onKeyDown={(e) => e.key === "Escape" && setOpen(false)} onBlur={() => setOpen(false)}>
+      <button type="button" className={styles.help} aria-label={`About ${about}`} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        i
+      </button>
+      {open && (
+        <span role="tooltip" className={styles.helpText}>
+          {children}
+        </span>
+      )}
+    </span>
+  );
+}
+
+/**
+ * A HUD card (Figma 7v2 Cards & banners): title, the range it covers in small mono capitals, an optional
+ * ⓘ explanation, and controls on the right.
+ */
+export function Card({
+  title,
+  range,
+  help,
+  actions,
+  className,
+  children,
+}: {
+  title?: string;
+  range?: string;
+  help?: ReactNode;
+  actions?: ReactNode;
+  className?: string;
+  children: ReactNode;
+}) {
   return (
     <section className={`${styles.card} ${className ?? ""}`}>
-      {(title || actions) && (
+      {(title || actions || help) && (
         <header className={styles.cardHeader}>
-          {title && <h3>{title}</h3>}
-          {actions}
+          <div className={styles.cardTitle}>
+            {title && <h3>{title}</h3>}
+            {range && <div className={styles.range}>{range}</div>}
+          </div>
+          <div className={styles.cardActions}>
+            {actions}
+            {help && title && <Help about={title}>{help}</Help>}
+          </div>
         </header>
       )}
       {children}
@@ -22,21 +62,33 @@ export function Card({ title, actions, className, children }: { title?: string; 
   );
 }
 
+/** A small capitals label over a group of controls ("Date range · carried over from Overview"). */
+export function Overline({ children }: { children: ReactNode }) {
+  return <div className={styles.overline}>{children}</div>;
+}
+
 /** Page title and the line under it. */
-export function PageHeader({ title, children }: { title: ReactNode; children?: ReactNode }) {
+export function PageHeader({ title, help, media, children }: { title: ReactNode; help?: ReactNode; media?: ReactNode; children?: ReactNode }) {
   return (
-    <header className={styles.pageHeader}>
-      <h1>{title}</h1>
+    <header className={`${styles.pageHeader} ${media ? styles.withMedia : ""}`}>
+      {media}
+      <div>
+      <h1 className={styles.title}>
+        {title}
+        {help && <Help about={typeof title === "string" ? title : "this page"}>{help}</Help>}
+      </h1>
       {children && <p className={styles.lede}>{children}</p>}
+      </div>
     </header>
   );
 }
 
-export function Kpi({ label, value, delta, help }: { label: string; value: number; delta: number | null; help?: string }) {
+export function Kpi({ label, range, value, delta, help }: { label: string; range?: string; value: number; delta: number | null; help?: string }) {
   const rounded = delta === null ? null : Math.round(delta * 100);
   return (
     <div className={styles.kpi} title={help}>
       <div className={styles.kpiLabel}>{label}</div>
+      {range && <div className={styles.range}>{range}</div>}
       <div className={styles.kpiValue}>{formatCount(value)}</div>
       {rounded !== null && (
         <div className={`${styles.delta} ${delta! < 0 ? styles.down : styles.up}`}>
@@ -199,11 +251,11 @@ export const rememberDashboardsSearch = (search: string) => {
   dashboardsSearch = search;
 };
 
-/** "← Back to Overview" at the top of the pages opened from the Overview. */
+/** "← Back" at the top of the pages opened from the Overview. */
 export function BackLink() {
   return (
     <Link to={`/browse${dashboardsSearch}`} className={styles.back}>
-      <span aria-hidden>←</span> Back to Overview
+      <span aria-hidden>←</span> Back
     </Link>
   );
 }

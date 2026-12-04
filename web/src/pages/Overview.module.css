@@ -14,10 +14,59 @@
 .kpis {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: var(--space-5);
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
 }
-.kpiNote {
-  margin: var(--space-3) 0 var(--space-5);
+@media (max-width: 1000px) {
+  .kpis {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .twoCol {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* "Last synced" in Product/Mono small */
+.synced {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+/* Narrowed banner (Figma 7v2, 1.03): Rain surface pill with a clear button. */
+.narrowed {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-5);
+  padding: 6px 6px 6px var(--space-4);
+  border: 1px solid var(--rain-muted);
+  border-radius: 999px;
+  background: var(--rain-surface);
+  font-size: 0.8125rem;
+}
+.clear {
+  padding: 4px var(--space-3);
+  border: 0;
+  border-radius: 999px;
+  background: var(--rain-muted);
+  color: var(--rain-bright);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.clear:hover {
+  background: var(--rain);
+  color: var(--page);
+}
+.clearBelow {
+  margin-top: var(--space-2);
 }
 
 .section {
@@ -66,7 +115,7 @@
   cursor: pointer;
 }
 .legendChip:hover {
-  border-color: var(--night);
+  border-color: var(--rain);
 }
 .swatch {
   width: 8px;
