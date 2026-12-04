@@ -8,12 +8,12 @@ export const BOLT = "#B39105";
 export const GENRE_COLORS = [RAIN, NIGHT, BOLT, "#C25BB8", "#2FA36B", "#D0662E"];
 export const RAIN_RAMP = ["#104F81", "#176396", "#1C77AC", "#238BC1", "#2BA0D6", "#32B6EB", "#51CBF9", "#8BDDFB", "#BDEDFD", "#F0FBFE"];
 export const RAIN_DIM = RAIN_RAMP[2]; // unselected bars while a period is selected
-export const PAGE = "#141A2A";
+export const PAGE = "#16181C";
 
-const TEXT = "#E2E7F0";
-const MUTED = "#A6AEC2";
-const GRID = "#283049";
-const FONT = '"Lexend", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+const TEXT = "#E1E5EA";
+const MUTED = "#A5ABB4";
+const GRID = "#2A2E35";
+const FONT = '"Syne", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
 
 export const chartConfig: Config = {
   background: "transparent",

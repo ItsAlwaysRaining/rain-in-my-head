@@ -117,7 +117,7 @@ export default function Slot() {
             rows={data.tracks}
             columns={columns}
             maxHeight={640}
-            onRowClick={(t) => navigate(`/dashboards/artist?${new URLSearchParams({ artist: t.artist_key, start: range.start, end: range.end })}`)}
+            onRowClick={(t) => navigate(`/browse/artist?${new URLSearchParams({ artist: t.artist_key, start: range.start, end: range.end })}`)}
           />
           <p className={`caption ${styles.hint}`}>
             Showing {formatCount(data.tracks.length)} of {formatCount(data.distinct_tracks)} tracks, most played first. Click a track to see the

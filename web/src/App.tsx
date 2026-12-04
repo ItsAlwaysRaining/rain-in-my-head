@@ -1,10 +1,12 @@
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Component, useEffect, useRef, useState, type ReactNode } from "react";
+import { Component, Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "react-router";
 import { ApiError, type Me } from "./api";
 import styles from "./App.module.css";
 import { AuthProvider, ME_KEY, RequireAccess, useAuth } from "./auth";
 import { Breadcrumbs, Notice, PageHeader } from "./components/ui";
+import { ToastProvider } from "./components/Toast";
+import { usePlaylistCount } from "./playlist";
 import About from "./pages/About";
 import Analyst from "./pages/Analyst";
 import Artist from "./pages/Artist";
@@ -15,12 +17,12 @@ import Login from "./pages/Login";
 import { Mainstream } from "./pages/Mainstream";
 import NewArtists from "./pages/NewArtists";
 import Overview from "./pages/Overview";
-import { Ai } from "./pages/Placeholders";
+import { Generate } from "./pages/Placeholders";
 import Slot from "./pages/Slot";
 import Playlists from "./pages/Playlists";
 import Storm from "./pages/Storm";
 import Visitors from "./pages/Visitors";
-import { breadcrumbs, lockReason, SECTIONS } from "./routes";
+import { breadcrumbs, lockReason, OWNER, SECTIONS, type Section } from "./routes";
 import { useTracking } from "./usage";
 
 // A data request the hosted site answers with "log in" (no session, or it was ended) sends the visitor to the login page.
@@ -38,7 +40,7 @@ const queryClient: QueryClient = new QueryClient({
 function CloudLogo() {
   return (
     <svg viewBox="0 0 32 22" width="28" height="20" aria-hidden>
-      <path d="M8 20h16a6 6 0 0 0 .5-12A8 8 0 0 0 9 9.5 5.3 5.3 0 0 0 8 20Z" fill="none" stroke="var(--rain)" strokeWidth="1.8" strokeLinejoin="round" />
+      <path d="M8 20h16a6 6 0 0 0 .5-12A8 8 0 0 0 9 9.5 5.3 5.3 0 0 0 8 20Z" fill="none" stroke="var(--rain)" strokeWidth="1.6" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -57,32 +59,48 @@ function LockIcon() {
 function NavLinks({ className }: { className: string }) {
   const auth = useAuth();
   const navigate = useNavigate();
+  const count = usePlaylistCount();
+  const owner = auth.can(OWNER.pages[0]);
+  const item = (s: Section, i: number, all: readonly Section[]) => {
+    const locked = lockReason(s, auth);
+    const badge = s.path === "/generate" && count > 0;
+    return (
+      <Fragment key={s.path}>
+        {/* The divider between the numbered steps and About / Contact. */}
+        {s.secondary && !all[i - 1]?.secondary && <span className={styles.divider} aria-hidden />}
+        {/* A locked section is still a link: its page shows the login or "not available" screen, never data. */}
+        <NavLink
+          to={s.path}
+          className={({ isActive }) =>
+            [isActive ? styles.navActive : styles.navLink, s.secondary && styles.navSecondary, locked && styles.navLocked, className].filter(Boolean).join(" ")
+          }
+        >
+          {locked && <LockIcon />}
+          {s.step && <span className={styles.step}>{s.step}</span>}
+          {/* Tablet widths swap in the short label. */}
+          {s.short ? (
+            <>
+              <span className={styles.fullLabel}>{s.label}</span>
+              <span className={styles.shortLabel}>{s.short}</span>
+            </>
+          ) : (
+            s.label
+          )}
+          {badge && (
+            <span className={styles.badge}>
+              {count}
+              <span className={styles.srOnly}> tracks</span>
+            </span>
+          )}
+          {locked && <span className={styles.srOnly}>, locked: {locked}</span>}
+        </NavLink>
+      </Fragment>
+    );
+  };
   return (
     <>
-      {SECTIONS.map((s) => {
-        const locked = lockReason(s, auth);
-        const short = "short" in s ? s.short : undefined;
-        return (
-          // A locked section is still a link: its page shows the login or "not available" screen, never data.
-          <NavLink
-            key={s.path}
-            to={s.path}
-            className={({ isActive }) => `${isActive ? styles.navActive : styles.navLink}${locked ? ` ${styles.navLocked}` : ""} ${className}`}
-          >
-            {locked && <LockIcon />}
-            {/* Tablet widths swap in the short label (Figma Site Header, Tablet). */}
-            {short ? (
-              <>
-                <span className={styles.fullLabel}>{s.label}</span>
-                <span className={styles.shortLabel}>{short}</span>
-              </>
-            ) : (
-              s.label
-            )}
-            {locked && <span className={styles.srOnly}>, locked: {locked}</span>}
-          </NavLink>
-        );
-      })}
+      {SECTIONS.map(item)}
+      {owner && item({ ...OWNER, secondary: true }, 1, [{ ...OWNER, secondary: true }])}
       {auth.loggedIn && (
         <button type="button" className={`${styles.logout} ${className}`} onClick={() => auth.logOut().then(() => navigate("/login", { replace: true }))}>
           Log out
@@ -90,7 +108,7 @@ function NavLinks({ className }: { className: string }) {
       )}
       {/* Logged out on the hosted site: Log in sits where Log out would. On your Mac there is no login. */}
       {auth.status === "ready" && !auth.loggedIn && !auth.local && (
-        <NavLink to="/login" className={({ isActive }) => `${isActive ? styles.navActive : styles.navLink} ${className}`}>
+        <NavLink to="/login" className={({ isActive }) => `${isActive ? styles.navActive : styles.navLink} ${styles.navSecondary} ${className}`}>
           Log in
         </NavLink>
       )}
@@ -174,7 +192,7 @@ function NotFound() {
     <>
       <PageHeader title="Not found">There's no page at this address. It may have moved in the redesign.</PageHeader>
       <Notice>
-        Try <Link to="/dashboards">Dashboards</Link>, or pick a section from the top bar.
+        Try <Link to="/browse">Browse</Link>, or pick a section from the top bar.
       </Notice>
     </>
   );
@@ -205,24 +223,34 @@ function Shell() {
             <Routes>
               <Route path="/" element={<Landing />} />
               <Route path="/login" element={<Login />} />
-              <Route path="/dashboards" element={<RequireAccess page="overview"><Overview /></RequireAccess>} />
-              <Route path="/dashboards/new-artists" element={<RequireAccess page="new-artists"><NewArtists /></RequireAccess>} />
-              <Route path="/dashboards/genre" element={<RequireAccess page="genre"><Genre /></RequireAccess>} />
-              <Route path="/dashboards/artist" element={<RequireAccess page="artist"><Artist /></RequireAccess>} />
-              <Route path="/dashboards/slot" element={<RequireAccess page="slot"><Slot /></RequireAccess>} />
-              <Route path="/dashboards/mainstream" element={<RequireAccess page="mainstream"><Mainstream /></RequireAccess>} />
-              <Route path="/playlists" element={<RequireAccess page="playlists"><Playlists /></RequireAccess>} />
-              <Route path="/analyst" element={<RequireAccess page="analyst"><Analyst /></RequireAccess>} />
-              <Route path="/visitors" element={<RequireAccess page="visitors"><Visitors /></RequireAccess>} />
-              <Route path="/ai" element={<RequireAccess page="ai"><Ai /></RequireAccess>} />
+              <Route path="/browse" element={<RequireAccess page="overview"><Overview /></RequireAccess>} />
+              <Route path="/browse/new-finds" element={<RequireAccess page="new-artists"><NewArtists /></RequireAccess>} />
+              <Route path="/browse/genre" element={<RequireAccess page="genre"><Genre /></RequireAccess>} />
+              <Route path="/browse/artist" element={<RequireAccess page="artist"><Artist /></RequireAccess>} />
+              <Route path="/browse/when-you-listen" element={<RequireAccess page="slot"><Slot /></RequireAccess>} />
+              <Route path="/browse/mainstream" element={<RequireAccess page="mainstream"><Mainstream /></RequireAccess>} />
+              <Route path="/recipes" element={<RequireAccess page="playlists"><Playlists /></RequireAccess>} />
+              <Route path="/generate" element={<Generate />} />
+              <Route path="/dig-deep" element={<RequireAccess page="analyst"><Analyst /></RequireAccess>} />
+              <Route path="/owner/visitors" element={<RequireAccess page="visitors"><Visitors /></RequireAccess>} />
               <Route path="/about" element={<RequireAccess page="about"><About /></RequireAccess>} />
               <Route path="/contact" element={<RequireAccess page="contact"><Contact /></RequireAccess>} />
               <Route path="/storm" element={<RequireAccess page="storm"><Storm /></RequireAccess>} />
-              {/* Addresses from before the redesign (same paths as the Streamlit dashboard). */}
-              <Route path="/genre" element={<Redirect to="/dashboards/genre" />} />
-              <Route path="/artist" element={<Redirect to="/dashboards/artist" />} />
-              <Route path="/sql" element={<Redirect to="/analyst" />} />
-              <Route path="/schema" element={<Redirect to="/analyst" extra={{ schema: "open" }} />} />
+              {/* Addresses from before the 7v2 redesign, then from before the first redesign (the Streamlit paths). */}
+              <Route path="/dashboards" element={<Redirect to="/browse" />} />
+              <Route path="/dashboards/new-artists" element={<Redirect to="/browse/new-finds" />} />
+              <Route path="/dashboards/slot" element={<Redirect to="/browse/when-you-listen" />} />
+              <Route path="/dashboards/genre" element={<Redirect to="/browse/genre" />} />
+              <Route path="/dashboards/artist" element={<Redirect to="/browse/artist" />} />
+              <Route path="/dashboards/mainstream" element={<Redirect to="/browse/mainstream" />} />
+              <Route path="/playlists" element={<Redirect to="/recipes" />} />
+              <Route path="/analyst" element={<Redirect to="/dig-deep" />} />
+              <Route path="/ai" element={<Redirect to="/recipes" />} />
+              <Route path="/visitors" element={<Redirect to="/owner/visitors" />} />
+              <Route path="/genre" element={<Redirect to="/browse/genre" />} />
+              <Route path="/artist" element={<Redirect to="/browse/artist" />} />
+              <Route path="/sql" element={<Redirect to="/dig-deep" />} />
+              <Route path="/schema" element={<Redirect to="/dig-deep" extra={{ schema: "open" }} />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </ErrorBoundary>
@@ -237,7 +265,9 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <AuthProvider>
-          <Shell />
+          <ToastProvider>
+            <Shell />
+          </ToastProvider>
         </AuthProvider>
       </BrowserRouter>
     </QueryClientProvider>

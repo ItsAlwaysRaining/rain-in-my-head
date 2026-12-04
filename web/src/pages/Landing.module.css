@@ -1,12 +1,10 @@
-/* The hero fills the window under the top bar, cancelling the page padding from App.module.css. */
+/* The hero fills the window under the top bar (cancelling the page padding from App.module.css);
+   How to use follows below the fold. */
 .landing {
   --chrome: 61px; /* the top bar's height */
-  display: grid;
-  place-items: center;
-  min-height: calc(100dvh - var(--chrome));
-  margin: calc(-1 * (var(--space-5) + var(--space-6))) 0 -96px;
-  overflow: hidden;
+  margin-top: calc(-1 * (var(--space-5) + var(--space-6)));
 }
+
 
 .visuallyHidden {
   position: absolute;
@@ -21,6 +19,7 @@
    placed in percentages of it, so the bolt stays on the cloud at any size. */
 .hero {
   position: relative;
+  margin: max(var(--space-6), calc((100dvh - var(--chrome) - 624px) / 2)) auto var(--space-7);
   width: min(569px, calc(100vw - 2 * var(--space-4)), calc((100dvh - var(--chrome) - var(--space-6)) * 569 / 624));
   aspect-ratio: 569 / 624;
   overflow: hidden;
@@ -42,16 +41,11 @@
 
 /* Rain loop: variant 1 lights the even lines, variant 2 the others. Hold 800 ms, smart animate 300 ms,
    hold 1 ms, smart animate 300 ms back: a 1401 ms cycle. */
+/* The export draws variant 1: its lit drops have no opacity attribute, the others opacity="0". */
 .art :global(#Rain path) {
   animation: rain-b 1401ms linear infinite;
 }
-.art :global(#Rain [id="Line 2"]),
-.art :global(#Rain [id="Line 4"]),
-.art :global(#Rain [id="Line 6"]),
-.art :global(#Rain [id="Line 8"]),
-.art :global(#Rain [id="Line 10"]),
-.art :global(#Rain [id="Line 12"]),
-.art :global(#Rain [id="Line 14"]) {
+.art :global(#Rain path:not([opacity])) {
   animation-name: rain-a;
 }
 @keyframes rain-a {
@@ -105,11 +99,107 @@
    of filling the window, and is sized by width alone. */
 @media (max-width: 800px) {
   .landing {
-    min-height: 0;
-    margin: 0;
+    margin-top: 0;
   }
   .hero {
     width: min(569px, calc(100vw - 2 * var(--space-4)));
+    margin: 0 auto var(--space-6);
+  }
+}
+
+/* How to use (Figma 770:5206): Product/Heading, then four HUD window cards. */
+.howTo h2 {
+  margin-bottom: var(--space-5);
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.steps li {
+  display: flex;
+}
+.step {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 240px;
+  overflow: hidden;
+  border: 1px solid #ffffff2e;
+  border-radius: 12px;
+  background: #0c0e12d1;
+  box-shadow: var(--shadow-hud);
+  backdrop-filter: blur(6px);
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color 150ms;
+}
+.step:hover,
+.step:focus-visible {
+  border-color: var(--rain);
+}
+.titleBar {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 12px 12px 4px 14px;
+}
+/* Product/Window title */
+.stepName {
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+/* Product/Mono small */
+.stepNumber {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.52px;
+  text-transform: uppercase;
+  color: var(--secondary);
+}
+.body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 12px;
+  padding: 8px 20px 20px;
+}
+/* Product/Title */
+.stepTitle {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+/* Product/Body */
+.stepText {
+  flex: 1;
+  color: var(--secondary);
+  line-height: 1.5;
+}
+/* Product/Label in Rain */
+.go {
+  color: var(--rain);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+@media (max-width: 1099px) {
+  .steps {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 639px) {
+  .steps {
+    grid-template-columns: 1fr;
+  }
+  .step {
+    min-height: 0;
   }
 }
 
