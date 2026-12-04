@@ -131,7 +131,8 @@ def _kpi_values(df: pd.DataFrame) -> dict[str, float]:
 
 
 def top_lists(df: pd.DataFrame, n: int = 20) -> dict[str, pd.DataFrame]:
-    """Top artists, tracks and albums: columns `name`, `plays`, most played first. Artists also carry `artist_key`."""
+    """Top artists, tracks and albums: columns `name`, `plays`, most played first. Artists also carry `artist_key`;
+    tracks carry `track_key`, `track`, `artist` and `artist_key`, so they can be added to the in-app playlist."""
     named = df.assign(
         track=df["artist_name"] + " – " + df["track_name"],
         album=df["artist_name"] + " – " + df["album_name"].fillna(""),
@@ -139,13 +140,26 @@ def top_lists(df: pd.DataFrame, n: int = 20) -> dict[str, pd.DataFrame]:
     albums = named[named["album_name"].fillna("") != ""]
     return {
         "artists": _top_artists(named, n),
-        "tracks": _top(named, "track", n),
+        "tracks": _top_tracks(named, n),
         "albums": _top(albums, "album", n),
     }
 
 
 def _top(df: pd.DataFrame, field: str, n: int) -> pd.DataFrame:
     return df.groupby(field).size().nlargest(n).rename("plays").reset_index().rename(columns={field: "name"})
+
+
+def _top_tracks(df: pd.DataFrame, n: int) -> pd.DataFrame:
+    """Tracks grouped by `track_key` (as the Song page counts them), named "Artist – Track" by the first spelling seen."""
+    return (
+        df.groupby("track_key")
+        .agg(name=("track", "first"), track=("track_name", "first"), artist=("artist_name", "first"),
+             artist_key=("artist_key", "first"), plays=("track", "size"))
+        .reset_index()
+        .sort_values(["plays", "name"], ascending=[False, True], kind="stable")
+        .head(n)
+        .reset_index(drop=True)
+    )
 
 
 def _top_artists(df: pd.DataFrame, n: int) -> pd.DataFrame:

@@ -1,6 +1,8 @@
 // Listening slot: the tracks played in one weekday and hour, opened from the Overview's "When you listen"
 // heatmap with ?day=Thu&hour=15&start=&end=. Data from /api/slot (rain_in_my_head.overview.slot_tracks).
 // Behaviour follows openspec/specs/listening-slot/spec.md; design is Figma node 326-17685.
+import { AddBar, SelectionLine, toSongs, useAddToPlaylist, useSelection } from "../components/AddBar";
+import { songHref, songLink } from "../components/columns";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { useNavigate, useSearchParams } from "react-router";
@@ -140,11 +142,11 @@ export default function Slot() {
         <Notice tone="warning">No plays on {slotName} in this range.</Notice>
       ) : (
         <>
-          <DataTable
-            rows={data.tracks}
-            columns={columns}
-            maxHeight={640}
-            onRowClick={(t) => navigate(`/browse/artist?${new URLSearchParams({ artist: t.artist_key, start: range.start, end: range.end })}`)}
+          <SlotTable
+            tracks={data.tracks}
+            range={range}
+            scope={`${slotName}, ${data.range_label.toLowerCase()}`}
+            onArtist={(t) => navigate(`/browse/artist?${new URLSearchParams({ artist: t.artist_key, start: range.start, end: range.end })}`)}
           />
           <p className={`caption ${styles.hint}`}>
             Showing {formatCount(data.tracks.length)} of {formatCount(data.distinct_tracks)} tracks, most played first. Click a track to see the
@@ -156,5 +158,35 @@ export default function Slot() {
     </>,
     slotName,
     summary,
+  );
+}
+
+function SlotTable({
+  tracks,
+  range,
+  scope,
+  onArtist,
+}: {
+  tracks: SlotTrack[];
+  range: { start: string; end: string; preset?: string };
+  scope: string;
+  onArtist: (t: SlotTrack) => void;
+}) {
+  const selection = useSelection(tracks.length, tracks);
+  const { add, dialog } = useAddToPlaylist();
+  const cols: Column<SlotTrack>[] = columns.map((c) =>
+    c.key === "name" ? { ...c, render: (t: SlotTrack) => songLink(t.name, songHref(t.track_key, range.start, range.end, range.preset)) } : c,
+  );
+  return (
+    <>
+      <SelectionLine selection={selection} />
+      <DataTable rows={tracks} columns={cols} maxHeight={640} onRowClick={onArtist} selection={selection} rowLabel={(t) => t.name} />
+      <AddBar
+        title={`Add ${tracks.length} songs to your in-app playlist: ${scope}`}
+        count={selection.size}
+        onAdd={() => add(toSongs(selection.picked(tracks), undefined, scope))}
+      />
+      {dialog}
+    </>
   );
 }

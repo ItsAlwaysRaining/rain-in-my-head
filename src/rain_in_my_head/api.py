@@ -20,7 +20,7 @@ from urllib.parse import urlsplit
 from typing import Literal
 
 import pandas as pd
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import (
     FileResponse,
@@ -38,6 +38,7 @@ from rain_in_my_head import genre as gn
 from rain_in_my_head import overview as ov
 from rain_in_my_head import playlist as pl
 from rain_in_my_head import schema_info as si
+from rain_in_my_head import song as sg
 from rain_in_my_head import sql_examples as sq
 from rain_in_my_head.build import connect_readonly
 
@@ -359,7 +360,7 @@ def overview(
                  for label, (value, change) in ov.kpis(df, ov.previous(data, start_, end_)).items()],
         "top": {
             "artists": _records(top["artists"], ["name", "plays", "artist_key"]),
-            "tracks": _records(top["tracks"], ["name", "plays"]),
+            "tracks": _records(top["tracks"], ["name", "plays", "track_key", "track", "artist", "artist_key"]),
             "albums": _records(top["albums"], ["name", "plays"]),
         },
         "top_per_year": _records(ov.top_per_year(data), {"year": "year", "artist_name": "artist", "plays": "plays", "share": "share"}),
@@ -614,6 +615,76 @@ def artist(
         "monthly": [{"month": m, "plays": n} for m, n in page.monthly],
         "songs": _records(page.songs, {"track_key": "track_key", "name": "name", "album_name": "album", "thumb": "thumb", "plays": "plays"}),
     }
+
+
+# ---- Song, and top songs for the in-app playlist ----------------------------------------------------------
+
+def _browse_range(preset: GenrePreset | None, start: date | None, end: date | None):
+    """(plays, start, end, chips state) for the Browse range chips; None plays when the database is empty.
+
+    No preset: dates are Custom, nothing at all is the last 12 months, as on the slot page."""
+    if preset is None:
+        preset = "custom" if start or end else "last12m"
+    data = ov.load_plays(config.DB_PATH)
+    if data.empty:
+        return None, None, None, None
+    first_day, last_day = ov.data_bounds(data)
+    custom = (start or first_day, end or last_day) if preset == "custom" else None
+    if custom and custom[0] > custom[1]:
+        raise HTTPException(422, "start must not be after end")
+    start_, end_ = ov.resolve_range(data, PRESET_NAMES[preset], custom)
+    shown = {"preset": preset, "start": start_.isoformat(), "end": end_.isoformat(),
+             "data_first": first_day.isoformat(), "data_last": last_day.isoformat()}
+    return data, start_, end_, shown
+
+
+@app.get("/api/song")
+def song(track: str, preset: GenrePreset | None = None, start: date | None = None, end: date | None = None) -> dict:
+    """One song's page (openspec song-page)."""
+    _require_db()
+    data, start_, end_, shown = _browse_range(preset, start, end)
+    page = sg.song_page(data, track, start_, end_) if data is not None else None
+    if page is None:
+        return {"found": False}
+    art = ov.track_art(config.DB_PATH, [track])
+    return {
+        "found": True,
+        "range": shown,
+        "range_label": PRESET_NAMES[shown["preset"]] if shown["preset"] != "custom" else gn.range_label(shown["start"], shown["end"]),
+        "track_key": page.track_key,
+        "name": page.name,
+        "artist": page.artist,
+        "artist_key": page.artist_key,
+        "album": page.album,
+        "thumb": gn.thumb(art[track]) if track in art else None,
+        "plays": page.plays,
+        "plays_delta": page.plays_delta,
+        "all_time_plays": page.all_time_plays,
+        "first_played": page.first_played,
+        "genre": page.genre,
+        "rank": page.rank,
+        "minutes": round(page.minutes, 1),
+        "minutes_per_play": round(page.minutes_per_play, 2),
+        "monthly": [{"month": m, "plays": n} for m, n in page.monthly],
+        "slots": page.slots,
+    }
+
+
+@app.get("/api/artists/top-songs")
+def artists_top_songs(
+    artist_keys: str, preset: GenrePreset | None = None, start: date | None = None, end: date | None = None,
+    per_artist: int = Query(5, ge=1, le=20),
+) -> dict:
+    """The most played songs of each artist in a comma-separated list, for adding artist rows to the in-app playlist."""
+    _require_db()
+    keys = [k for k in artist_keys.split(",") if k][:200]
+    data, start_, end_, _ = _browse_range(preset, start, end)
+    if data is None or not keys:
+        return {"songs": []}
+    songs = sg.top_songs_for_artists(ov.in_range(data, start_, end_), keys, per_artist)
+    art = ov.track_art(config.DB_PATH, list(songs["track_key"]))
+    songs["thumb"] = [gn.thumb(art[k]) if k in art else None for k in songs["track_key"]]
+    return {"songs": _records(songs, ["track_key", "name", "artist", "artist_key", "thumb", "plays"])}
 
 
 # ---- SQL ---------------------------------------------------------------------

@@ -1,5 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { formatCount } from "../format";
+import type { Selection } from "./AddBar";
 import styles from "./DataTable.module.css";
 
 export type ColumnKind = "text" | "number" | "percent" | "progress" | "image" | "year";
@@ -25,6 +26,10 @@ interface Props<T> {
   onRowClick?: (row: T, index: number) => void;
   selectedIndex?: number | null;
   sortable?: boolean;
+  /** Row checkboxes for adding to the in-app playlist (Figma 7v2). */
+  selection?: Selection;
+  /** The row's name for its checkbox's label, e.g. the song title. */
+  rowLabel?: (row: T) => string;
 }
 
 const percentFormat = new Intl.NumberFormat("en-GB", { style: "percent", maximumFractionDigits: 0 });
@@ -56,7 +61,7 @@ function cell<T>(row: T, column: Column<T>): ReactNode {
   }
 }
 
-export function DataTable<T>({ rows, columns, maxHeight, onRowClick, selectedIndex, sortable }: Props<T>) {
+export function DataTable<T>({ rows, columns, maxHeight, onRowClick, selectedIndex, sortable, selection, rowLabel }: Props<T>) {
   const [sort, setSort] = useState<{ key: string; desc: boolean } | null>(null);
   const shown = useMemo(() => {
     if (!sort) return rows.map((row, index) => ({ row, index }));
@@ -79,6 +84,19 @@ export function DataTable<T>({ rows, columns, maxHeight, onRowClick, selectedInd
       <table className={styles.table}>
         <thead>
           <tr>
+            {selection && (
+              <th className={styles.check}>
+                <input
+                  type="checkbox"
+                  aria-label="Select all rows"
+                  checked={selection.size === selection.count && selection.count > 0}
+                  ref={(el) => {
+                    if (el) el.indeterminate = selection.size > 0 && selection.size < selection.count;
+                  }}
+                  onChange={() => (selection.size === selection.count ? selection.none() : selection.all())}
+                />
+              </th>
+            )}
             {columns.map((c) => (
               <th
                 key={c.key}
@@ -97,9 +115,24 @@ export function DataTable<T>({ rows, columns, maxHeight, onRowClick, selectedInd
           {shown.map(({ row, index }) => (
             <tr
               key={index}
-              className={[onRowClick ? styles.clickable : "", selectedIndex === index ? styles.selected : ""].join(" ")}
+              className={[
+                onRowClick ? styles.clickable : "",
+                selectedIndex === index ? styles.selected : "",
+                selection?.isOn(index) ? styles.ticked : "",
+              ].join(" ")}
               onClick={onRowClick ? () => onRowClick(row, index) : undefined}
             >
+              {selection && (
+                // The checkbox doesn't open the row.
+                <td className={styles.check} onClick={(e) => e.stopPropagation()}>
+                  <input
+                    type="checkbox"
+                    aria-label={`Select ${rowLabel ? rowLabel(row) : `row ${index + 1}`}`}
+                    checked={selection.isOn(index)}
+                    onChange={() => selection.toggle(index)}
+                  />
+                </td>
+              )}
               {columns.map((c) => (
                 <td key={c.key} className={isNumeric(c) ? styles.num : ""}>
                   {cell(row, c)}
