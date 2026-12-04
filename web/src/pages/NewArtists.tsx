@@ -2,6 +2,7 @@
 // month" chart with ?month=YYYY-MM. No endpoint of its own: /api/overview over all time by month gives
 // both the months to pick from (over_time) and the list (new_artist_list, rain_in_my_head.artist), so
 // the numbers match the Overview. Streamlit shows this list inline on its Overview instead.
+import { ArtistAddBar, SelectionLine, useSelection } from "../components/AddBar";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { useNavigate, useSearchParams } from "react-router";
@@ -36,6 +37,7 @@ export default function NewArtists() {
   const list = data?.new_artist_list;
   const rows = useMemo(() => list?.artists.map((a) => ({ ...a, thumb: a.thumb ?? NO_ART })) ?? [], [list]);
 
+  const selection = useSelection(rows.length, rows);
   const error = months.error ?? month.error;
   return (
     <>
@@ -70,11 +72,20 @@ export default function NewArtists() {
               <Notice>No new artists in {list.label}.</Notice>
             ) : (
               <>
+                <SelectionLine selection={selection} />
                 <DataTable
                   rows={rows}
                   columns={artistColumns()}
                   maxHeight={640}
                   onRowClick={(a) => navigate(`/browse/artist?${new URLSearchParams({ artist: a.artist_key, start: list.start, end: list.end })}`)}
+                  selection={selection}
+                  rowLabel={(a) => a.name}
+                />
+                <ArtistAddBar
+                  artists={rows}
+                  selection={selection}
+                  range={{ preset: "custom", start: list.start, end: list.end }}
+                  scope={`new artists in ${list.label}`}
                 />
                 <p className="caption">Showing {formatCount(rows.length)} artists, most played first.</p>
               </>

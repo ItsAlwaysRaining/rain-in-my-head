@@ -360,7 +360,7 @@ def overview(
                  for label, (value, change) in ov.kpis(df, ov.previous(data, start_, end_)).items()],
         "top": {
             "artists": _records(top["artists"], ["name", "plays", "artist_key"]),
-            "tracks": _records(top["tracks"], ["name", "plays"]),
+            "tracks": _records(top["tracks"], ["name", "plays", "track_key", "track", "artist", "artist_key"]),
             "albums": _records(top["albums"], ["name", "plays"]),
         },
         "top_per_year": _records(ov.top_per_year(data), {"year": "year", "artist_name": "artist", "plays": "plays", "share": "share"}),

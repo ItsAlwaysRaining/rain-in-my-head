@@ -3,10 +3,12 @@
 // Behaviour follows openspec/specs/dashboard-overview/spec.md; layout follows the Figma prototype
 // (specs/005-prototype-redesign). Unlike Streamlit, there's no Loved tracks section and the new
 // artists list is its own page.
+import { AddBar, SelectionLine, toSongs, useAddToPlaylist, useSelection } from "../components/AddBar";
+import { songHref, songLink } from "../components/columns";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
-import { fetchOverview, type Grain, type NamePlays, type OverviewFull, type Preset } from "../api";
+import { fetchOverview, type Grain, type NamePlays, type OverviewFull, type Preset, type TopTrack } from "../api";
 import * as charts from "../charts/overview";
 import { GENRE_COLORS } from "../charts/config";
 import { DataTable, type Column } from "../components/DataTable";
@@ -192,7 +194,7 @@ function OverviewBody({
                   />
                 ),
               },
-              { key: "tracks", label: "Tracks", content: <DataTable rows={data.top.tracks} columns={topColumns("Track")} maxHeight={420} /> },
+              { key: "tracks", label: "Tracks", content: <TopTracks tracks={data.top.tracks} start={start} end={end} scope={`top tracks, ${shown.toLowerCase()}`} /> },
               { key: "albums", label: "Albums", content: <DataTable rows={data.top.albums} columns={topColumns("Album")} maxHeight={420} /> },
               {
                 key: "per-year",
@@ -284,5 +286,25 @@ function OverviewBody({
         </Card>
       </div>
     </div>
+  );
+}
+
+function TopTracks({ tracks, start, end, scope }: { tracks: TopTrack[]; start: string; end: string; scope: string }) {
+  const selection = useSelection(tracks.length, tracks);
+  const { add, dialog } = useAddToPlaylist();
+  const columns = topColumns<TopTrack>("Track").map((c) =>
+    c.key === "name" ? { ...c, render: (t: TopTrack) => songLink(t.name, songHref(t.track_key, start, end)) } : c,
+  );
+  return (
+    <>
+      <SelectionLine selection={selection} />
+      <DataTable rows={tracks} columns={columns} maxHeight={420} selection={selection} rowLabel={(t) => t.name} />
+      <AddBar
+        title={`Add the top ${tracks.length} songs to your in-app playlist: ${scope}`}
+        count={selection.size}
+        onAdd={() => add(toSongs(selection.picked(tracks).map((t) => ({ ...t, name: t.track })), undefined, scope))}
+      />
+      {dialog}
+    </>
   );
 }

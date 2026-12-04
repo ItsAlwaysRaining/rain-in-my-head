@@ -6,7 +6,8 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { useSearchParams } from "react-router";
 import { fetchArtist, NO_ART, type ArtistSong, type MonthPlays, type Preset } from "../api";
-import { songColumns } from "../components/columns";
+import { AddBar, SelectionLine, toSongs, useAddToPlaylist, useSelection } from "../components/AddBar";
+import { songColumns, songHref } from "../components/columns";
 import { DataTable } from "../components/DataTable";
 import { VegaChart } from "../components/VegaChart";
 import { PRESET_KEYS, RangePicker } from "../components/RangePicker";
@@ -108,7 +109,13 @@ export default function Artist() {
           {asked.month ? `No plays by ${data.name} in ${monthLabel(asked.month)}.` : `No plays by ${data.name} in ${data.period?.label}.`}
         </Notice>
       ) : (
-        <Songs songs={data.songs} />
+        <Songs
+          songs={data.songs}
+          artist={data.name}
+          artistKey={data.artist_key}
+          scope={`${data.name}, ${(asked.month ? monthLabel(asked.month) : shown).toLowerCase()}`}
+          range={data.range ?? data.period}
+        />
       )}
       </Card>
     </>
@@ -125,7 +132,33 @@ function MonthChart({ monthly, selected, onSelect }: { monthly: MonthPlays[]; se
   );
 }
 
-function Songs({ songs }: { songs: ArtistSong[] }) {
+function Songs({
+  songs,
+  artist,
+  artistKey,
+  scope,
+  range,
+}: {
+  songs: ArtistSong[];
+  artist: string;
+  artistKey: string;
+  scope: string;
+  range: { start: string; end: string } | null;
+}) {
   const rows = useMemo(() => songs.map((s) => ({ ...s, thumb: s.thumb ?? NO_ART })), [songs]);
-  return <DataTable rows={rows} columns={songColumns()} maxHeight={640} />;
+  const selection = useSelection(rows.length, songs);
+  const { add, dialog } = useAddToPlaylist();
+  const columns = useMemo(() => songColumns<(typeof rows)[number]>((r) => songHref(r.track_key, range?.start, range?.end)), [range]);
+  return (
+    <>
+      <SelectionLine selection={selection} />
+      <DataTable rows={rows} columns={columns} maxHeight={640} selection={selection} rowLabel={(r) => r.name} />
+      <AddBar
+        title={`Add ${rows.length} songs to your in-app playlist: ${scope}`}
+        count={selection.size}
+        onAdd={() => add(toSongs(selection.picked(songs).map((s) => ({ ...s, artist_key: artistKey })), artist, scope))}
+      />
+      {dialog}
+    </>
+  );
 }

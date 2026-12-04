@@ -1,7 +1,8 @@
 // Mainstream vs. niche: the artists in one Last.fm listener band, opened from the Overview's bar chart with
 // ?bucket=&start=&end=. Lists come from /api/mainstream (rain_in_my_head.overview.listener_band_artists).
+import { ArtistAddBar, SelectionLine, useSelection } from "../components/AddBar";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import type { ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { fetchMainstream, type MainstreamArtist, type MainstreamParams } from "../api";
 import { DataTable, type Column } from "../components/DataTable";
@@ -37,6 +38,8 @@ export function Mainstream() {
     enabled: known,
   });
   const data = query.data;
+  const top = useMemo(() => data?.artists.slice(0, TOP) ?? [], [data]);
+  const selection = useSelection(top.length, top);
 
   const frame = (body: ReactNode, subtitle?: ReactNode) => (
     <>
@@ -73,11 +76,20 @@ export function Mainstream() {
       <Notice tone="warning">No artists in the {asked.bucket} band for this range.</Notice>
     ) : (
       <Card title="Artists" range={shown}>
+        <SelectionLine selection={selection} />
         <DataTable
-          rows={data.artists.slice(0, TOP)}
+          rows={top}
+          selection={selection}
+          rowLabel={(a) => a.name}
           columns={columns}
           maxHeight={640}
           onRowClick={(artist) => navigate(`/browse/artist?${new URLSearchParams({ artist: artist.artist_key, start: data.start ?? "", end: data.end ?? "" })}`)}
+        />
+        <ArtistAddBar
+          artists={top}
+          selection={selection}
+          range={{ preset: "custom", start: data.start ?? undefined, end: data.end ?? undefined }}
+          scope={`artists with ${asked.bucket} listeners`}
         />
         {data.artists.length > TOP && (
           <p className="caption">

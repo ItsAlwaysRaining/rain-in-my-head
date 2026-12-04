@@ -1,12 +1,13 @@
 // Genre: the TypeScript twin of dashboard/views/genre.py. Lists come from /api/genre
 // (rain_in_my_head.genre). Behaviour follows openspec/specs/genre-page/spec.md. Opened from the
 // Overview's genre chart with ?genre=&preset= (and &start=&end= for Custom).
+import { AddBar, ArtistAddBar, SelectionLine, toSongs, useAddToPlaylist, useSelection } from "../components/AddBar";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
-import { fetchGenre, fetchGenreSongs, type GenreArtist, type GenreParams, type Preset } from "../api";
+import { fetchGenre, fetchGenreSongs, type GenreArtist, type GenreParams, type GenreSongs, type Preset } from "../api";
 import { genreColor, shareArea } from "../charts/genre";
-import { artistColumns, songColumns } from "../components/columns";
+import { artistColumns, songColumns, songHref } from "../components/columns";
 import { DataTable } from "../components/DataTable";
 import { PRESET_KEYS, RangePicker } from "../components/RangePicker";
 import { VegaChart } from "../components/VegaChart";
@@ -123,12 +124,23 @@ export default function Genre() {
 
 function Columns({ artists, range, shown }: { artists: GenreArtist[]; range: GenreParams & { genre: string }; shown: string }) {
   const [picked, setPicked] = useState<number | null>(null);
+  const selection = useSelection(artists.length, artists);
   const artist = picked === null ? null : artists[picked];
 
   return (
     <div className={styles.columns}>
-      <Card title="Artists" range={shown} help="Click an artist to see your songs by them.">
-        <DataTable rows={artists} columns={artistColumns()} maxHeight={640} onRowClick={(_, i) => setPicked(i)} selectedIndex={picked} />
+      <Card title="Artists" range={shown} help="Click an artist to see your songs by them. Tick artists to add their top songs to your playlist.">
+        <SelectionLine selection={selection} />
+        <DataTable
+          rows={artists}
+          columns={artistColumns()}
+          maxHeight={640}
+          onRowClick={(_, i) => setPicked(i)}
+          selectedIndex={picked}
+          selection={selection}
+          rowLabel={(a) => a.name}
+        />
+        <ArtistAddBar artists={artists} selection={selection} range={range} scope={`${range.genre}, ${shown.toLowerCase()}`} />
       </Card>
 
       <Card title={artist ? `Songs · ${artist.name}` : "Songs"} range={shown}>
@@ -155,7 +167,31 @@ function Songs({ artist, range }: { artist: GenreArtist; range: GenreParams & { 
           {formatCount(artist.plays)} plays in {range.genre}
         </p>
       </div>
-      {query.error ? <ErrorState error={query.error} /> : !data ? <Loading /> : <DataTable rows={data.songs} columns={songColumns()} maxHeight={520} />}
+      {query.error ? <ErrorState error={query.error} /> : !data ? <Loading /> : <SongTable songs={data.songs} artist={artist} range={range} />}
+    </>
+  );
+}
+
+function SongTable({ songs, artist, range }: { songs: GenreSongs["songs"]; artist: GenreArtist; range: GenreParams & { genre: string } }) {
+  const selection = useSelection(songs.length, songs);
+  const { add, dialog } = useAddToPlaylist();
+  const scope = `${artist.name} in ${range.genre}`;
+  return (
+    <>
+      <SelectionLine selection={selection} />
+      <DataTable
+        rows={songs}
+        columns={songColumns<GenreSongs["songs"][number]>((s) => songHref(s.track_key, range.start, range.end))}
+        maxHeight={520}
+        selection={selection}
+        rowLabel={(s) => s.name}
+      />
+      <AddBar
+        title={`Add ${songs.length} songs to your in-app playlist: ${scope}`}
+        count={selection.size}
+        onAdd={() => add(toSongs(selection.picked(songs).map((s) => ({ ...s, artist_key: artist.artist_key })), artist.name, scope))}
+      />
+      {dialog}
     </>
   );
 }

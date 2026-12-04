@@ -147,7 +147,7 @@ export interface OverviewEmpty extends Partial<OverviewBase> {
 export interface OverviewFull extends OverviewBase {
   empty: false;
   kpis: Kpi[];
-  top: { artists: TopArtist[]; tracks: NamePlays[]; albums: NamePlays[] };
+  top: { artists: TopArtist[]; tracks: TopTrack[]; albums: NamePlays[] };
   top_per_year: { year: number; artist: string; plays: number; share: number }[];
   heatmap: { weekday: string; hour: number; plays: number }[];
   new_artists: { start: string; count: number }[];
@@ -173,6 +173,14 @@ export const fetchOverview = (p: OverviewParams) =>
   getJson<Overview>("/api/overview", { ...p, start: p.preset === "custom" ? p.start : undefined, end: p.preset === "custom" ? p.end : undefined });
 
 // ---- Genre -------------------------------------------------------------------
+
+/** "Artist – Track" in `name`, plus what the in-app playlist needs. */
+export interface TopTrack extends NamePlays {
+  track_key: string;
+  track: string;
+  artist: string;
+  artist_key: string;
+}
 
 export interface GenreArtist {
   artist_key: string;
@@ -538,3 +546,22 @@ export interface Visitors {
 
 export const fetchVisitors = (p: { env: VisitorsEnv; range: VisitorsRange; person?: string }) =>
   getJson<Visitors>("/api/visitors", { env: p.env, range: p.range, person: p.person });
+
+export interface TopSong {
+  track_key: string;
+  name: string;
+  artist: string;
+  artist_key: string;
+  thumb: string | null;
+  plays: number;
+}
+
+/** Each artist's most played songs in a range: artist rows add these to the in-app playlist. */
+export const fetchTopSongs = (p: { artist_keys: string[]; preset?: Preset; start?: string; end?: string; per_artist?: number }) =>
+  getJson<{ songs: TopSong[] }>("/api/artists/top-songs", {
+    artist_keys: p.artist_keys.join(","),
+    preset: p.preset,
+    start: p.start,
+    end: p.end,
+    per_artist: p.per_artist === undefined ? undefined : String(p.per_artist),
+  });
