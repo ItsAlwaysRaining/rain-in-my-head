@@ -1,8 +1,9 @@
-// Storm: full-window rain with optional sound (Figma Storm · Desktop; specs/007-storm-mode,
-// openspec storm-page). The rain is the two exported "Storm / Rain" layers looping in CSS. Rain and
+// Storm: full-window rain with optional sound (Figma 7v2 frame 0.2 · Rain sounds · Storm; specs/007-storm-mode,
+// openspec storm-page). Escape goes back. The rain is the two exported "Storm / Rain" layers looping in CSS. Rain and
 // Thunder are separate switches, each with its own volume, and both are off whenever the page opens,
 // so nothing plays until someone chooses it.
 import { useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router";
 import { createStorm, type Storm as StormSound } from "../storm/sound";
 import styles from "./Storm.module.css";
 
@@ -18,26 +19,27 @@ interface ControlProps {
 }
 
 function SoundControl({ name, on, volume, onToggle, onVolume }: ControlProps) {
-  const icon = name === "Rain" ? "/storm/sound-on.svg" : on ? "/storm/bolt-on.svg" : "/storm/bolt-off.svg";
+  const label = name === "Rain" ? "Rain sound" : "Thunder";
   return (
-    <div className={`${styles.pill} ${styles.sound}`}>
+    <div className={styles.sound}>
       <button type="button" className={on ? styles.toggleOn : styles.toggleOff} aria-pressed={on} onClick={onToggle}>
-        <span className={styles.icon}>
-          <img src={icon} alt="" width={name === "Rain" ? 13.5151 : 10.5} height={name === "Rain" ? 11.5 : 14.5001} />
-        </span>
-        {name}: {on ? "On" : "Off"}
+        <span className={styles.dot} aria-hidden />
+        {label}: {on ? "On" : "Off"}
       </button>
       <label className={on ? styles.volume : `${styles.volume} ${styles.asleep}`}>
-        <span className={styles.visuallyHidden}>{name} volume</span>
+        Volume<span className={styles.visuallyHidden}> for {name}</span>
         <input
           type="range"
           min={0}
           max={100}
           value={volume}
           disabled={!on}
-          title={on ? undefined : `Turn on ${name} to change its volume`}
+          title={on ? undefined : `Turn on ${label} to change its volume`}
           onChange={(e) => onVolume(Number(e.target.value))}
         />
+        <span className={styles.value} aria-hidden>
+          {volume}
+        </span>
       </label>
     </div>
   );
@@ -66,6 +68,20 @@ export default function Storm() {
     setThunder(nextThunder);
   };
   useEffect(() => () => sound.current?.close(), []);
+
+  // Escape goes back where the visitor came from, or home if Storm was opened directly. Leaving the page
+  // unmounts it, which closes the audio.
+  const navigate = useNavigate();
+  const { key } = useLocation();
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (key === "default") navigate("/", { viewTransition: true });
+      else navigate(-1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [key, navigate]);
   useEffect(() => {
     sound.current?.setRain(rain ? rainVolume / 100 : 0);
   }, [rain, rainVolume]);
@@ -104,7 +120,7 @@ export default function Storm() {
           <SoundControl name="Rain" on={rain} volume={rainVolume} onToggle={() => toggle("rain")} onVolume={setRainVolume} />
           <SoundControl name="Thunder" on={thunder} volume={thunderVolume} onToggle={() => toggle("thunder")} onVolume={setThunderVolume} />
         </div>
-        <p className={`${styles.pill} ${styles.hint}`}>Click the cloud icon to go Home</p>
+        <p className={styles.hint}>Press Esc or click the cloud to go back</p>
       </div>
     </>
   );
