@@ -104,3 +104,17 @@ def test_api_artist_serialises_first_played_monthly_and_month(db: Path, monkeypa
     filtered = client.get("/api/artist", params={"artist": "artist-a", "month": "2026-06"}).json()
     assert [s["name"] for s in filtered["songs"]] == ["Song C"]
     assert filtered["monthly"] == body["monthly"]
+
+
+def test_preset_resolves_and_is_echoed(db: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from fastapi.testclient import TestClient
+
+    from rain_in_my_head import api, config
+
+    monkeypatch.setattr(config, "HOSTED", False)
+    monkeypatch.setattr(config, "DB_PATH", db)
+    client = TestClient(api.app)
+    body = client.get("/api/artist", params={"artist": "artist-a", "preset": "all"}).json()
+    assert body["range"]["preset"] == "all"
+    assert body["range"]["start"] == body["range"]["data_first"]
+    assert client.get("/api/artist", params={"artist": "artist-a"}).json()["range"] is None

@@ -116,3 +116,17 @@ def test_guest_can_open_the_slot_route(db: Path, monkeypatch: pytest.MonkeyPatch
     monkeypatch.setattr(config, "DB_PATH", db)
     assert TestClient(api.app).get("/api/slot", params={"day": "Thu", "hour": 15}).status_code == 200
     assert "slot" in access.API_ACCESS[("GET", "/api/slot")]
+
+
+def test_end_hour_widens_the_slot(client):
+    one = client.get("/api/slot", params={"day": "Thu", "hour": 15, **ALL}).json()
+    two = client.get("/api/slot", params={"day": "Thu", "hour": 15, "end_hour": 17, **ALL}).json()
+    nxt = client.get("/api/slot", params={"day": "Thu", "hour": 16, **ALL}).json()
+    assert two["end_hour"] == 17
+    assert two["plays"] == one["plays"] + nxt["plays"]
+    assert two["busiest"] is False
+
+
+def test_end_hour_must_follow_hour(client):
+    assert client.get("/api/slot", params={"day": "Thu", "hour": 15, "end_hour": 15, **ALL}).status_code == 422
+    assert client.get("/api/slot", params={"day": "Thu", "hour": 15, "end_hour": 25, **ALL}).status_code == 422

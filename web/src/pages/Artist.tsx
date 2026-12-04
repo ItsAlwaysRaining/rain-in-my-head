@@ -2,16 +2,17 @@
 // (rain_in_my_head.artist). Opened from the New artists page with ?artist=&start=&end=;
 // not in the menu. Contract: specs/001-new-artist-page/contracts/artist-page.md
 // The "Plays per month" chart narrows the songs with ?month=YYYY-MM (openspec/changes/artist-detail-plays-chart).
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { useSearchParams } from "react-router";
-import { fetchArtist, NO_ART, type ArtistSong, type MonthPlays } from "../api";
+import { fetchArtist, NO_ART, type ArtistSong, type MonthPlays, type Preset } from "../api";
 import { songColumns } from "../components/columns";
 import { DataTable } from "../components/DataTable";
 import { VegaChart } from "../components/VegaChart";
-import { BackLink, Button, ErrorState, Loading, Notice } from "../components/ui";
+import { PRESET_KEYS, RangePicker } from "../components/RangePicker";
+import { BackLink, Button, Card, ErrorState, Loading, Notice, PageHeader } from "../components/ui";
 import { playsPerMonth, monthLabel } from "../charts/artist";
-import { formatCount, formatDayMonthYear } from "../format";
+import { formatCount, formatDayMonthYear, rangeLabel } from "../format";
 import styles from "./Artist.module.css";
 
 export default function Artist() {
@@ -21,12 +22,28 @@ export default function Artist() {
     start: params.get("start") ?? undefined,
     end: params.get("end") ?? undefined,
     month: params.get("month") ?? undefined,
+    // No preset: dates are Custom, nothing at all is All time (the page's old default).
+    preset: (PRESET_KEYS as string[]).includes(params.get("preset") ?? "")
+      ? (params.get("preset") as Preset)
+      : params.get("start") || params.get("end")
+        ? "custom"
+        : "all",
   };
   const query = useQuery({
-    queryKey: ["artist", asked.artist, asked.start, asked.end, asked.month],
+    queryKey: ["artist", asked.artist, asked.preset, asked.start, asked.end, asked.month],
     queryFn: () => fetchArtist(asked),
     enabled: asked.artist !== undefined,
+    placeholderData: keepPreviousData,
   });
+
+  const setRange = (preset: Preset, start?: string, end?: string) =>
+    setParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set("preset", preset);
+      next.delete("month");
+      for (const [k, v] of Object.entries({ start, end })) v ? next.set(k, v) : next.delete(k);
+      return next;
+    });
   const data = query.data;
 
   const pickMonth = (month: string | null) =>
@@ -50,33 +67,42 @@ export default function Artist() {
       </>
     );
   if (!data) return <Loading />;
+  const shown = data.range ? rangeLabel(data.range) : data.period?.label ?? "All time";
 
   return (
     <>
       <BackLink />
-      <div className={styles.header}>
-        <img className={styles.cover} src={data.cover ?? NO_ART} alt="" />
-        <div>
-          <h1 className={styles.title}>{data.name}</h1>
-          <p className="caption">
-            {data.period === null
-              ? `${formatCount(data.all_time_plays)} plays · all time`
-              : `${formatCount(data.period_plays)} plays in ${data.period.label} · ${formatCount(data.all_time_plays)} all time`}
-            {data.first_played && ` · first played ${formatDayMonthYear(data.first_played)}`}
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title={data.name}
+        media={<img className={styles.cover} src={data.cover ?? NO_ART} alt="" />}
+        help="This artist's plays per month and their songs. Click a month to show just its songs."
+      >
+        {data.period === null
+          ? `${formatCount(data.all_time_plays)} plays · all time`
+          : `${formatCount(data.period_plays)} plays in ${data.period.label} · ${formatCount(data.all_time_plays)} all time`}
+        {data.first_played && ` · first played ${formatDayMonthYear(data.first_played)}`}
+      </PageHeader>
 
-      <h2 className={styles.subheader}>Plays per month</h2>
-      <MonthChart monthly={data.monthly} selected={asked.month ?? null} onSelect={pickMonth} />
-
-      <h2 className={styles.subheader}>Songs</h2>
-      {asked.month && (
-        <div className={styles.selection}>
-          <p className="caption">{monthLabel(asked.month)} only</p>
-          <Button onClick={() => pickMonth(null)}>Show every month</Button>
+      {data.range && (
+        <div className={styles.filters}>
+          <RangePicker label="Date range · carried over from Overview" preset={data.range.preset} shown={data.range} onChange={setRange} />
         </div>
       )}
+
+      <Card title="Plays per month" range={shown} className={styles.section}>
+        <MonthChart monthly={data.monthly} selected={asked.month ?? null} onSelect={pickMonth} />
+      </Card>
+
+      <Card
+        title="Songs"
+        range={asked.month ? monthLabel(asked.month) : shown}
+        className={styles.section}
+        actions={
+          asked.month && (
+            <Button onClick={() => pickMonth(null)}>Show every month</Button>
+          )
+        }
+      >
       {data.songs.length === 0 ? (
         <Notice>
           {asked.month ? `No plays by ${data.name} in ${monthLabel(asked.month)}.` : `No plays by ${data.name} in ${data.period?.label}.`}
@@ -84,6 +110,7 @@ export default function Artist() {
       ) : (
         <Songs songs={data.songs} />
       )}
+      </Card>
     </>
   );
 }

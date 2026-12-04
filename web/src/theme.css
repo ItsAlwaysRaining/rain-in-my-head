@@ -170,3 +170,19 @@ textarea {
   font-weight: 400;
   line-height: 1.45;
 }
+
+/* Dropdowns (Figma 7v2 Breadcrumbs & filters): HUD field, Product/Control text, a Rain caret. */
+select {
+  appearance: none;
+  min-height: 36px;
+  padding: 6px 32px 6px var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--hud) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2391B8EF' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 12px center;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+select:hover {
+  border-color: var(--rain);
+}

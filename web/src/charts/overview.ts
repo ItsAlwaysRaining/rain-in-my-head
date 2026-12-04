@@ -4,7 +4,7 @@
 import type { TopLevelSpec } from "vega-lite";
 import type { GenrePanel, InnerGrain, OverTimeRow } from "../api";
 import { capitalize } from "../format";
-import { GENRE_COLORS, NIGHT, PAGE, RAIN, RAIN_DIM, RAIN_RAMP } from "./config";
+import { GENRE_COLORS, PAGE, RAIN, RAIN_DIM, RAIN_RAMP } from "./config";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const LISTENER_LABELS = ["<10k", "10k–100k", "100k–1M", "1M–5M", "5M+"];
@@ -76,9 +76,9 @@ export function newArtists(rows: { start: string; count: number }[], grain: Inne
       ],
     },
     layer: [
-      { mark: { type: "line", color: NIGHT, strokeWidth: 2 } },
+      { mark: { type: "line", color: RAIN, strokeWidth: 2 } },
       {
-        mark: { type: "point", filled: true, color: NIGHT, size: 64, cursor: "pointer" },
+        mark: { type: "point", filled: true, color: RAIN, size: 64, cursor: "pointer" },
         // `nearest` makes a click anywhere near the line pick the closest month.
         params: [{ name: "pick", select: { type: "point", fields: ["start"], on: "click", nearest: true } }],
       },
@@ -96,6 +96,8 @@ export function genreLines(panels: GenrePanel[], grain: InnerGrain): TopLevelSpe
       x: { field: "start", type: "temporal", title: null, axis: MONTH_AXIS },
       y: { field: "share", type: "quantitative", title: null, axis: { format: "%", tickCount: 3 } },
       color: { field: "genre", type: "nominal", sort: panels.map((p) => p.genre), scale: { range: GENRE_COLORS }, legend: null },
+      // The third genre is dashed (Figma 7v2), so lines differ by more than colour.
+      strokeDash: { field: "genre", type: "nominal", sort: panels.map((p) => p.genre), scale: { range: [[1, 0], [1, 0], [6, 4], [1, 0], [2, 3], [1, 0]] }, legend: null },
       tooltip: [
         { field: "genre", type: "nominal", title: "Genre" },
         { field: "start", type: "temporal", title: capitalize(grain) },

@@ -11,7 +11,7 @@ import { DataTable } from "../components/DataTable";
 import { PRESET_KEYS, RangePicker } from "../components/RangePicker";
 import { VegaChart } from "../components/VegaChart";
 import { BackLink, Card, ErrorState, Loading, Notice, PageHeader } from "../components/ui";
-import { formatCount } from "../format";
+import { rangeLabel, formatCount } from "../format";
 import styles from "./Genre.module.css";
 
 /** Python's str.title(): "hip-hop" -> "Hip-Hop". */
@@ -72,11 +72,11 @@ export default function Genre() {
   return (
     <>
       <BackLink />
-      <PageHeader title={title(data.genre)}>
+      <PageHeader title={title(data.genre)} help="Artists whose top Last.fm tag is this genre. Click an artist to see your songs by them.">
         {data.range_label} · {formatCount(data.plays)} plays · artists whose top Last.fm tag is “{data.genre}”
       </PageHeader>
       <div className={styles.controls}>
-        <RangePicker preset={data.range.preset} shown={data.range} onChange={setRange} />
+        <RangePicker label="Date range · carried over from Overview" preset={data.range.preset} shown={data.range} onChange={setRange} />
         <label className={styles.select}>
           Genre
           <select
@@ -97,13 +97,17 @@ export default function Genre() {
       </div>
 
       {data.artists.length > 0 && shareSpec && (
-        <Card title={`Share of tagged plays · ${data.genre}`} className={styles.section}>
+        <Card
+          title="Share over time"
+          range={rangeLabel(data.range)}
+          className={styles.section}
+          help={
+            data.share.color_index === null
+              ? `Share of tagged plays. ${title(data.genre)} isn't in your top 6 genres for this range, so it uses the Rain colour.`
+              : `Share of tagged plays. ${title(data.genre)} keeps the colour it has on the Overview genre chart.`
+          }
+        >
           <VegaChart spec={shareSpec} />
-          <p className={`caption ${styles.hint}`}>
-            {data.share.color_index === null
-              ? `${title(data.genre)} isn't in your top 6 genres for this range, so it uses the Rain colour.`
-              : `${title(data.genre)} keeps the colour it has on the Overview genre chart, so the link is easy to follow.`}
-          </p>
         </Card>
       )}
 
@@ -111,34 +115,25 @@ export default function Genre() {
         <Notice tone="warning">No plays in this genre for this range.</Notice>
       ) : (
         // Keyed on genre and range, so a new list starts with nothing selected (as Streamlit's widget key does).
-        <Columns key={`${data.genre}-${range.start}-${range.end}`} artists={data.artists} range={range} />
+        <Columns key={`${data.genre}-${range.start}-${range.end}`} artists={data.artists} range={range} shown={rangeLabel(data.range)} />
       )}
     </>
   );
 }
 
-function Columns({ artists, range }: { artists: GenreArtist[]; range: GenreParams & { genre: string } }) {
+function Columns({ artists, range, shown }: { artists: GenreArtist[]; range: GenreParams & { genre: string }; shown: string }) {
   const [picked, setPicked] = useState<number | null>(null);
   const artist = picked === null ? null : artists[picked];
 
   return (
     <div className={styles.columns}>
-      <section>
-        <h2 className={styles.subheader}>Artists</h2>
+      <Card title="Artists" range={shown} help="Click an artist to see your songs by them.">
         <DataTable rows={artists} columns={artistColumns()} maxHeight={640} onRowClick={(_, i) => setPicked(i)} selectedIndex={picked} />
-        <p className={`caption ${styles.hint}`}>Click an artist to see your songs by them.</p>
-      </section>
+      </Card>
 
-      <section>
-        {artist === null ? (
-          <>
-            <h2 className={styles.subheader}>Songs</h2>
-            <Notice>Click an artist on the left.</Notice>
-          </>
-        ) : (
-          <Songs artist={artist} range={range} />
-        )}
-      </section>
+      <Card title={artist ? `Songs · ${artist.name}` : "Songs"} range={shown}>
+        {artist === null ? <Notice>Click an artist on the left.</Notice> : <Songs artist={artist} range={range} />}
+      </Card>
     </div>
   );
 }
@@ -156,12 +151,9 @@ function Songs({ artist, range }: { artist: GenreArtist; range: GenreParams & { 
     <>
       <div className={styles.artist}>
         <div className={styles.art}>{art && <img src={art} alt="" />}</div>
-        <div>
-          <h2 className={styles.subheader}>{artist.name}</h2>
-          <p className="caption">
-            {formatCount(artist.plays)} plays in {range.genre}
-          </p>
-        </div>
+        <p className="caption">
+          {formatCount(artist.plays)} plays in {range.genre}
+        </p>
       </div>
       {query.error ? <ErrorState error={query.error} /> : !data ? <Loading /> : <DataTable rows={data.songs} columns={songColumns()} maxHeight={520} />}
     </>

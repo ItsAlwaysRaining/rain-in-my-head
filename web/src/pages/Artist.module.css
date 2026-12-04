@@ -1,41 +1,21 @@
-.header {
-  display: flex;
-  align-items: center;
-  gap: var(--space-5);
-  margin-bottom: var(--space-6);
-}
+/* Artist (Figma 7v2, 1.05): a 72px art tile beside the title. */
 .cover {
   display: block;
-  width: 160px;
+  width: 72px;
   flex: none;
   aspect-ratio: 1;
   object-fit: cover;
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-raised);
+  border-radius: 6px;
 }
 
 .title {
   margin-bottom: var(--space-2);
 }
 
-.selection {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  margin-bottom: var(--space-3);
+.filters {
+  margin-bottom: var(--space-5);
 }
 
-/* Chart title: Lexend SemiBold 18 */
-.subheader {
-  font-family: var(--font);
-  font-size: 1.125rem;
-  margin-bottom: var(--space-3);
-}
-
-@media (max-width: 600px) {
-  .header {
-    flex-direction: column;
-    align-items: flex-start;
-  }
+.section + .section {
+  margin-top: var(--space-4);
 }

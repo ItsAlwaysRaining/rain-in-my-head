@@ -502,6 +502,7 @@ SLOT_TOP = 100
 @app.get("/api/slot")
 def slot(
     day: str, hour: int, preset: GenrePreset | None = None, start: date | None = None, end: date | None = None,
+    end_hour: int | None = None,
 ) -> dict:
     """The tracks played in one weekday and hour (openspec/specs/listening-slot), most played first.
 
@@ -512,11 +513,14 @@ def slot(
         raise HTTPException(422, f"Unknown day: {day}")
     if not 0 <= hour <= 23:
         raise HTTPException(422, "hour must be 0-23")
+    end_hour = hour + 1 if end_hour is None else end_hour
+    if not hour < end_hour <= 24:
+        raise HTTPException(422, "end_hour must be after hour, up to 24")
     if preset is None:
         preset = "custom" if start or end else "last12m"
     data = ov.load_plays(config.DB_PATH)
     if data.empty:
-        return {"day": day, "hour": hour, "range": None, "plays": 0, "distinct_tracks": 0, "busiest": False, "tracks": []}
+        return {"day": day, "hour": hour, "end_hour": end_hour, "range": None, "plays": 0, "distinct_tracks": 0, "busiest": False, "tracks": []}
     first_day, last_day = ov.data_bounds(data)
     custom = None
     if preset == "custom":
@@ -524,13 +528,14 @@ def slot(
         if custom[0] > custom[1]:
             raise HTTPException(422, "start must not be after end")
     start_, end_ = ov.resolve_range(data, PRESET_NAMES[preset], custom)
-    tracks, busiest = ov.slot_tracks(ov.in_range(data, start_, end_), day, hour)
+    tracks, busiest = ov.slot_tracks(ov.in_range(data, start_, end_), day, hour, end_hour)
     shown = tracks.head(SLOT_TOP).copy()
     art = ov.track_art(config.DB_PATH, list(shown["track_key"]))
     shown["thumb"] = [gn.thumb(art[k]) if k in art else None for k in shown["track_key"]]
     return {
         "day": day,
         "hour": hour,
+        "end_hour": end_hour,
         "range": {
             "preset": preset, "start": start_.isoformat(), "end": end_.isoformat(),
             "data_first": first_day.isoformat(), "data_last": last_day.isoformat(),
@@ -573,11 +578,24 @@ def mainstream(bucket: str, start: date | None = None, end: date | None = None) 
 # ---- Artist ------------------------------------------------------------------
 
 @app.get("/api/artist")
-def artist(artist: str | None = None, start: date | None = None, end: date | None = None, month: str | None = None) -> dict:
+def artist(
+    artist: str | None = None, start: date | None = None, end: date | None = None, month: str | None = None,
+    preset: GenrePreset | None = None,
+) -> dict:
     """One artist's page (spec 001): header counts and songs in the period, all time without one.
 
-    `month` (YYYY-MM) narrows the songs to that month; `monthly` and `first_played` are always returned."""
+    `month` (YYYY-MM) narrows the songs to that month; `monthly` and `first_played` are always returned. A `preset`
+    (the Browse range chips) resolves to dates the way the slot page's does; `range` echoes it for the chips."""
     _require_db()
+    shown = None
+    if preset is not None:
+        data = ov.load_plays(config.DB_PATH)
+        if not data.empty:
+            first_day, last_day = ov.data_bounds(data)
+            custom = (start or first_day, end or last_day) if preset == "custom" else None
+            start, end = ov.resolve_range(data, PRESET_NAMES[preset], custom)
+            shown = {"preset": preset, "start": start.isoformat(), "end": end.isoformat(),
+                     "data_first": first_day.isoformat(), "data_last": last_day.isoformat()}
     page = ar.artist_page(config.DB_PATH, artist, start, end, month) if artist else None
     if page is None:
         return {"found": False}
@@ -589,6 +607,7 @@ def artist(artist: str | None = None, start: date | None = None, end: date | Non
         "period": None if page.period is None else {
             "start": page.period[0].isoformat(), "end": page.period[1].isoformat(), "label": page.label,
         },
+        "range": shown,
         "period_plays": page.period_plays,
         "all_time_plays": page.all_time_plays,
         "first_played": page.first_played,
