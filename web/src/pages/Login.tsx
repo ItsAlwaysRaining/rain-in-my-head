@@ -9,7 +9,7 @@ import { Button, Notice, PageHeader } from "../components/ui";
 import styles from "./Login.module.css";
 
 /** Only a path on this site, so a crafted link can't send someone elsewhere after logging in. */
-const safeNext = (next: string | null) => (next && /^\/(?!\/)/.test(next) ? next : "/browse");
+const safeNext = (next: string | null) => (next && /^\/(?!\/)/.test(next) ? next : "/dashboards");
 
 export default function Login() {
   const [code, setCode] = useState("");

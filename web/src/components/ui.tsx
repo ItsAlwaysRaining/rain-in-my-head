@@ -193,17 +193,17 @@ export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
   );
 }
 
-// The Overview's filters, so "Back to Overview" returns to the same range, grain and period.
+// The Overview's filters, so "Back to Dashboards" returns to the same range, grain and period.
 let dashboardsSearch = "";
 export const rememberDashboardsSearch = (search: string) => {
   dashboardsSearch = search;
 };
 
-/** "← Back to Overview" at the top of the pages opened from the Overview. */
+/** "← Back to Dashboards" at the top of the pages opened from the Overview. */
 export function BackLink() {
   return (
-    <Link to={`/browse${dashboardsSearch}`} className={styles.back}>
-      <span aria-hidden>←</span> Back to Overview
+    <Link to={`/dashboards${dashboardsSearch}`} className={styles.back}>
+      <span aria-hidden>←</span> Back to Dashboards
     </Link>
   );
 }

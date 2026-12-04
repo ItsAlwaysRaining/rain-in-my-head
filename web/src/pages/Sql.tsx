@@ -165,7 +165,7 @@ function Result({ columns, floatColumns, rows, rowCount, handOff }: { columns: s
       </div>
       <DataTable rows={records} columns={tableColumns} maxHeight={480} sortable />
       <div>
-        <Button onClick={() => navigate(`/recipes?${new URLSearchParams({ type: "sql", ...handOff })}`)}>Use in Recipes</Button>
+        <Button onClick={() => navigate(`/playlists?${new URLSearchParams({ type: "sql", ...handOff })}`)}>Use in Playlist Generator</Button>
       </div>
     </div>
   );
