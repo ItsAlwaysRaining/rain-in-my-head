@@ -169,12 +169,14 @@ def heatmap(df: pd.DataFrame) -> pd.DataFrame:
     return df.groupby(["weekday_name", "hour"], observed=False).size().rename("plays").reset_index()
 
 
-def slot_tracks(df: pd.DataFrame, weekday: str, hour: int) -> tuple[pd.DataFrame, bool]:
-    """Tracks played in one weekday (Mon..Sun) and hour in `df`, most played first, and whether that slot is the busiest.
+def slot_tracks(df: pd.DataFrame, weekday: str, hour: int, end_hour: int | None = None) -> tuple[pd.DataFrame, bool]:
+    """Tracks played on one weekday (Mon..Sun) from `hour` up to `end_hour` (default `hour + 1`, at most 24) in `df`,
+    most played first, and whether that slot is the busiest single hour (always False for a span of several hours).
 
-    Filters on the same columns as `heatmap`, so the plays add up to its square. Columns: `track_key`, `name`,
-    `artist`, `artist_key`, `plays`."""
-    in_slot = df[(df["weekday_name"] == weekday) & (df["hour"] == hour)]
+    Filters on the same columns as `heatmap`, so a one-hour slot's plays add up to its square. Columns: `track_key`,
+    `name`, `artist`, `artist_key`, `plays`."""
+    end_hour = hour + 1 if end_hour is None else end_hour
+    in_slot = df[(df["weekday_name"] == weekday) & (df["hour"] >= hour) & (df["hour"] < end_hour)]
     tracks = (
         in_slot.groupby("track_key")
         .agg(name=("track_name", "first"), artist=("artist_name", "first"), artist_key=("artist_key", "first"),
@@ -183,7 +185,7 @@ def slot_tracks(df: pd.DataFrame, weekday: str, hour: int) -> tuple[pd.DataFrame
         .sort_values(["plays", "name"], ascending=[False, True], kind="stable")
         .reset_index(drop=True)
     )
-    busiest = len(in_slot) > 0 and len(in_slot) == int(heatmap(df)["plays"].max())
+    busiest = end_hour - hour == 1 and len(in_slot) > 0 and len(in_slot) == int(heatmap(df)["plays"].max())
     return tracks, busiest
 
 
