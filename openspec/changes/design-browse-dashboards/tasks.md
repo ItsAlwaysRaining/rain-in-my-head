@@ -1,6 +1,6 @@
 ## 1. Shared
 - [ ] 1.1 `Card` `range` + `help` props; `rangeLabel()` in `format.ts`; KPI range line
-- [ ] 1.2 Chart styling: Rain series, mono axis labels, dimmed unselected bars, new heatmap ramp (after owner OK); mirror in Streamlit (constitution VI)
+- [ ] 1.2 Chart styling: Rain series, mono axis labels, dimmed unselected bars, new heatmap ramp (approved); mirror in Streamlit (constitution VI)
 - [ ] 1.3 Detail-page header: ← Back, title + ⓘ, summary line, "Date range · carried over from Overview"
 
 ## 2. Overview (1.02–1.04)

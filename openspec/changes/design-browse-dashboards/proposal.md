@@ -14,7 +14,7 @@ Chunk 3 of 8 for the Figma **7v2 prototype_product** redesign: the six Browse pa
   - **When you listen:** title "When You Listen", with **Day, Start and End pickers** (new) beside the range.
   - **New finds:** title "New artists · <month>", with **Start and End month pickers** (new).
   - **Mainstream:** title "Artists with <band> listeners", with **Last.fm listeners band chips** (new) to switch band in place.
-- **Charts** (needs owner OK, see design): bars and lines in the Rain colour `#91B8EF`, the selected bar bright and others dimmed, Dusk `#B285BC` for the second genre line, mono axis labels.
+- **Charts** (owner approved 2026-12-04): bars and lines in the Rain colour `#91B8EF`, the selected bar bright and others dimmed, Dusk `#B285BC` for the second genre line, mono axis labels.
 - **Not in this chunk:** row checkboxes and the "Add N to playlist" bar (chunk 4, #99); the Song page (#98).
 
 ## Capabilities
