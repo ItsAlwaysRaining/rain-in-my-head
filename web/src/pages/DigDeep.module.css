@@ -118,3 +118,45 @@
 .null {
   color: var(--text-muted);
 }
+
+/* Schema map: its own collapsible card under the schema and Write SQL cards */
+.mapCard {
+  margin-top: var(--space-5);
+}
+.mapHeader {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.mapHeader:focus-visible {
+  outline: 2px solid var(--rain);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+.chevron {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--text-muted);
+  transition: transform 0.2s;
+}
+.mapHeader:hover .chevron {
+  color: var(--text);
+}
+.chevronOpen {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
+}

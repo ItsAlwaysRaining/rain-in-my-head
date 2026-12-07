@@ -35,7 +35,7 @@ export default function DigDeep() {
     <>
       <PageHeader title="Dig Deep">Explore your listening with SQL.</PageHeader>
       <div className={styles.top}>
-        <SchemaCard mapOpen={params.get("schema") === "open"} />
+        <SchemaCard />
         <Card title="Write SQL" range={hosted ? "Pre-defined queries" : "SQL query"} className={styles.write}>
           {meta.error ? (
             <ErrorState error={meta.error} />
@@ -112,6 +112,7 @@ export default function DigDeep() {
           )}
         </Card>
       </div>
+      <MapCard initiallyOpen={params.get("schema") === "open"} />
       {(run.isPending || run.data || run.error) && (
         <Results
           pending={run.isPending}
@@ -124,10 +125,9 @@ export default function DigDeep() {
   );
 }
 
-/** The schema list (3.01), with the draggable map behind Show map (3.01b). */
-function SchemaCard({ mapOpen }: { mapOpen: boolean }) {
+/** The schema list (3.01). */
+function SchemaCard() {
   const schema = useQuery({ queryKey: ["schema-list"], queryFn: fetchSchema });
-  const [map, setMap] = useState(mapOpen);
   return (
     <Card title="Database schema" range="Read only" className={styles.schema}>
       {schema.error ? (
@@ -145,15 +145,30 @@ function SchemaCard({ mapOpen }: { mapOpen: boolean }) {
           ))}
         </ul>
       )}
-      <button type="button" className={styles.link} aria-expanded={map} onClick={() => setMap(!map)}>
-        {map ? "Hide map" : "Show map"}
+    </Card>
+  );
+}
+
+/** The draggable schema map in its own card, collapsed until its header is clicked (3.01b; owner request). */
+function MapCard({ initiallyOpen }: { initiallyOpen: boolean }) {
+  const [open, setOpen] = useState(initiallyOpen);
+  return (
+    <section className={`${ui.card} ${styles.mapCard}`}>
+      <button type="button" className={styles.mapHeader} aria-expanded={open} aria-controls="schema-map" onClick={() => setOpen(!open)}>
+        <span className={ui.cardTitle}>
+          <h3>Schema map</h3>
+          <span className={ui.range}>{open ? "Drag a card by its header to move it" : "Every table and how they link"}</span>
+        </span>
+        <svg className={`${styles.chevron} ${open ? styles.chevronOpen : ""}`} viewBox="0 0 24 24" aria-hidden>
+          <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
       </button>
-      {map && (
-        <div className={styles.map}>
+      {open && (
+        <div id="schema-map" className={styles.map}>
           <Schema />
         </div>
       )}
-    </Card>
+    </section>
   );
 }
 
