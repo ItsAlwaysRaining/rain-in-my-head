@@ -163,3 +163,37 @@ def test_send_matches_the_songs_in_playlist_order_without_repeats(client, monkey
 
 def test_send_needs_songs(client):
     assert client.post("/api/playlists/send", json={"name": "Mix", "songs": []}).status_code == 422
+
+
+# ---- Dig Deep: songs, time limit and error kinds (openspec design-dig-deep, task 1.1) ----
+
+def run(client, sql):
+    return client.post("/api/sql", json={"sql": sql}).json()
+
+
+def test_dig_deep_songs_follow_rows_and_accept_name_columns(client):
+    body = run(client, "SELECT artist_name, track_name, COUNT(*) AS n FROM scrobbles GROUP BY track_key ORDER BY n DESC, artist_name")
+    assert body["seconds"] >= 0
+    assert [(s["artist"], s["name"], s["plays"]) for s in body["songs"]] == [("Hozier", "Too Sweet", 2), ("Geese", "Cobra", 1), ("bbno$", "Edamame", 1)]
+
+
+def test_dig_deep_rows_without_tracks_have_no_songs(client):
+    assert run(client, "SELECT COUNT(*) AS plays FROM scrobbles")["songs"] is None
+    body = run(client, "SELECT NULL AS artist, 'x' AS track")
+    assert body["songs"] == [None]
+
+
+@pytest.mark.parametrize(("sql", "expected"), [
+    ("SELECT artist_name\nCOUNT(*) AS plays FROM scrobbles", {"kind": "syntax", "line": 2}),
+    ("SELECT nope FROM scrobbles", {"kind": "unknown_column", "column": "nope"}),
+    ("SELECT artist_name", {"kind": "missing_from"}),
+    ("SELEC 1", {"kind": "syntax", "line": 1}),
+])
+def test_dig_deep_errors_have_kinds(client, sql, expected):
+    body = run(client, sql)
+    assert "error" in body and {k: body.get(k) for k in expected} == expected
+
+
+def test_a_slow_query_is_stopped(db):
+    with pytest.raises(sq.QueryTimeout):
+        sq.run_readonly(db, "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n) SELECT COUNT(*) FROM n", limit=0.2)

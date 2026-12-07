@@ -1,5 +1,5 @@
 ## 1. API
-- [ ] 1.1 10 s time limit; error kinds and line; `seconds`; `songs` with artist/track aliases; tests
+- [x] 1.1 10 s time limit; error kinds and line; `seconds`; `songs` with artist/track aliases; tests
 
 ## 2. Page
 - [ ] 2.1 `DigDeep.tsx`: layout, schema list with Show map, example chips

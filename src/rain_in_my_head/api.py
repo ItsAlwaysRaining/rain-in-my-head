@@ -15,6 +15,7 @@ import math
 import queue
 import sqlite3
 import threading
+import time
 from datetime import date
 from urllib.parse import urlsplit
 from typing import Literal
@@ -711,17 +712,50 @@ def sql(body: SqlRequest, request: Request):
     # Only a pre-defined query gets here when hosted, and only now: the refusals above leave no record (FR-011).
     if body.example and (limited := _heavy(request, "analyst", "query", body.example)) is not None:
         return limited
+    text = sq.EXAMPLES[body.example] if body.example else (body.sql or "")
+    started = time.monotonic()
     try:
-        result = sq.run_example(config.DB_PATH, body.example) if body.example else sq.run_readonly(config.DB_PATH, body.sql or "")
-    except Exception as e:  # shown on the page, as Streamlit does
-        return {"error": str(e)}
+        result = sq.run_readonly(config.DB_PATH, text)
+    except sq.QueryTimeout as e:
+        return {"error": str(e), "kind": "timeout"}
+    except Exception as e:  # shown on the page in plain words, with the database's message
+        return {"error": str(e), **sq.explain_error(text, str(e))}
+    seconds = round(time.monotonic() - started, 2)
     return {
+        "seconds": seconds,
+        "songs": _sql_songs(result),
         "columns": [str(c) for c in result.columns],
         # So the page can write floats as pandas does (12.0, not 12) in tables and CSV.
         "float_columns": [i for i, t in enumerate(result.dtypes) if pd.api.types.is_float_dtype(t)],
         "rows": [[_value(v) for v in row] for row in result.astype(object).itertuples(index=False)],
         "row_count": len(result),
     }
+
+
+def _sql_songs(result: pd.DataFrame) -> list[dict | None] | None:
+    """In-app playlist songs for a Dig Deep result, one per row (None where artist or track is empty), or None when
+    the result has no artist and track columns. `artist_name` / `track_name` count when the plain names aren't there."""
+    from rain_in_my_head.build import normalize, normalize_track
+
+    lower = {str(c).lower(): i for i, c in enumerate(result.columns)}
+    cols = [lower.get(c, lower.get(f"{c}_name")) for c in ("artist", "track")]
+    if None in cols:
+        return None
+    pairs = [(row[cols[0]], row[cols[1]]) for row in result.itertuples(index=False)]
+    keys = [None if pd.isna(a) or pd.isna(t) else f"{normalize(str(a))}\t{normalize_track(str(t))}" for a, t in pairs]
+    wanted = list(dict.fromkeys(k for k in keys if k))
+    counts: dict[str, int] = {}
+    with _connect() as conn:
+        for i in range(0, len(wanted), 500):
+            chunk = wanted[i : i + 500]
+            counts.update(conn.execute(
+                f"SELECT track_key, COUNT(*) FROM v_plays WHERE track_key IN ({','.join('?' * len(chunk))}) GROUP BY track_key",  # noqa: S608 placeholders only
+                chunk,
+            ).fetchall())
+    return [
+        None if k is None else {"track_key": k, "name": str(t), "artist": str(a), "plays": counts.get(k, 0)}
+        for k, (a, t) in zip(keys, pairs)
+    ]
 
 
 # ---- Schema ------------------------------------------------------------------
