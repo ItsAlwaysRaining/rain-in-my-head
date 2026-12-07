@@ -203,7 +203,7 @@ function RecipeCards({
         <AddBar
           title={`Add ${selection.size} ${selection.size === 1 ? "song" : "songs"} to your in-app playlist: ${scope}`}
           count={preview.isFetching ? 0 : selection.size}
-          onAdd={() => add(toSongs(selection.picked(rows), undefined, `${RECIPES[tab].label} recipe: ${scope}`))}
+          onAdd={() => add(toSongs(selection.picked(rows), undefined, `${RECIPES[tab].label}, ${scope}`).map((song) => ({ ...song, area: "Recipes" as const })))}
         />
       )}
       {dialog}

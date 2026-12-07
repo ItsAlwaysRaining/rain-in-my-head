@@ -17,7 +17,7 @@ import Login from "./pages/Login";
 import { Mainstream } from "./pages/Mainstream";
 import NewArtists from "./pages/NewArtists";
 import Overview from "./pages/Overview";
-import { Generate } from "./pages/Placeholders";
+import Generate from "./pages/Generate";
 import Slot from "./pages/Slot";
 import Song from "./pages/Song";
 import Recipes from "./pages/Recipes";
