@@ -7,4 +7,4 @@
 
 ## 2. Checks
 - [x] 2.1 `npm run build`, `pytest tests`
-- [ ] 2.2 Browser vs frames 5.01, 5.04, 6.02
+- [x] 2.2 Browser vs frames 5.01, 5.04, 6.02
