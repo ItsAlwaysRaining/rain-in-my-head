@@ -157,7 +157,7 @@ function PlaylistsForm({ kind, meta }: { kind: FormKind; meta: PlaylistsMeta }) 
             <Loading text={kind === "binges" ? "Finding binges…" : undefined} />
           ) : (
             <div className={preview.isFetching ? styles.stale : undefined}>
-              <Preview data={preview.data} selection={ready ? selection : undefined} />
+              <Preview data={preview.data} selection={ready ? selection : undefined} onReset={() => { delete saved[kind]; setForm(defaults(meta)[kind]); }} />
             </div>
           )}
         </Card>
@@ -423,7 +423,8 @@ function BingesForm({ meta, form, set }: FormProps) {
 
 type Row = Record<string, string | number | null>;
 
-function Preview({ data, selection }: { data: PlaylistPreview; selection?: Selection }) {
+/** `onReset` (the form recipes): a warning shows the No results state (7v2 2.10) with Reset filters. */
+function Preview({ data, selection, onReset }: { data: PlaylistPreview; selection?: Selection; onReset?: () => void }) {
   const columns: Column<Row>[] = (data.columns ?? []).map((c) => ({
     key: c.key,
     label: c.label,
@@ -441,7 +442,13 @@ function Preview({ data, selection }: { data: PlaylistPreview; selection?: Selec
     <div className={styles.stack}>
       {data.note && <Notice>{inline(data.note)}</Notice>}
       {!data.warning && <p className={styles.intro}>{data.title ? `${data.title} · ${data.caption}` : data.caption}</p>}
-      {data.warning ? (
+      {data.warning && onReset ? (
+        <div className={styles.noResults} role="status">
+          <strong>No songs match these filters</strong>
+          <p>{data.warning}</p>
+          <Button onClick={onReset}>Reset filters</Button>
+        </div>
+      ) : data.warning ? (
         <Notice tone="warning">{data.warning}</Notice>
       ) : (
         <>

@@ -186,3 +186,17 @@
 .dateButton:hover {
   border-color: var(--rain);
 }
+
+/* No results (7v2 2.10) inside the Results card */
+.noResults {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-7) var(--space-4);
+  text-align: center;
+}
+.noResults p {
+  margin: 0;
+  color: var(--text-muted);
+}
