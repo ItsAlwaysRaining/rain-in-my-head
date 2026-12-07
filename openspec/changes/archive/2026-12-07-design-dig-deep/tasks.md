@@ -7,4 +7,4 @@
 
 ## 3. Checks
 - [x] 3.1 `npm run build`, `pytest tests`
-- [ ] 3.2 Browser vs frames 3.01–3.06, 3.01b
+- [x] 3.2 Browser vs frames 3.01–3.06, 3.01b
