@@ -11,6 +11,7 @@ import {
 } from "../api";
 import { ApiError } from "../api";
 import { useAuth } from "../auth";
+import { AddBar, SelectionLine, toSongs, useAddToPlaylist, useSelection, type Selection } from "../components/AddBar";
 import { CalendarPopover } from "../components/Calendar";
 import { DataTable, type Column } from "../components/DataTable";
 import { Chips, Field, RangeSlider, Slider } from "../components/Form";
@@ -133,6 +134,11 @@ function PlaylistsForm({ kind, meta }: { kind: FormKind; meta: PlaylistsMeta }) 
     queryFn: () => previewPlaylist(request),
     placeholderData: keepPreviousData,
   });
+  const ready = preview.data && preview.data.title !== undefined && !preview.data.warning ? preview.data : null;
+  const rows = ready?.songs ?? [];
+  const selection = useSelection(rows.length, rows);
+  const { add, dialog } = useAddToPlaylist();
+  const scope = ready?.title ?? RECIPES[kind].label;
 
   return (
     <div className={styles.page}>
@@ -151,11 +157,17 @@ function PlaylistsForm({ kind, meta }: { kind: FormKind; meta: PlaylistsMeta }) 
             <Loading text={kind === "binges" ? "Finding binges…" : undefined} />
           ) : (
             <div className={preview.isFetching ? styles.stale : undefined}>
-              <Preview data={preview.data} />
+              <Preview data={preview.data} selection={ready ? selection : undefined} />
             </div>
           )}
         </Card>
       </div>
+      <AddBar
+        title={`Add ${selection.size} ${selection.size === 1 ? "song" : "songs"} to your in-app playlist: ${scope}`}
+        count={preview.isFetching ? 0 : selection.size}
+        onAdd={() => add(toSongs(selection.picked(rows), undefined, `${RECIPES[kind].label} recipe: ${scope}`))}
+      />
+      {dialog}
       {preview.data && preview.data.title !== undefined && !preview.data.warning && (
         <CreateOnSpotify request={request} preview={preview.data} />
       )}
@@ -411,7 +423,7 @@ function BingesForm({ meta, form, set }: FormProps) {
 
 type Row = Record<string, string | number | null>;
 
-function Preview({ data }: { data: PlaylistPreview }) {
+function Preview({ data, selection }: { data: PlaylistPreview; selection?: Selection }) {
   const columns: Column<Row>[] = (data.columns ?? []).map((c) => ({
     key: c.key,
     label: c.label,
@@ -434,7 +446,8 @@ function Preview({ data }: { data: PlaylistPreview }) {
       ) : (
         <>
           {data.info && <Notice>{inline(data.info)}</Notice>}
-          <DataTable rows={data.rows!} columns={columns} maxHeight={420} />
+          {selection && <SelectionLine selection={selection} />}
+          <DataTable rows={data.rows!} columns={columns} maxHeight={420} selection={selection} rowLabel={(r) => `${r.artist} – ${r.track}`} />
         </>
       )}
     </div>

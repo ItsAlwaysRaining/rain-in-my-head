@@ -444,6 +444,8 @@ export interface PlaylistPreview {
   columns?: PreviewColumn[];
   rows?: Record<string, string | number | null>[];
   candidate_count?: number;
+  /** One song per row, in the same order, for the in-app playlist (a binge song can repeat). */
+  songs?: { track_key: string; name: string; artist: string; plays: number }[];
 }
 
 export type CreateEvent =
