@@ -4,7 +4,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { fetchVisitors, type VisitorEvent, type VisitorPerson, type VisitorsEnv, type VisitorsRange } from "../api";
-import { Card, ErrorState, Loading, Notice, PageHeader, SegmentedControl } from "../components/ui";
+import { Card, ErrorState, Loading, Notice, SegmentedControl } from "../components/ui";
 import { DataTable, type Column } from "../components/DataTable";
 import { formatDateTime, formatDuration } from "../format";
 import styles from "./Visitors.module.css";
@@ -72,9 +72,9 @@ export default function Visitors() {
   const free = data?.free_plan;
   return (
     <>
-      <PageHeader title="Visitors">
+      <p className={styles.lede}>
         Who used the hosted site and how. This page only opens on your Mac. Times are estimates from the visitor's browser, and days and months run on UTC.
-      </PageHeader>
+      </p>
       <div className={styles.controls}>
         <SegmentedControl label="Database" options={["prod", "dev"] as const} value={env} onChange={(v) => { setEnv(v); setPerson(undefined); }} format={(o) => (o === "prod" ? "Live site (prod)" : "Test (dev)")} />
         <SegmentedControl label="Range" options={RANGES} value={range} onChange={setRange} format={(o) => RANGE_LABELS[o]} />

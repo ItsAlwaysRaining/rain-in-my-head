@@ -27,7 +27,7 @@ export const SECTIONS = [
 ] as const satisfies readonly Section[];
 
 /** The owner's pages: reached from the Owner link, shown only to whoever can open them. */
-/** Settings: for trusted visitors on the hosted site (openspec guest-spotify). Not an access key; the page checks the tier. */
+/** Settings: for trusted visitors and the owner (openspec design-account-pages). Not an access key; the page checks each tab. */
 export const SETTINGS = { path: "/settings", label: "Settings", pages: [], secondary: true } as const satisfies Section;
 
 export const OWNER = { path: "/owner/visitors", label: "Owner", pages: ["visitors"], ownerOnly: true } as const satisfies Section;
@@ -53,7 +53,7 @@ export const PAGE_KEYS = {
   "/generate": "playlists",
   "/dig-deep": "analyst",
   // The owner's usage report. On no hosted tier, so only your Mac opens it (specs/012-usage-tracking).
-  "/owner/visitors": "visitors",
+  "/settings/visitors": "visitors",
   "/storm": "storm",
   "/about": "about",
   "/contact": "contact",
@@ -62,14 +62,14 @@ export type PageKey = (typeof PAGE_KEYS)[keyof typeof PAGE_KEYS];
 
 /** Breadcrumb label for each path below a section (the section's own label comes from SECTIONS). */
 const PAGES: Record<string, string> = {
-  "/settings/spotify": "Connect your Spotify",
+  "/settings/spotify": "Spotify API",
+  "/settings/visitors": "Visitors",
   "/browse/new-finds": "New finds",
   "/browse/genre": "Genre",
   "/browse/artist": "Artist",
   "/browse/when-you-listen": "When you listen",
   "/browse/mainstream": "Mainstream vs. niche",
   "/browse/song": "Song",
-  "/owner/visitors": "Visitors",
   "/storm": "Storm",
   "/login": "Log in",
 };
