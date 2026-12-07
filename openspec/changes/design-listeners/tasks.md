@@ -5,9 +5,9 @@
 - [x] 1.4 Tests: two fixture listeners give different Overview totals; cookie for an unknown listener falls back to You
 
 ## 2. Page
-- [ ] 2.1 Listeners tab (6.01) with progress bar and the list
-- [ ] 2.2 Header switcher "Listening as"; switching refreshes every page
+- [x] 2.1 Listeners tab (6.01) with progress bar and the list
+- [x] 2.2 Header switcher "Listening as"; switching refreshes every page
 
 ## 3. Checks
-- [ ] 3.1 `pytest`, ruff, `npm run build`
+- [x] 3.1 `pytest`, ruff, `npm run build`
 - [ ] 3.2 Browser vs 6.01; load a real second user for 1 year and switch

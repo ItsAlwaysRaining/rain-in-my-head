@@ -20,6 +20,7 @@ import Overview from "./pages/Overview";
 import Generate from "./pages/Generate";
 import NotFound from "./pages/NotFound";
 import Settings from "./pages/Settings";
+import { ListenerSwitcher } from "./components/ListenerSwitcher";
 import Slot from "./pages/Slot";
 import Song from "./pages/Song";
 import Recipes from "./pages/Recipes";
@@ -157,6 +158,7 @@ function TopBar() {
         <nav aria-label="Main" className={styles.nav}>
           <NavLinks className="" />
         </nav>
+        <ListenerSwitcher />
         <button
           ref={button}
           type="button"
