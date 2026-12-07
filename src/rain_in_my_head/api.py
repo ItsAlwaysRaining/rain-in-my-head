@@ -859,7 +859,29 @@ def playlists_preview(body: PlaylistRequest, request: Request):
         "columns": [{"key": k, "label": c.label, "kind": c.kind, "help": c.help} for k, c in p.columns.items()],
         "rows": _records(p.rows, list(p.columns)),
         "candidate_count": len(p.ranked),
+        "songs": _preview_songs(p),
     }
+
+
+def _preview_songs(p: pl.Preview) -> list[dict]:
+    """The preview's rows as in-app playlist songs, one per row in the same order (a binge song can repeat).
+
+    SQL rows carry no play count of their own, so theirs are looked up: all-time plays, 0 when never scrobbled."""
+    rows = p.rows
+    if isinstance(p, pl.SqlPreview):
+        keys = list(dict.fromkeys(rows["track_key"]))
+        with _connect() as conn:
+            counts = dict(conn.execute(
+                f"SELECT track_key, COUNT(*) FROM v_plays WHERE track_key IN ({','.join('?' * len(keys))}) GROUP BY track_key",  # noqa: S608 placeholders only
+                keys,
+            ).fetchall())
+        plays = [counts.get(k, 0) for k in rows["track_key"]]
+    else:
+        plays = list(rows[p.plays_key])
+    return [
+        {"track_key": k, "name": t, "artist": a, "plays": int(n or 0)}
+        for k, t, a, n in zip(rows["track_key"], rows["track"], rows["artist"], plays)
+    ]
 
 
 class CreateRequest(PlaylistRequest):

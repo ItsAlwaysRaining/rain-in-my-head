@@ -1,5 +1,5 @@
 ## 1. API
-- [ ] 1.1 Preview returns `songs` aligned with rows (slot, discoveries, binges, SQL lookup); tests
+- [x] 1.1 Preview returns `songs` aligned with rows (slot, discoveries, binges, SQL lookup); tests
 
 ## 2. Recipes page
 - [ ] 2.1 Rename to `Recipes.tsx`; hub with recipe chips and cards

@@ -313,6 +313,7 @@ class Preview:
     warning: str | None = None  # when set, there is nothing to preview or create
     info: str | None = None  # info shown after the title
     caption: str = ""  # shown just above the table
+    plays_key: str = "total_plays"  # the rows' column that `songs` reports as plays (in-app playlist)
 
     @property
     def rows(self) -> pd.DataFrame:
@@ -353,7 +354,7 @@ def preview_slot(
         "last_played": Column("Last played"),
     }
     return Preview(ranked, size, slot.label(), slot.describe(), columns, title=slot.label(), info=info,
-                   caption=_candidates(ranked, size))
+                   caption=_candidates(ranked, size), plays_key="slot_plays")
 
 
 def preview_discoveries(
@@ -381,7 +382,7 @@ def preview_discoveries(
     display = ranked.head(size).sort_values("first_played") if by_date else None
     return Preview(ranked, size, title, discoveries_description(year, rank_by), columns, title=title,
                    display=display, reorder=(lambda hits: hits.sort_values("first_played")) if by_date else None,
-                   note=note, caption=_candidates(ranked, size))
+                   note=note, caption=_candidates(ranked, size), plays_key="year_plays")
 
 
 def preview_binges(
@@ -409,7 +410,8 @@ def preview_binges(
     caption = f"{len(episodes):,} binges across {len(ranked):,} songs; showing the top {min(size, len(ranked))} songs."
     return Preview(ranked, size, "Binged" if full_range else f"Binged {span}",
                    binges_description(min_plays, window_days, order), columns, title=title,
-                   display=display, reorder=lambda hits: order_binge_tracks(hits, order), caption=caption)
+                   display=display, reorder=lambda hits: order_binge_tracks(hits, order), caption=caption,
+                   plays_key="plays")
 
 
 def _candidates(ranked: pd.DataFrame, size: int) -> str:
@@ -451,4 +453,4 @@ def preview_sql(result: pd.DataFrame) -> SqlPreview:
             columns[c] = Column(c, "number" if pd.api.types.is_numeric_dtype(df[c]) else "text")
     caption = f"{len(df):,} tracks" + (f" (the first {SQL_MAX})" if len(result) > SQL_MAX else "") + ", in query order."
     return SqlPreview(ranked, len(df), "From my query", f"Built from a SQL query. {CREDIT}", columns,
-                      title=title, display=df, caption=caption)
+                      title=title, display=ranked, caption=caption)

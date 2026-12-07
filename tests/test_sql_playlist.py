@@ -97,3 +97,44 @@ def test_create_stays_refused_when_hosted(client, monkeypatch):
     monkeypatch.setattr(config, "HOSTED", True)
     response = client.post("/api/playlists/create", json={"kind": "sql", "example": "Loved-ish", "name": "x"})
     assert response.status_code == 403 and response.json()["message"] == "This DJ doesn't take requests."
+
+
+# ---- `songs` for the in-app playlist, one per preview row (openspec design-recipes, task 1.1) ----
+from rain_in_my_head import playlist as pl  # noqa: E402
+
+def songs_match_rows(body: dict) -> list[dict]:
+    assert body["warning"] is None, body["warning"]
+    assert [(s["artist"], s["name"]) for s in body["songs"]] == [(r["artist"], r["track"]) for r in body["rows"]]
+    return body["songs"]
+
+
+def test_sql_songs_look_up_all_time_plays(client):
+    body = client.post("/api/playlists/preview", json={
+        "kind": "sql", "sql": "SELECT 'Geese' AS artist, 'Cobra' AS track UNION ALL SELECT 'Hozier', 'Too Sweet' "
+                              "UNION ALL SELECT 'Nobody', 'Never Played'"}).json()
+    songs = songs_match_rows(body)
+    assert [(s["track_key"], s["plays"]) for s in songs] == [
+        ("geese\tcobra", 1), ("hozier\ttoo sweet", 2), ("nobody\tnever played", 0)]
+
+
+@pytest.mark.parametrize(("request_body", "plays"), [
+    ({"kind": "discoveries", "year": 2026, "min_plays": 1, "size": 50}, "year_plays"),
+    ({"kind": "binges", "min_plays": 2, "window_days": 1, "size": 50}, "plays"),
+])
+def test_recipe_songs_carry_the_recipes_play_count(client, request_body, plays):
+    body = client.post("/api/playlists/preview", json=request_body).json()
+    songs = songs_match_rows(body)
+    assert songs and all(s["track_key"] for s in songs)
+    assert [s["plays"] for s in songs] == [r[plays] for r in body["rows"]]
+
+
+def test_slot_songs_report_plays_in_the_slot():
+    # The fixture's plays share one hour, so no song stands out in a slot: build the preview directly.
+    import pandas as pd
+
+    from rain_in_my_head import api
+
+    ranked = pd.DataFrame({"track_key": ["a\tx", "b\ty"], "artist": ["A", "B"], "track": ["X", "Y"],
+                           "slot_plays": [5, 3], "total_plays": [9, 4]})
+    p = pl.Preview(ranked, 1, "", "", {}, plays_key="slot_plays")
+    assert api._preview_songs(p) == [{"track_key": "a\tx", "name": "X", "artist": "A", "plays": 5}]
