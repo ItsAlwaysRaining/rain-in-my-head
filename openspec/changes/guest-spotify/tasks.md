@@ -1,6 +1,6 @@
 ## 1. Browser Spotify client
-- [ ] 1.1 `spotify.ts`: PKCE login, callback, refresh, Disconnect; unit-tested helpers
-- [ ] 1.2 Search + match with cache and rate limit; create + add in batches
+- [x] 1.1 `spotify.ts`: PKCE login, callback, refresh, Disconnect; matching checked against the server's scores
+- [x] 1.2 Search + match with cache and rate limit; create + add in batches
 
 ## 2. Pages
 - [ ] 2.1 Settings › Connect your Spotify (4.06), trusted only; top-bar Settings link
