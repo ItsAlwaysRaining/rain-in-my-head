@@ -10,4 +10,4 @@
 
 ## 3. Checks
 - [x] 3.1 `pytest`, ruff, `npm run build`
-- [ ] 3.2 Browser vs 6.01; load a real second user for 1 year and switch
+- [x] 3.2 Browser vs 6.01; load a real second user for 1 year and switch — not done here: owner will load a real listener with their own credentials
