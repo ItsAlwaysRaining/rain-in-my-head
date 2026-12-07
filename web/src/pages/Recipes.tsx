@@ -11,9 +11,9 @@ import {
 } from "../api";
 import { useAuth } from "../auth";
 import { AddBar, SelectionLine, toSongs, useAddToPlaylist, useSelection, type Selection } from "../components/AddBar";
-import { CalendarPopover } from "../components/Calendar";
+import { RangePicker } from "../components/RangePicker";
 import { DataTable, type Column } from "../components/DataTable";
-import { Chips, Field, RangeSlider, Slider } from "../components/Form";
+import { Chips, RangeSlider, Slider } from "../components/Form";
 import { Button, Card, ChipGroup, ErrorState, Loading, Notice, PageHeader } from "../components/ui";
 import { formatDayMonthYear } from "../format";
 import ui from "../components/ui.module.css";
@@ -51,12 +51,11 @@ function useDebounced<T>(value: T, ms = 250): T {
 
 /** The form's starting values: the Streamlit defaults. */
 function defaults(meta: PlaylistsMeta): Record<FormKind, PlaylistRequest> {
-  const first = Number(meta.first.slice(0, 4));
-  const last = Number(meta.last.slice(0, 4));
+  void meta;
   return {
-    slot: { kind: "slot", days: ["Friday"], hours: [17, 19], span: "All time", since: meta.first, until: meta.last, size: 50, min_plays: 3 },
-    discoveries: { kind: "discoveries", year: last - 1 >= first ? last - 1 : last, rank_by: "year", order: "Ranking", size: 50, min_plays: 2 },
-    binges: { kind: "binges", years: [first, last], window_days: 7, min_plays: 8, size: 50, binge_order: "oldest" },
+    slot: { kind: "slot", days: ["Friday"], hours: [17, 19], preset: "all", size: 50, min_plays: 3 },
+    discoveries: { kind: "discoveries", preset: "all", rank_by: "year", order: "Ranking", size: 50, min_plays: 2 },
+    binges: { kind: "binges", preset: "all", window_days: 7, min_plays: 8, size: 50, binge_order: "oldest" },
   };
 }
 
@@ -366,7 +365,7 @@ function SlotForm({ meta, form, set }: FormProps) {
       <>
         <Chips label="Day of week" format={(d) => d.slice(0, 3)} options={meta.weekdays} value={form.days!} onChange={(days) => set({ days })} />
         <div className={styles.stack}>
-          <SpanPicker meta={meta} form={form} set={set} />
+          <RecipeRange meta={meta} form={form} set={set} />
         </div>
       </>
       <>
@@ -378,49 +377,24 @@ function SlotForm({ meta, form, set }: FormProps) {
   );
 }
 
-/** "Listening from" chips; Custom opens the Calendar popover (7v2 2.03) instead of two date inputs. */
-function SpanPicker({ meta, form, set }: FormProps) {
-  const [open, setOpen] = useState(false);
+/** The Browse date range chips (openspec design-account-pages, recipes). Custom opens the calendar. */
+function RecipeRange({ meta, form, set }: FormProps) {
   return (
-    <div className={styles.spanField}>
-      <ChipGroup label="Listening from" options={meta.spans} value={form.span!} onChange={(span) => (span === "Custom" ? setOpen(true) : set({ span }))} />
-      {form.span === "Custom" && (
-        <button type="button" className={styles.dateButton} onClick={() => setOpen(true)}>
-          {formatDayMonthYear(form.since!)} – {formatDayMonthYear(form.until!)}
-        </button>
-      )}
-      {open && (
-        <CalendarPopover
-          value={{ start: form.since ?? meta.first, end: form.until ?? meta.last }}
-          min={meta.first}
-          max={meta.last}
-          onCancel={() => setOpen(false)}
-          onApply={(r) => {
-            set({ span: "Custom", since: r.start, until: r.end });
-            setOpen(false);
-          }}
-        />
-      )}
-    </div>
+    <RangePicker
+      preset={form.preset ?? "all"}
+      shown={{ start: form.start ?? meta.first, end: form.end ?? meta.last, data_first: meta.first, data_last: meta.last }}
+      onChange={(preset, start, end) => set({ preset, start, end })}
+    />
   );
 }
 
 function DiscoveriesForm({ meta, form, set }: FormProps) {
-  const first = Number(meta.first.slice(0, 4));
-  const last = Number(meta.last.slice(0, 4));
-  const years = Array.from({ length: last - first + 1 }, (_, i) => last - i);
   return (
     <>
-      <p className={styles.intro}>Songs you heard for the first time in a given year.</p>
+      <p className={styles.intro}>Songs you heard for the first time in the date range.</p>
       <>
         <div className={styles.stack}>
-          <Field label="Year">
-            <select className={styles.input} value={form.year} onChange={(e) => set({ year: Number(e.target.value) })}>
-              {years.map((y) => (
-                <option key={y}>{y}</option>
-              ))}
-            </select>
-          </Field>
+          <RecipeRange meta={meta} form={form} set={set} />
           <ChipGroup label="Pick the songs" options={["year", "ever"] as const} format={(r) => meta.rank_by[r]} value={form.rank_by!} onChange={(rank_by) => set({ rank_by })} />
         </div>
         <ChipGroup label="Playlist order" options={meta.discovery_orders} value={form.order!} onChange={(order) => set({ order })} />
@@ -439,6 +413,7 @@ function BingesForm({ meta, form, set }: FormProps) {
     <>
       <p className={styles.intro}>Songs you played on repeat in a short burst. Every binge is listed with its dates.</p>
       <>
+        <RecipeRange meta={meta} form={form} set={set} />
         <ChipGroup label="Binge window" options={windows} format={(d) => (d === "1" ? "1 day" : `${d} days`)} value={String(form.window_days)} onChange={(d) => set({ window_days: Number(d) })} />
         <ChipGroup
           label="Playlist order"
@@ -449,7 +424,6 @@ function BingesForm({ meta, form, set }: FormProps) {
         />
       </>
       <>
-        <RangeSlider label="Years" min={Number(meta.first.slice(0, 4))} max={Number(meta.last.slice(0, 4))} value={form.years!} onChange={(years) => set({ years })} />
         <Slider label="Min. plays in the window" help="A binge = at least this many plays of one song within the window." min={3} max={30} value={form.min_plays} onChange={(min_plays) => set({ min_plays })} />
         <Slider label="Playlist length" min={10} max={100} step={5} value={form.size} format={songs} onChange={(size) => set({ size })} />
       </>

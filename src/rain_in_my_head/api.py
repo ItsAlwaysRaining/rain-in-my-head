@@ -840,6 +840,10 @@ class PlaylistRequest(BaseModel):
     span: str = "All time"
     since: date | None = None
     until: date | None = None
+    # Date range for Time slot, Discovery and Binge (the Browse chips). None: the older fields below.
+    preset: GenrePreset | None = None
+    start: date | None = None
+    end: date | None = None
     # Discoveries
     year: int | None = None
     rank_by: Literal["year", "ever"] = "year"
@@ -859,17 +863,44 @@ def _preview(body: PlaylistRequest) -> pl.Preview:
         return pl.preview_sql(result)
     with _connect() as conn:
         first, last = pl.play_bounds(conn)
+        start, end = _recipe_range(body, first, last)
         if body.kind == "slot":
             if body.span not in pl.SPANS or any(d not in pl.WEEKDAY_FULL for d in body.days):
                 raise HTTPException(422, "Unknown span or weekday")
+            if body.preset is not None:
+                return pl.preview_slot(conn, first, last, body.days, body.hours, "Custom", (start, end), body.size, body.min_plays)
             custom = (body.since or first, body.until or last) if body.span == "Custom" else None
             return pl.preview_slot(conn, first, last, body.days, body.hours, body.span, custom, body.size, body.min_plays)
         if body.kind == "discoveries":
-            year = body.year if body.year is not None else max(first.year, last.year - 1)
-            return pl.preview_discoveries(conn, first, year, body.rank_by, body.order, body.size, body.min_plays)
-    years = body.years or (first.year, last.year)
-    episodes = _binges(config.DB_PATH.stat().st_mtime, body.min_plays, body.window_days, *years)
-    return pl.preview_binges(episodes, first, last, years, body.window_days, body.min_plays, body.size, body.binge_order)
+            return pl.preview_discoveries(conn, first, start, end, body.rank_by, body.order, body.size, body.min_plays)
+    episodes = _binges(config.DB_PATH.stat().st_mtime, body.min_plays, body.window_days, None, None)
+    return pl.preview_binges(episodes, first, last, start, end, body.window_days, body.min_plays, body.size, body.binge_order)
+
+
+def _recipe_range(body: PlaylistRequest, first: date, last: date) -> tuple[date, date]:
+    """The recipe's date range: the Browse chips, or (older clients) the Discovery year or Binge years."""
+    if body.preset is not None:
+        custom = (body.start or first, body.end or last) if body.preset == "custom" else None
+        if custom and custom[0] > custom[1]:
+            raise HTTPException(422, "start must not be after end")
+        return pl.resolve_preset(body.preset, first, last, custom)
+    if body.kind == "discoveries":
+        year = body.year if body.year is not None else max(first.year, last.year - 1)
+        return max(date(year, 1, 1), first), min(date(year, 12, 31), last)
+    if body.kind == "binges" and body.years:
+        return max(date(body.years[0], 1, 1), first), min(date(body.years[1], 12, 31), last)
+    return first, last
+
+
+def _recipe_range_shown(body: PlaylistRequest) -> dict | None:
+    """The range the chips show, for the Custom calendar (as Browse's `range`)."""
+    if body.kind == "sql":
+        return None
+    with _connect() as conn:
+        first, last = pl.play_bounds(conn)
+    start, end = _recipe_range(body, first, last)
+    return {"preset": body.preset, "start": start.isoformat(), "end": end.isoformat(),
+            "data_first": first.isoformat(), "data_last": last.isoformat()}
 
 
 @app.post("/api/playlists/preview")
@@ -884,7 +915,8 @@ def playlists_preview(body: PlaylistRequest, request: Request):
             return limited
     _require_db()
     p = _preview(body)
-    result = {"title": p.title, "note": p.note, "warning": p.warning, "missing": getattr(p, "missing", []),
+    result = {"range": _recipe_range_shown(body),
+              "title": p.title, "note": p.note, "warning": p.warning, "missing": getattr(p, "missing", []),
               "returned": getattr(p, "returned", [])}
     if p.warning:
         return result

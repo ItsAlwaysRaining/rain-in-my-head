@@ -427,6 +427,10 @@ export interface PlaylistRequest {
   min_plays: number;
   days?: string[];
   hours?: [number, number];
+  /** The Browse date range chips (Time slot, Discovery, Binge). */
+  preset?: Preset;
+  start?: string;
+  end?: string;
   span?: string;
   since?: string;
   until?: string;
