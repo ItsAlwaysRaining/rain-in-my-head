@@ -1,7 +1,7 @@
 ## 1. Server
-- [ ] 1.1 `/api/lastfm/status` and `/api/lastfm/check` (key never returned)
-- [ ] 1.2 Job runner and `/api/data/jobs` for fetch, build, enrich; one job at a time (409 if busy)
-- [ ] 1.3 Refuse both on the hosted site; tests
+- [x] 1.1 `/api/lastfm/status` and `/api/lastfm/check` (key never returned)
+- [x] 1.2 Job runner and `/api/data/jobs` for fetch, build, enrich; one job at a time (409 if busy)
+- [x] 1.3 Refuse both on the hosted site; tests
 
 ## 2. Page
 - [ ] 2.1 Last.fm API tab

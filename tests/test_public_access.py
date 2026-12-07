@@ -99,3 +99,57 @@ def test_anonymous_limit_refuses_past_the_day_allowance(monkeypatch: pytest.Monk
         usage.heavy_request_anonymous("postgres://x", "h", "analyst", "query")
     assert "today's limit" in refused.value.message
     assert 1 <= refused.value.retry_after <= 86400
+
+
+@pytest.mark.parametrize("method,path", [("GET", "/api/lastfm/status"), ("POST", "/api/lastfm/check"),
+                                         ("GET", "/api/data/status"), ("POST", "/api/data/jobs")])
+def test_settings_data_routes_are_refused_on_the_hosted_site(hosted: TestClient, method: str, path: str):
+    r = hosted.request(method, path, json={"kind": "fetch"})
+    assert r.status_code == 403
+
+
+def test_lastfm_status_never_returns_the_key(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("LASTFM_API_KEY", "not-a-real-key-123")
+    monkeypatch.setenv("LASTFM_USER", "rainyday")
+    body = TestClient(api.app).get("/api/lastfm/status").json()
+    assert body == {"key_set": True, "user": "rainyday"}
+    assert "not-a-real-key-123" not in str(body)
+
+
+def test_one_data_job_at_a_time():
+    import threading
+
+    from rain_in_my_head import data_jobs
+
+    gate = threading.Event()
+
+    def slow(kind):
+        print("working")
+        gate.wait(5)
+        return "ok"
+
+    job = data_jobs.start("build", runner=slow)
+    with pytest.raises(data_jobs.Busy):
+        data_jobs.start("fetch", runner=slow)
+    gate.set()
+    for _ in range(50):
+        if job.status != "running":
+            break
+        threading.Event().wait(0.05)
+    assert job.status == "done" and job.result == "ok" and job.lines[-1] == "working"
+
+
+def test_a_failed_job_reports_its_error():
+    import threading
+
+    from rain_in_my_head import data_jobs
+
+    def broken(kind):
+        raise SystemExit("Set LASTFM_API_KEY and LASTFM_USER in .env (see .env.example).")
+
+    job = data_jobs.start("fetch", runner=broken)
+    for _ in range(50):
+        if job.status != "running":
+            break
+        threading.Event().wait(0.05)
+    assert job.status == "failed" and "LASTFM_API_KEY" in job.result

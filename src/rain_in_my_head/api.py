@@ -12,6 +12,7 @@ import functools
 import hashlib
 import json
 import math
+import os
 import queue
 import sqlite3
 import threading
@@ -32,7 +33,7 @@ from fastapi.responses import (
 )
 from pydantic import BaseModel, Field
 
-from rain_in_my_head import access, neon, usage, viewers
+from rain_in_my_head import access, data_jobs, neon, usage, viewers
 from rain_in_my_head import artist as ar
 from rain_in_my_head import config
 from rain_in_my_head import genre as gn
@@ -53,7 +54,7 @@ app = FastAPI(
     openapi_url=None if config.HOSTED else "/api/openapi.json",
 )
 # /api/visitors is the owner's usage report: it needs the owner connection, which only the Mac has (spec 012).
-REFUSED_PREFIXES = ("/api/playlists", "/api/ai", "/api/visitors")
+REFUSED_PREFIXES = ("/api/playlists", "/api/ai", "/api/visitors", "/api/lastfm", "/api/data")
 # The only routes under REFUSED_PREFIXES the hosted site answers: the Playlist Generator's form data and track
 # preview, which read the two-year copy. Creating a playlist, the Spotify check and any route added under
 # /api/playlists later stay refused until they are listed here and in access.API_ACCESS.
@@ -808,6 +809,59 @@ def _connect() -> contextlib.closing[sqlite3.Connection]:
 def _binges(db_mtime: float, min_plays: int, window_days: int, since: int, until: int) -> pd.DataFrame:
     with contextlib.closing(connect_readonly(config.DB_PATH)) as conn:
         return pl.binges(conn, min_plays, window_days, since, until)
+
+
+# ---- Settings: Last.fm API and Load your data (owner's Mac only; openspec design-settings-data) ----------------
+
+@app.get("/api/lastfm/status")
+def lastfm_status() -> dict:
+    """Whether the Last.fm values are set. The user name is shown; the key never leaves the server."""
+    key = bool(os.environ.get("LASTFM_API_KEY", "").strip())
+    user = os.environ.get("LASTFM_USER", "").strip() or None
+    return {"key_set": key, "user": user}
+
+
+@app.post("/api/lastfm/check")
+def lastfm_check() -> dict:
+    from .lastfm import LastfmClient
+
+    try:
+        client = LastfmClient(*config.lastfm_credentials())
+        info = client.call("user.getInfo", user=client.user)["user"]
+    except SystemExit as e:
+        return {"ok": False, "error": str(e)}
+    except Exception as e:  # Last.fm's own error (bad key, unknown user) or the network
+        return {"ok": False, "error": str(e) or type(e).__name__}
+    return {"ok": True, "user": info.get("name"), "playcount": int(info.get("playcount", 0))}
+
+
+@app.get("/api/data/status")
+def data_status() -> dict:
+    """The last scrobble in the database, when the raw files and the database last changed, and the current job."""
+    raw = [p.stat().st_mtime for p in config.RAW_DIR.glob("*.jsonl")] if config.RAW_DIR.exists() else []
+    last_play = None
+    if config.DB_PATH.exists():
+        with contextlib.closing(connect_readonly(config.DB_PATH)) as conn:
+            last_play = conn.execute("SELECT MAX(played_local) FROM v_plays").fetchone()[0]
+    job = data_jobs.current()
+    return {
+        "last_play": last_play,
+        "fetched_at": max(raw) if raw else None,
+        "built_at": config.DB_PATH.stat().st_mtime if config.DB_PATH.exists() else None,
+        "job": job.as_dict() if job else None,
+    }
+
+
+class JobRequest(BaseModel):
+    kind: Literal["fetch", "build", "enrich"]
+
+
+@app.post("/api/data/jobs")
+def data_job(body: JobRequest):
+    try:
+        return data_jobs.start(body.kind).as_dict()
+    except data_jobs.Busy:
+        raise HTTPException(409, "A job is already running.") from None
 
 
 @app.get("/api/playlists/meta")
