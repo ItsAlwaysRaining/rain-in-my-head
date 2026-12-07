@@ -1,5 +1,5 @@
 ## 1. API
-- [ ] 1.1 `POST /api/playlists/send` (stream like create); remove `/create`; hosted refuses `/send`; tests
+- [x] 1.1 `POST /api/playlists/send` (stream like create); remove `/create`; hosted refuses `/send`; tests
 
 ## 2. Generate Playlist page
 - [ ] 2.1 `Generate.tsx`: empty state, title, name, Private/Public, groups, Remove, Remove all from this source, Show all
@@ -8,7 +8,7 @@
 - [ ] 2.4 Send bar: Sending, Sent, Send failed; locked dialog on the hosted site
 
 ## 3. Recipes
-- [ ] 3.1 Remove Create on Spotify from every recipe
+- [x] 3.1 Remove Create on Spotify from every recipe
 
 ## 4. Checks
 - [ ] 4.1 `npm run build`, `pytest tests`

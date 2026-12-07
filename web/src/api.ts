@@ -457,9 +457,12 @@ export const fetchPlaylistsMeta = () => getJson<PlaylistsMeta>("/api/playlists/m
 export const fetchSpotifyStatus = () => getJson<{ connected: boolean }>("/api/playlists/spotify");
 export const previewPlaylist = (body: PlaylistRequest) => sendJson<PlaylistPreview>("POST", "/api/playlists/preview", body);
 
-/** Creates the playlist, calling `onEvent` for each server-sent event until `done` or `error`. */
-export async function createPlaylist(body: PlaylistRequest & { name: string; public: boolean }, onEvent: (e: CreateEvent) => void) {
-  const response = await reach("/api/playlists/create", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+/** Sends the in-app playlist to Spotify, calling `onEvent` for each server-sent event until `done` or `error`. */
+export async function sendPlaylist(
+  body: { name: string; public: boolean; songs: { track_key: string; artist: string; name: string }[] },
+  onEvent: (e: CreateEvent) => void,
+) {
+  const response = await reach("/api/playlists/send", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   if (!response.ok || !response.body) {
     const body = await response.json().catch(() => null);
     // The hosted site refuses this on purpose: pass its message on as the refusal it is.

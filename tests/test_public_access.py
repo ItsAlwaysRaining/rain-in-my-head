@@ -51,8 +51,8 @@ def test_anonymous_cannot_open_the_visitors_page(hosted: TestClient):
     assert response.json()["error"] == "refused"
 
 
-def test_anonymous_cannot_create_a_playlist(hosted: TestClient):
-    response = hosted.post("/api/playlists/create", json={})
+def test_anonymous_cannot_send_a_playlist(hosted: TestClient):
+    response = hosted.post("/api/playlists/send", json={})
     assert response.status_code == 403
     assert response.json() == {"error": "refused", "message": config.REFUSAL}
 

@@ -92,10 +92,10 @@ def test_hosted_runs_a_pre_defined_query_but_not_an_unknown_name(client, monkeyp
     assert client.post("/api/playlists/preview", json={"kind": "sql", "example": "Nope"}).status_code == 403
 
 
-def test_create_stays_refused_when_hosted(client, monkeypatch):
+def test_send_stays_refused_when_hosted(client, monkeypatch):
     monkeypatch.setattr(sq, "EXAMPLES", LOVED)
     monkeypatch.setattr(config, "HOSTED", True)
-    response = client.post("/api/playlists/create", json={"kind": "sql", "example": "Loved-ish", "name": "x"})
+    response = client.post("/api/playlists/send", json={"name": "x", "songs": [{"track_key": "a\\tb", "artist": "a", "name": "b"}]})
     assert response.status_code == 403 and response.json()["message"] == "This DJ doesn't take requests."
 
 
@@ -138,3 +138,28 @@ def test_slot_songs_report_plays_in_the_slot():
                            "slot_plays": [5, 3], "total_plays": [9, 4]})
     p = pl.Preview(ranked, 1, "", "", {}, plays_key="slot_plays")
     assert api._preview_songs(p) == [{"track_key": "a\tx", "name": "X", "artist": "A", "plays": 5}]
+
+
+# ---- Sending the in-app playlist (openspec design-generate-playlist, task 1.1) ----
+
+def test_send_matches_the_songs_in_playlist_order_without_repeats(client, monkeypatch):
+    from rain_in_my_head import spotify
+
+    seen = {}
+
+    def fake_create(conn, client_, ranked, size, name, description, reorder=None, public=False, progress=None):
+        seen.update(keys=list(ranked["track_key"]), tracks=list(ranked["track"]), size=size, name=name, public=public)
+        hits = ranked.head(2).assign(spotify_uri="uri")
+        return "https://open.spotify.com/playlist/x", hits, ranked.tail(1)
+
+    monkeypatch.setattr(config, "spotify_client_id", lambda: "id")
+    monkeypatch.setattr(spotify, "SpotifyClient", lambda *a, **k: object())
+    monkeypatch.setattr(pl, "create_on_spotify", fake_create)
+    songs = [{"track_key": k, "artist": "A", "name": t} for k, t in [("a\tx", "X"), ("a\ty", "Y"), ("a\tx", "X"), ("a\tz", "Z")]]
+    body = client.post("/api/playlists/send", json={"name": "Mix", "public": True, "songs": songs}).text
+    assert seen == {"keys": ["a\tx", "a\ty", "a\tz"], "tracks": ["X", "Y", "Z"], "size": 3, "name": "Mix", "public": True}
+    assert '"count": 2' in body and '"track": "Z"' in body
+
+
+def test_send_needs_songs(client):
+    assert client.post("/api/playlists/send", json={"name": "Mix", "songs": []}).status_code == 422

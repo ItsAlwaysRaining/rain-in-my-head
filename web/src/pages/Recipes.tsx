@@ -6,10 +6,9 @@ import { keepPreviousData, useQuery, type UseQueryResult } from "@tanstack/react
 import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router";
 import {
-  createPlaylist, fetchPlaylistsMeta, fetchSqlMeta, fetchSpotifyStatus, previewPlaylist,
-  type BingeOrder, type CreateEvent, type PlaylistKind, type PlaylistPreview, type PlaylistRequest, type PlaylistsMeta,
+  fetchPlaylistsMeta, fetchSqlMeta, previewPlaylist,
+  type BingeOrder, type PlaylistKind, type PlaylistPreview, type PlaylistRequest, type PlaylistsMeta,
 } from "../api";
-import { ApiError } from "../api";
 import { useAuth } from "../auth";
 import { AddBar, SelectionLine, toSongs, useAddToPlaylist, useSelection, type Selection } from "../components/AddBar";
 import { CalendarPopover } from "../components/Calendar";
@@ -157,7 +156,7 @@ function PlaylistsForm({ kind, meta }: { kind: FormKind; meta: PlaylistsMeta }) 
 
 /**
  * A recipe's layout (7v2 2.02): settings card beside the Results · Preview card, the add bar under both, then
- * Create on Spotify until chunk 6. `request` null = nothing run yet (SQL before Run query).
+ * `request` null = nothing run yet (SQL before Run query).
  */
 function RecipeCards({
   tab, settings, request, preview, loadingText, onReset, idle,
@@ -208,7 +207,6 @@ function RecipeCards({
         />
       )}
       {dialog}
-      {ready && request && <CreateOnSpotify request={request} preview={ready} />}
     </div>
   );
 }
@@ -499,93 +497,3 @@ function Preview({ data, selection, onReset }: { data: PlaylistPreview; selectio
   );
 }
 
-type CreateState =
-  | { status: "idle" }
-  | { status: "running"; fraction: number; message: string }
-  | { status: "done"; event: Extract<CreateEvent, { event: "done" }> }
-  | { status: "error"; message: string }
-  | { status: "refused"; message: string };
-
-function CreateOnSpotify({ request, preview }: { request: PlaylistRequest; preview: PlaylistPreview }) {
-  // On the hosted site nobody can create a playlist, so there is no Spotify to check: the button explains it when clicked.
-  const hosted = !useAuth().local;
-  const spotify = useQuery({ queryKey: ["spotify-status"], queryFn: fetchSpotifyStatus, enabled: !hosted });
-  const [name, setName] = useState(preview.name!);
-  const [isPublic, setPublic] = useState(false);
-  const [state, setState] = useState<CreateState>({ status: "idle" });
-
-  // A new default name (another slot, year or span) replaces the typed one, as Streamlit's keyed input does.
-  useEffect(() => setName(preview.name!), [preview.name]);
-
-  const create = () => {
-    setState({ status: "running", fraction: 0, message: "Matching tracks on Spotify…" });
-    createPlaylist({ ...request, name, public: isPublic }, (e) => {
-      if (e.event === "progress") setState({ status: "running", fraction: e.fraction, message: e.message });
-      else if (e.event === "done") setState({ status: "done", event: e });
-      else setState({ status: "error", message: e.message });
-    }).catch((e: Error) => setState(e instanceof ApiError && e.kind === "refused" ? { status: "refused", message: e.message } : { status: "error", message: e.message }));
-  };
-
-  return (
-    <div className={`${styles.stack} ${styles.section}`}>
-      {spotify.error ? (
-        <ErrorState error={spotify.error} />
-      ) : !hosted && !spotify.data ? null : !hosted && !spotify.data?.connected ? (
-        <Notice>
-          Connect Spotify once from the terminal: add <code>SPOTIFY_CLIENT_ID</code> to <code>.env</code>, then run <code>uv run rain-in-my-head spotify-login</code>. See the
-          README for creating the Spotify app.
-        </Notice>
-      ) : (
-        <>
-          <div className={styles.createBar}>
-            <div className={styles.createTitle}>
-              <strong>{preview.title}</strong>
-              <span className="caption">{preview.rows?.length ?? 0} songs</span>
-            </div>
-            <input className={styles.input} aria-label="Playlist name" value={name} onChange={(e) => setName(e.target.value)} />
-            <label className={styles.toggle}>
-              <input type="checkbox" role="switch" checked={isPublic} onChange={(e) => setPublic(e.target.checked)} />
-              Public playlist
-            </label>
-            <Button variant="primary" onClick={create} disabled={state.status === "running" || !name.trim()}>
-              Create on Spotify
-            </Button>
-          </div>
-          {state.status === "running" && (
-            <div className={styles.progress} role="progressbar" aria-valuenow={Math.round(state.fraction * 100)} aria-valuemin={0} aria-valuemax={100}>
-              <span className="caption">{state.message}</span>
-              <div className={styles.bar}>
-                <span style={{ width: `${state.fraction * 100}%` }} />
-              </div>
-            </div>
-          )}
-          {state.status === "refused" && <Notice>{state.message}</Notice>}
-          {state.status === "error" && <Notice tone="error">{state.message}</Notice>}
-          {state.status === "done" && (
-            <>
-              <Notice tone="success">
-                Created <strong>{state.event.name}</strong> with {state.event.count} tracks:{" "}
-                <a href={state.event.url} target="_blank" rel="noreferrer">
-                  open in Spotify
-                </a>
-              </Notice>
-              {state.event.misses.length > 0 && (
-                <details className={styles.expander}>
-                  <summary>{state.event.misses.length} tracks had no Spotify match and were skipped</summary>
-                  <DataTable
-                    rows={state.event.misses}
-                    columns={[
-                      { key: "artist", label: "artist" },
-                      { key: "track", label: "track" },
-                    ]}
-                    maxHeight={300}
-                  />
-                </details>
-              )}
-            </>
-          )}
-        </>
-      )}
-    </div>
-  );
-}

@@ -884,21 +884,30 @@ def _preview_songs(p: pl.Preview) -> list[dict]:
     ]
 
 
-class CreateRequest(PlaylistRequest):
+class SendSong(BaseModel):
+    track_key: str
+    artist: str
     name: str
+
+
+class SendRequest(BaseModel):
+    """The in-app playlist, sent from Generate Playlist (openspec design-generate-playlist)."""
+
+    name: str = Field(min_length=1, max_length=100)
     public: bool = False
+    songs: list[SendSong] = Field(min_length=1, max_length=200)
 
 
 def _event(kind: str, data: dict) -> str:
     return f"event: {kind}\ndata: {json.dumps(data)}\n\n"
 
 
-@app.post("/api/playlists/create")
-def playlists_create(body: CreateRequest) -> StreamingResponse:
-    """Matches tracks on Spotify and creates the playlist, streaming progress as server-sent events."""
-    p = _preview(body)
-    if p.warning:
-        raise HTTPException(422, p.warning)
+@app.post("/api/playlists/send")
+def playlists_send(body: SendRequest) -> StreamingResponse:
+    """Matches the playlist's songs on Spotify, in order, and creates it, streaming progress as server-sent events."""
+    songs = pd.DataFrame(
+        [{"track_key": s.track_key, "artist": s.artist, "track": s.name} for s in body.songs]
+    ).drop_duplicates("track_key")
     events: queue.Queue[str | None] = queue.Queue()
 
     def work() -> None:
@@ -910,7 +919,7 @@ def playlists_create(body: CreateRequest) -> StreamingResponse:
             conn = connect(config.DB_PATH)  # ensures the spotify_matches cache table exists
             events.put(_event("progress", {"fraction": 0.0, "message": "Matching tracks on Spotify…"}))
             url, hits, misses = pl.create_on_spotify(
-                conn, client, p.ranked, p.size, body.name, p.description, p.reorder, public=body.public,
+                conn, client, songs, len(songs), body.name, f"Made with Rain in My Head. {pl.CREDIT}", public=body.public,
                 progress=lambda f, msg: events.put(_event("progress", {"fraction": f, "message": msg})),
             )
             events.put(_event("done", {"url": url, "name": body.name, "count": len(hits),
