@@ -20,7 +20,7 @@ import Overview from "./pages/Overview";
 import { Generate } from "./pages/Placeholders";
 import Slot from "./pages/Slot";
 import Song from "./pages/Song";
-import Playlists from "./pages/Playlists";
+import Recipes from "./pages/Recipes";
 import Storm from "./pages/Storm";
 import Visitors from "./pages/Visitors";
 import { breadcrumbs, lockReason, OWNER, SECTIONS, type Section } from "./routes";
@@ -231,7 +231,7 @@ function Shell() {
               <Route path="/browse/when-you-listen" element={<RequireAccess page="slot"><Slot /></RequireAccess>} />
               <Route path="/browse/song" element={<RequireAccess page="artist"><Song /></RequireAccess>} />
               <Route path="/browse/mainstream" element={<RequireAccess page="mainstream"><Mainstream /></RequireAccess>} />
-              <Route path="/recipes" element={<RequireAccess page="playlists"><Playlists /></RequireAccess>} />
+              <Route path="/recipes" element={<RequireAccess page="playlists"><Recipes /></RequireAccess>} />
               <Route path="/generate" element={<Generate />} />
               <Route path="/dig-deep" element={<RequireAccess page="analyst"><Analyst /></RequireAccess>} />
               <Route path="/owner/visitors" element={<RequireAccess page="visitors"><Visitors /></RequireAccess>} />

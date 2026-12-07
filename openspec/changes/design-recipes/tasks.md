@@ -2,7 +2,7 @@
 - [x] 1.1 Preview returns `songs` aligned with rows (slot, discoveries, binges, SQL lookup); tests
 
 ## 2. Recipes page
-- [ ] 2.1 Rename to `Recipes.tsx`; hub with recipe chips and cards
+- [x] 2.1 Rename to `Recipes.tsx`; hub with recipe chips and cards
 - [ ] 2.2 Settings card + Results card layout; 7v2 controls; Calendar popover for Custom
 - [ ] 2.3 Selection, add bar with recipe summary, toast / over-200 via chunk 4
 - [ ] 2.4 Loading in the Results card; No results with Reset filters

@@ -1,10 +1,10 @@
-// Playlist Generator: the TypeScript twin of dashboard/views/playlists.py. The form has the same controls,
+// Recipes (Figma 7v2 2.01–2.11, openspec design-recipes), formerly the Playlist Generator: the TypeScript twin of dashboard/views/playlists.py. The form has the same controls,
 // defaults and help text; the preview and the Spotify matching come from rain_in_my_head.playlist
 // through the API, so both apps list the same tracks. Laid out as in the Figma prototype. The SQL tab builds a
 // playlist from a read-only query (owner's Mac only); the AI tab (#32) shows what's coming.
 import { keepPreviousData, useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { Fragment, useEffect, useState, type ReactNode } from "react";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import {
   createPlaylist, fetchPlaylistsMeta, fetchSqlMeta, fetchSpotifyStatus, previewPlaylist,
   type BingeOrder, type CreateEvent, type PlaylistKind, type PlaylistPreview, type PlaylistRequest, type PlaylistsMeta,
@@ -13,16 +13,24 @@ import { ApiError } from "../api";
 import { useAuth } from "../auth";
 import { DataTable, type Column } from "../components/DataTable";
 import { Chips, Field, RangeSlider, Slider } from "../components/Form";
-import { Button, ChipGroup, ErrorState, Loading, Notice, PageHeader, Tabs } from "../components/ui";
+import { Button, Card, ChipGroup, ErrorState, Loading, Notice, PageHeader } from "../components/ui";
 import { formatDayMonthYear } from "../format";
-import styles from "./Playlists.module.css";
+import ui from "../components/ui.module.css";
+import styles from "./Recipes.module.css";
 import sqlStyles from "./Sql.module.css";
 import { AiPlaylistComingSoon } from "./Placeholders";
 
 type FormKind = Exclude<PlaylistKind, "sql">;
-const KINDS: Record<FormKind, string> = { slot: "Time Slot", discoveries: "Discovery", binges: "Binge" };
 type Tab = PlaylistKind | "ai";
 const TABS: Tab[] = ["slot", "discoveries", "binges", "ai", "sql"];
+/** The hub's chips and cards (2.01), in the order of the recipe tabs. */
+const RECIPES: Record<Tab, { label: string; blurb: string }> = {
+  slot: { label: "Time slot", blurb: "The songs you play at a time of the week more than any other time." },
+  discoveries: { label: "Discovery", blurb: "The songs you first heard in a year, by how much they hooked you." },
+  binges: { label: "Binge", blurb: "Songs you played again and again in a short stretch." },
+  ai: { label: "AI", blurb: "Describe a mood or a moment and get songs from your own history. Coming soon." },
+  sql: { label: "SQL", blurb: "Any read-only query that returns artist and track." },
+};
 
 /** The **bold** and *italic* that the shared notices use. */
 function inline(text: string): ReactNode {
@@ -51,33 +59,57 @@ function defaults(meta: PlaylistsMeta): Record<FormKind, PlaylistRequest> {
   };
 }
 
-export default function Playlists() {
+export default function Recipes() {
+  const [params] = useSearchParams();
+  const type = params.get("type") as Tab;
+  return TABS.includes(type) ? <Recipe tab={type} /> : <Hub />;
+}
+
+/** `/recipes` with no recipe chosen (2.01): chips and a card per recipe. */
+function Hub() {
+  return (
+    <>
+      <PageHeader title="Recipes">Ready-made ways to pick songs. Every recipe ends in “Add to playlist”.</PageHeader>
+      <RecipeChips />
+      <div className={styles.hub}>
+        {TABS.map((t) => (
+          <Card key={t} title={RECIPES[t].label} className={styles.recipeCard}>
+            <p>{RECIPES[t].blurb}</p>
+            <Link className={styles.open} to={`/recipes?type=${t}`}>Open →</Link>
+          </Card>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function RecipeChips({ active }: { active?: Tab }) {
+  return (
+    <nav className={`${ui.chips} ${styles.chips}`} aria-label="Recipes">
+      {TABS.map((t) => (
+        <Link key={t} to={`/recipes?type=${t}`} replace={active !== undefined} className={t === active ? ui.chipOn : ui.chip} aria-current={t === active ? "page" : undefined}>
+          {RECIPES[t].label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+function Recipe({ tab }: { tab: Tab }) {
   const meta = useQuery({ queryKey: ["playlists-meta"], queryFn: fetchPlaylistsMeta });
-  const [params, setParams] = useSearchParams();
-  const tab = TABS.includes(params.get("type") as Tab) ? (params.get("type") as Tab) : "slot";
-  const form = (kind: FormKind) =>
-    meta.error ? <ErrorState error={meta.error} /> : !meta.data ? <Loading /> : <PlaylistsForm key={kind} kind={kind} meta={meta.data} />;
+  const [params] = useSearchParams();
+  const content =
+    tab === "ai" ? <AiPlaylistComingSoon />
+    : tab === "sql" ? <SqlPlaylist initial={params.get("sql") ?? ""} example={params.get("example") ?? ""} />
+    : meta.error ? <ErrorState error={meta.error} />
+    : !meta.data ? <Loading />
+    : <PlaylistsForm key={tab} kind={tab} meta={meta.data} />;
 
   return (
     <>
-      <PageHeader title="Create a playlist">Pick a type, set the filters, then create it on Spotify.</PageHeader>
-      <Tabs<Tab>
-        active={tab}
-        onChange={(type) => setParams({ type }, { replace: true })}
-        tabs={[
-          ...(Object.keys(KINDS) as FormKind[]).map((k) => ({ key: k, label: KINDS[k], content: form(k) })),
-          {
-            key: "ai",
-            label: "AI",
-            content: <AiPlaylistComingSoon />,
-          },
-          {
-            key: "sql",
-            label: "SQL",
-            content: <SqlPlaylist initial={params.get("sql") ?? ""} example={params.get("example") ?? ""} />,
-          },
-        ]}
-      />
+      <PageHeader title="Recipes">Ready-made ways to pick songs. Every recipe ends in “Add to playlist”.</PageHeader>
+      <RecipeChips active={tab} />
+      {content}
     </>
   );
 }
