@@ -28,23 +28,12 @@ The hosted API SHALL answer `GET /api/playlists/meta` and `POST /api/playlists/p
 - **THEN** the API answers 403 `login_required`
 
 ### Requirement: Creating a playlist is refused on the hosted site
-On the hosted site every other `/api/playlists*` route SHALL stay refused with 403 `refused` and the message "This DJ doesn't take requests.", for everyone including trusted visitors. This includes `POST /api/playlists/create` and `GET /api/playlists/spotify`, and any playlist route added later. No Spotify credential is used or needed.
+On the hosted site every other `/api/playlists*` route SHALL stay refused with 403 `refused` and the message "This DJ doesn't take requests.", for everyone including trusted visitors. This includes `POST /api/playlists/send` and `GET /api/playlists/spotify`, and any playlist route added later. The hosted server uses no Spotify credential; trusted visitors send from their own browser (guest-spotify).
 
 #### Scenario: Create is refused
-- **WHEN** a trusted visitor calls `POST /api/playlists/create`
+- **WHEN** a trusted visitor calls `POST /api/playlists/send`
 - **THEN** the API answers 403 `{"error": "refused", "message": "This DJ doesn't take requests."}` and nothing is written
 
 #### Scenario: A new route stays closed
 - **WHEN** a route is later added under `/api/playlists/` and not listed as read-only
 - **THEN** the hosted site refuses it
-
-### Requirement: The hosted form says why Create is off
-On the hosted site, the page SHALL show the **Create on Spotify** button. Clicking it SHALL show "This DJ doesn't take requests." in a friendly notice, not the red error style. The page SHALL NOT show the "Connect Spotify from the terminal" instructions on the hosted site. On the owner's Mac, Create on Spotify SHALL work as it does today.
-
-#### Scenario: Guest clicks Create
-- **WHEN** a guest clicks Create on Spotify
-- **THEN** a notice reads "This DJ doesn't take requests." and no playlist is created
-
-#### Scenario: Owner on their Mac
-- **WHEN** the owner clicks Create on Spotify on their Mac with Spotify connected
-- **THEN** the playlist is created as before
