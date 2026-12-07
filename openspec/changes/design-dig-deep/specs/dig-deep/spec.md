@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Dig Deep layout
-Dig Deep SHALL show the title "Dig Deep", "Explore your listening with SQL.", a Database schema card listing each table and view with its columns, a separate **Schema map** card below them that is collapsed by default and opens when its header (with a chevron) is clicked, a Write SQL card with example chips, the editor, Run query and Clear, and a Results card. On the hosted site the chips pick a pre-defined query and its SQL is shown read-only.
+Dig Deep SHALL show the title "Dig Deep", "Explore your listening with SQL.", a **Schema map** card in place of a schema list, above the Write SQL card, that is collapsed by default and opens when its header (with a chevron) is clicked, a Write SQL card with example chips, the editor, Run query and Clear, and a Results card. On the hosted site the chips pick a pre-defined query and its SQL is shown read-only.
 
 #### Scenario: Open the schema map
 - **WHEN** the visitor clicks the Schema map card's header

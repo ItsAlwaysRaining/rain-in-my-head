@@ -1,10 +1,10 @@
-// Dig Deep (Figma 7v2 3.01–3.06, openspec design-dig-deep), formerly Analyst: the schema beside a Write SQL card,
+// Dig Deep (Figma 7v2 3.01–3.06, openspec design-dig-deep), formerly Analyst: the schema map above a Write SQL card,
 // then Results with add-to-playlist when the rows are songs. Errors are explained in plain words. Queries run
 // read-only through /api/sql; on the hosted site only the pre-defined queries run, by name.
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import { fetchSchema, fetchSqlMeta, runSql, runSqlExample, type SqlCell, type SqlResult } from "../api";
+import { fetchSqlMeta, runSql, runSqlExample, type SqlCell, type SqlResult } from "../api";
 import { AddBar, SelectionLine, toSongs, useAddToPlaylist, useSelection } from "../components/AddBar";
 import { DataTable, type Column } from "../components/DataTable";
 import { Button, Card, ErrorState, Loading, PageHeader } from "../components/ui";
@@ -34,8 +34,8 @@ export default function DigDeep() {
   return (
     <>
       <PageHeader title="Dig Deep">Explore your listening with SQL.</PageHeader>
+      <MapCard initiallyOpen={params.get("schema") === "open"} />
       <div className={styles.top}>
-        <SchemaCard />
         <Card title="Write SQL" range={hosted ? "Pre-defined queries" : "SQL query"} className={styles.write}>
           {meta.error ? (
             <ErrorState error={meta.error} />
@@ -112,7 +112,6 @@ export default function DigDeep() {
           )}
         </Card>
       </div>
-      <MapCard initiallyOpen={params.get("schema") === "open"} />
       {(run.isPending || run.data || run.error) && (
         <Results
           pending={run.isPending}
@@ -122,30 +121,6 @@ export default function DigDeep() {
         />
       )}
     </>
-  );
-}
-
-/** The schema list (3.01). */
-function SchemaCard() {
-  const schema = useQuery({ queryKey: ["schema-list"], queryFn: fetchSchema });
-  return (
-    <Card title="Database schema" range="Read only" className={styles.schema}>
-      {schema.error ? (
-        <ErrorState error={schema.error} />
-      ) : !schema.data ? (
-        <Loading />
-      ) : (
-        <ul className={styles.objects}>
-          {[...schema.data.objects].sort((a, b) => (a.kind === b.kind ? 0 : a.kind === "table" ? -1 : 1)).map((o) => (
-            <li key={o.name}>
-              <code className={styles.object}>{o.name}</code>
-              {o.kind === "view" && <span className={styles.view}> view</span>}
-              <div className={styles.columns}>{o.columns.map((c) => c.name).join(" · ")}</div>
-            </li>
-          ))}
-        </ul>
-      )}
-    </Card>
   );
 }
 
@@ -194,7 +169,7 @@ function hint(f: Failure): string {
 function explain(f: Failure): string {
   if (f.kind === "syntax") return `Check line ${f.line} for a missing comma or a typo, then run the query again.`;
   if (f.kind === "timeout") return "It was stopped after 10 seconds. Add a LIMIT or a WHERE to narrow it, then run it again.";
-  if (f.kind === "unknown_column") return `${f.column} isn't a column in these tables. Check the spelling against the schema on the left.`;
+  if (f.kind === "unknown_column") return `${f.column} isn't a column in these tables. Check the spelling against the schema map.`;
   if (f.kind === "missing_from") return "The query names columns but no table. Add FROM and a table from the schema, such as FROM scrobbles.";
   return f.error;
 }
