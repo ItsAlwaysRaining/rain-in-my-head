@@ -6,5 +6,5 @@
 - [x] 1.5 Recipes: SQL removed (it is on Dig Deep); old link opens Dig Deep
 
 ## 2. Checks
-- [ ] 2.1 `npm run build`, `pytest tests`
+- [x] 2.1 `npm run build`, `pytest tests`
 - [ ] 2.2 Browser vs frames 5.01, 5.04, 6.02
