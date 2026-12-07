@@ -30,3 +30,10 @@ Binge SHALL set its window with a slider from 1 to 30 days (default 7), not chip
 #### Scenario: Read the window help
 - **WHEN** the visitor hovers or tabs to the "i" beside Binge window
 - **THEN** a tip says how the window is counted
+
+### Requirement: Discovery playlist order labels
+Discovery's Playlist order chips SHALL read "Most Plays" (default) and "Order discovered".
+
+#### Scenario: Default order
+- **WHEN** the visitor opens Discovery
+- **THEN** "Most Plays" is the selected Playlist order

@@ -309,7 +309,7 @@ def create_on_spotify(
 # Streamlit view (which owns the widgets) and the API, so both show the same preview.
 
 SPANS = ["All time", "Last 5 years", "Last 2 years", "Custom"]
-DISCOVERY_ORDERS = ["Ranking", "Order discovered"]
+DISCOVERY_ORDERS = ["Most Plays", "Order discovered"]
 RANK_BY = {"year": "Most played in the range (what hooked you)", "ever": "Most played since (the ones that stuck)"}
 BINGE_ORDER_LABELS = {"oldest": "Oldest first", "newest": "Newest first", "biggest": "Biggest binge first"}
 WINDOWS = [1, 7, 30]

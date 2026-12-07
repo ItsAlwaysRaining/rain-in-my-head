@@ -847,7 +847,7 @@ class PlaylistRequest(BaseModel):
     # Discoveries
     year: int | None = None
     rank_by: Literal["year", "ever"] = "year"
-    order: str = "Ranking"
+    order: str = "Most Plays"
     # Binges
     years: tuple[int, int] | None = None
     window_days: int = Field(7, ge=1, le=30)

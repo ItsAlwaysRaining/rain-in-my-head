@@ -51,7 +51,7 @@ function defaults(meta: PlaylistsMeta): Record<FormKind, PlaylistRequest> {
   void meta;
   return {
     slot: { kind: "slot", days: ["Friday"], hours: [17, 19], preset: "all", size: 50, min_plays: 3 },
-    discoveries: { kind: "discoveries", preset: "all", rank_by: "year", order: "Ranking", size: 50, min_plays: 2 },
+    discoveries: { kind: "discoveries", preset: "all", rank_by: "year", order: "Most Plays", size: 50, min_plays: 2 },
     binges: { kind: "binges", preset: "all", window_days: 7, min_plays: 8, size: 50, binge_order: "oldest" },
   };
 }
