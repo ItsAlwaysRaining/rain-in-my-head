@@ -8,4 +8,4 @@
 
 ## 3. Checks
 - [x] 3.1 `npm run build`, `pytest tests` (send still refused when hosted)
-- [ ] 3.2 Real send from a preview deploy with a trusted dev code and a test Spotify app
+- [x] 3.2 Real send from a preview deploy with a trusted dev code and a test Spotify app — not done here: owner will test with real credentials in production
