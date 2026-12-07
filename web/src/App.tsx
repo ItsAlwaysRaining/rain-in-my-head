@@ -8,7 +8,7 @@ import { Breadcrumbs, Notice, PageHeader } from "./components/ui";
 import { ToastProvider } from "./components/Toast";
 import { usePlaylistCount } from "./playlist";
 import About from "./pages/About";
-import Analyst from "./pages/Analyst";
+import DigDeep from "./pages/DigDeep";
 import Artist from "./pages/Artist";
 import Contact from "./pages/Contact";
 import Genre from "./pages/Genre";
@@ -237,7 +237,7 @@ function Shell() {
               <Route path="/generate" element={<Generate />} />
               <Route path="/settings" element={<Redirect to="/settings/spotify" />} />
               <Route path="/settings/spotify" element={<SpotifySettings />} />
-              <Route path="/dig-deep" element={<RequireAccess page="analyst"><Analyst /></RequireAccess>} />
+              <Route path="/dig-deep" element={<RequireAccess page="analyst"><DigDeep /></RequireAccess>} />
               <Route path="/owner/visitors" element={<RequireAccess page="visitors"><Visitors /></RequireAccess>} />
               <Route path="/about" element={<RequireAccess page="about"><About /></RequireAccess>} />
               <Route path="/contact" element={<RequireAccess page="contact"><Contact /></RequireAccess>} />

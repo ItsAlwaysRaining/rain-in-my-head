@@ -345,7 +345,24 @@ export interface SqlMeta {
 }
 
 export type SqlCell = string | number | null;
-export type SqlResult = { columns: string[]; float_columns: number[]; rows: SqlCell[][]; row_count: number } | { error: string };
+export interface SqlSong {
+  track_key: string;
+  name: string;
+  artist: string;
+  plays: number;
+}
+export type SqlErrorKind = "syntax" | "timeout" | "unknown_column" | "missing_from" | "other";
+export type SqlResult =
+  | {
+      columns: string[];
+      float_columns: number[];
+      rows: SqlCell[][];
+      row_count: number;
+      seconds: number;
+      /** One per row (null where artist or track is empty), or null without artist and track columns. */
+      songs: (SqlSong | null)[] | null;
+    }
+  | { error: string; kind?: SqlErrorKind; line?: number; near?: string | null; column?: string };
 
 export const fetchSqlMeta = () => getJson<SqlMeta>("/api/sql/meta");
 export const runSql = (sql: string) => sendJson<SqlResult>("POST", "/api/sql", { sql });

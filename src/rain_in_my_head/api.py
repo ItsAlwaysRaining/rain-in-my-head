@@ -719,7 +719,8 @@ def sql(body: SqlRequest, request: Request):
     except sq.QueryTimeout as e:
         return {"error": str(e), "kind": "timeout"}
     except Exception as e:  # shown on the page in plain words, with the database's message
-        return {"error": str(e), **sq.explain_error(text, str(e))}
+        message = str(e.__cause__ or e) if str(e).startswith("Execution failed on sql") else str(e)
+        return {"error": message, **sq.explain_error(text, message)}
     seconds = round(time.monotonic() - started, 2)
     return {
         "seconds": seconds,
