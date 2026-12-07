@@ -1,4 +1,9 @@
-## ADDED Requirements
+# dig-deep Specification
+
+## Purpose
+TBD - created by archiving change design-dig-deep. Update Purpose after archive.
+
+## Requirements
 
 ### Requirement: Dig Deep layout
 Dig Deep SHALL show the title "Dig Deep", "Explore your listening with SQL.", a **Schema map** card in place of a schema list, above the Write SQL card, that is collapsed by default and opens when its header (with a chevron) is clicked, a Write SQL card with example chips, the editor, Run query and Clear, and a Results card. On the hosted site the chips pick a pre-defined query and its SQL is shown read-only.
@@ -19,15 +24,15 @@ When a result has artist and track columns (any case, or `artist_name` and `trac
 - **THEN** the rows show, the note appears and there is no add bar
 
 ### Requirement: SQL errors in plain words
-A failed query SHALL show in the Results card with a heading by kind: "Syntax error" (with "Check line N for a missing comma or a typo, then run the query again."), "Query timeout", "Unknown column" (naming it), "Missing FROM", or the database's message for anything else. The editor SHALL be outlined in the error colour with a one-line hint under it.
+A failed query SHALL show in the Results card with a heading by kind: "Syntax error" (with "Check line N for a missing comma or a typo, then run the query again."), "Query took too long" (labelled "Stopped after 10 s"), "Unknown column" (naming it), "No table to read from" (a missing FROM), or the database's message for anything else. The editor SHALL be outlined in the error colour with a one-line hint under it.
 
 #### Scenario: Missing comma
 - **WHEN** the visitor runs `SELECT artist_name COUNT(*) FROM scrobbles`
 - **THEN** the Results card says "Syntax error" and points to line 1
 
 ### Requirement: Queries stop after 10 seconds
-A query SHALL be stopped after 10 seconds and reported as "Query timeout", with nothing changed.
+A query SHALL be stopped after 10 seconds and reported as "Query took too long", with nothing changed.
 
 #### Scenario: Slow query
 - **WHEN** a query runs longer than 10 seconds
-- **THEN** it stops and the Results card says "Query timeout"
+- **THEN** it stops and the Results card says "Query took too long"

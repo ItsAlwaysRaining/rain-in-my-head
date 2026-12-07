@@ -151,26 +151,26 @@ type Failure = Extract<SqlResult, { error: string }>;
 
 const TITLES: Record<string, string> = {
   syntax: "Syntax error",
-  timeout: "Query timeout",
+  timeout: "Query took too long",
   unknown_column: "Unknown column",
-  missing_from: "Missing FROM",
+  missing_from: "No table to read from",
 };
 
 /** The one line under the editor. */
 function hint(f: Failure): string {
   if (f.kind === "syntax") return f.near ? `Syntax error near "${f.near}" on line ${f.line}.` : `The query ends too early (line ${f.line}).`;
   if (f.kind === "timeout") return "The query took more than 10 seconds.";
-  if (f.kind === "unknown_column") return `There's no column called ${f.column}.`;
-  if (f.kind === "missing_from") return "Add FROM and a table, such as FROM scrobbles.";
+  if (f.kind === "unknown_column") return `No column called "${f.column}".`;
+  if (f.kind === "missing_from") return "Missing FROM. Add the table to read from, like FROM scrobbles.";
   return f.error;
 }
 
 /** The sentence in the Results card. */
 function explain(f: Failure): string {
   if (f.kind === "syntax") return `Check line ${f.line} for a missing comma or a typo, then run the query again.`;
-  if (f.kind === "timeout") return "It was stopped after 10 seconds. Add a LIMIT or a WHERE to narrow it, then run it again.";
-  if (f.kind === "unknown_column") return `${f.column} isn't a column in these tables. Check the spelling against the schema map.`;
-  if (f.kind === "missing_from") return "The query names columns but no table. Add FROM and a table from the schema, such as FROM scrobbles.";
+  if (f.kind === "timeout") return "Queries stop after 10 seconds. Add a LIMIT or a WHERE clause to narrow it down, then run it again.";
+  if (f.kind === "unknown_column") return "Check the column names in the schema map, then run the query again.";
+  if (f.kind === "missing_from") return "Every query needs a FROM line that names a table from the schema map.";
   return f.error;
 }
 
@@ -186,7 +186,7 @@ function Results({ pending, error, data, handOff }: { pending: boolean; error: u
   if (!data) return null;
   if ("error" in data)
     return (
-      <Card title="Results" range="Error" className={styles.results}>
+      <Card title="Results" range={data.kind === "timeout" ? "Stopped after 10 s" : "Error"} className={styles.results}>
         <div className={styles.failure} role="alert">
           <h2>{TITLES[data.kind ?? "other"] ?? "The query failed"}</h2>
           <p>{explain(data)}</p>
