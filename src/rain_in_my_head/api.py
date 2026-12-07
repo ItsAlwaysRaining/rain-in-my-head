@@ -850,7 +850,7 @@ class PlaylistRequest(BaseModel):
     order: str = "Ranking"
     # Binges
     years: tuple[int, int] | None = None
-    window_days: Literal[1, 7, 30] = 7
+    window_days: int = Field(7, ge=1, le=30)
     binge_order: Literal["oldest", "newest", "biggest"] = "oldest"
 
 

@@ -296,13 +296,20 @@ function DiscoveriesForm({ meta, form, set }: FormProps) {
 }
 
 function BingesForm({ meta, form, set }: FormProps) {
-  const windows = meta.windows.map(String);
   return (
     <>
       <p className={styles.intro}>Songs you played on repeat in a short burst. Every binge is listed with its dates.</p>
       <>
         <RecipeRange meta={meta} form={form} set={set} />
-        <ChipGroup label="Binge window" options={windows} format={(d) => (d === "1" ? "1 day" : `${d} days`)} value={String(form.window_days)} onChange={(d) => set({ window_days: Number(d) })} />
+        <Slider
+          label="Binge window"
+          help="How many days in a row count as one binge. A binge is a song played at least the minimum number of times within this many days."
+          min={1}
+          max={30}
+          value={form.window_days!}
+          format={(d) => (d === 1 ? "1 day" : `${d} days`)}
+          onChange={(window_days) => set({ window_days })}
+        />
         <ChipGroup
           label="Playlist order"
           options={Object.keys(meta.binge_orders) as BingeOrder[]}
@@ -312,7 +319,7 @@ function BingesForm({ meta, form, set }: FormProps) {
         />
       </>
       <>
-        <Slider label="Min. plays in the window" help="A binge = at least this many plays of one song within the window." min={3} max={30} value={form.min_plays} onChange={(min_plays) => set({ min_plays })} />
+        <Slider label="Min. plays in the window" help="The fewest plays of one song inside the window for it to count as a binge. Higher means only the heaviest repeats." min={3} max={30} value={form.min_plays} onChange={(min_plays) => set({ min_plays })} />
         <Slider label="Playlist length" min={10} max={100} step={5} value={form.size} format={songs} onChange={(size) => set({ size })} />
       </>
     </>

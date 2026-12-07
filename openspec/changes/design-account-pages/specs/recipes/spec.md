@@ -23,3 +23,10 @@ The Time slot, Discovery and Binge recipes SHALL each show the Date range chips 
 #### Scenario: Binge with a custom range
 - **WHEN** the visitor picks Custom on Binge and applies 1 March 2024 – 31 May 2024
 - **THEN** only binges that start in that range are listed
+
+### Requirement: Binge window slider and info tips
+Binge SHALL set its window with a slider from 1 to 30 days (default 7), not chips. The Binge window and "Min. plays in the window" labels SHALL each have an "i" in a circle beside them. Hovering or focusing it SHALL show its helper text. Every slider help icon in the app SHALL use the same "i" and tip.
+
+#### Scenario: Read the window help
+- **WHEN** the visitor hovers or tabs to the "i" beside Binge window
+- **THEN** a tip says how the window is counted
