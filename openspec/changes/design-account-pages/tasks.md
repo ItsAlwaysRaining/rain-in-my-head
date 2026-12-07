@@ -1,5 +1,5 @@
 ## 1. Pages
-- [ ] 1.1 Log in card and copy
+- [x] 1.1 Log in card and copy
 - [x] 1.2 Not found with the umbrella
 - [x] 1.3 Settings tabs (Spotify API, Visitors); Settings link replaces Owner; redirects
 
