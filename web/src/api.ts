@@ -619,3 +619,26 @@ export type Song =
     };
 
 export const fetchSong = (p: { track?: string; preset?: Preset; start?: string; end?: string }) => getJson<Song>("/api/song", { ...p });
+
+// ---- Settings: Last.fm API and Load your data (owner's Mac only; openspec design-settings-data) ----------------
+
+export type DataJobKind = "fetch" | "build" | "enrich";
+export interface DataJob {
+  kind: DataJobKind;
+  status: "running" | "done" | "failed";
+  started: number;
+  finished: number | null;
+  result: string | null;
+  lines: string[];
+}
+export interface DataStatus {
+  last_play: string | null;
+  fetched_at: number | null;
+  built_at: number | null;
+  job: DataJob | null;
+}
+export const fetchLastfmStatus = () => getJson<{ key_set: boolean; user: string | null }>("/api/lastfm/status");
+export const checkLastfm = () =>
+  sendJson<{ ok: true; user: string; playcount: number } | { ok: false; error: string }>("POST", "/api/lastfm/check");
+export const fetchDataStatus = () => getJson<DataStatus>("/api/data/status");
+export const startDataJob = (kind: DataJobKind) => sendJson<DataJob>("POST", "/api/data/jobs", { kind });
