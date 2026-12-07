@@ -6,7 +6,7 @@
 - [x] 2.2 Settings card + Results card layout; 7v2 controls; Calendar popover for Custom
 - [x] 2.3 Selection, add bar with recipe summary, toast / over-200 via chunk 4
 - [x] 2.4 Loading in the Results card; No results with Reset filters
-- [ ] 2.5 AI tab placeholder (#32); SQL tab in the same layout
+- [x] 2.5 AI tab placeholder (#32); SQL tab in the same layout
 
 ## 3. Checks
 - [ ] 3.1 `npm run build`, `pytest tests`

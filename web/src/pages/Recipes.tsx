@@ -101,7 +101,7 @@ function Recipe({ tab }: { tab: Tab }) {
   const meta = useQuery({ queryKey: ["playlists-meta"], queryFn: fetchPlaylistsMeta });
   const [params] = useSearchParams();
   const content =
-    tab === "ai" ? <AiPlaylistComingSoon />
+    tab === "ai" ? <AiRecipe />
     : tab === "sql" ? <SqlPlaylist initial={params.get("sql") ?? ""} example={params.get("example") ?? ""} />
     : meta.error ? <ErrorState error={meta.error} />
     : !meta.data ? <Loading />
@@ -134,43 +134,81 @@ function PlaylistsForm({ kind, meta }: { kind: FormKind; meta: PlaylistsMeta }) 
     queryFn: () => previewPlaylist(request),
     placeholderData: keepPreviousData,
   });
-  const ready = preview.data && preview.data.title !== undefined && !preview.data.warning ? preview.data : null;
+  return (
+    <RecipeCards
+      tab={kind}
+      request={request}
+      preview={preview}
+      loadingText={kind === "binges" ? "Finding binges…" : undefined}
+      onReset={() => {
+        delete saved[kind];
+        setForm(defaults(meta)[kind]);
+      }}
+      settings={
+        <>
+          {kind === "slot" && <SlotForm meta={meta} form={form} set={set} />}
+          {kind === "discoveries" && <DiscoveriesForm meta={meta} form={form} set={set} />}
+          {kind === "binges" && <BingesForm meta={meta} form={form} set={set} />}
+        </>
+      }
+    />
+  );
+}
+
+/**
+ * A recipe's layout (7v2 2.02): settings card beside the Results · Preview card, the add bar under both, then
+ * Create on Spotify until chunk 6. `request` null = nothing run yet (SQL before Run query).
+ */
+function RecipeCards({
+  tab, settings, request, preview, loadingText, onReset, idle,
+}: {
+  tab: Tab;
+  settings: ReactNode;
+  request: PlaylistRequest | null;
+  preview: UseQueryResult<PlaylistPreview>;
+  loadingText?: string;
+  onReset?: () => void;
+  /** Shown in Results before anything has run. */
+  idle?: ReactNode;
+}) {
+  const data = request !== null ? preview.data : undefined;
+  const ready = data && data.title !== undefined && !data.warning && !data.missing?.length ? data : null;
   const rows = ready?.songs ?? [];
   const selection = useSelection(rows.length, rows);
   const { add, dialog } = useAddToPlaylist();
-  const scope = ready?.title ?? RECIPES[kind].label;
+  const scope = ready?.title ?? RECIPES[tab].label;
 
   return (
     <div className={styles.page}>
       <div className={styles.layout}>
-        <Card title={`${RECIPES[kind].label} settings`} range="Recipe" className={styles.settings}>
-          <div className={styles.stack}>
-            {kind === "slot" && <SlotForm meta={meta} form={form} set={set} />}
-            {kind === "discoveries" && <DiscoveriesForm meta={meta} form={form} set={set} />}
-            {kind === "binges" && <BingesForm meta={meta} form={form} set={set} />}
-          </div>
+        <Card title={`${RECIPES[tab].label} settings`} range="Recipe" className={styles.settings}>
+          <div className={styles.stack}>{settings}</div>
         </Card>
         <Card title="Results" range="Preview" className={styles.results}>
-          {preview.error ? (
+          {request === null ? (
+            idle
+          ) : preview.error ? (
             <ErrorState error={preview.error} />
-          ) : !preview.data || preview.data.title === undefined ? (
-            <Loading text={kind === "binges" ? "Finding binges…" : undefined} />
+          ) : !data || data.title === undefined ? (
+            <Loading text={loadingText} />
+          ) : data.missing?.length ? (
+            <MissingColumns missing={data.missing} returned={data.returned ?? []} />
           ) : (
             <div className={preview.isFetching ? styles.stale : undefined}>
-              <Preview data={preview.data} selection={ready ? selection : undefined} onReset={() => { delete saved[kind]; setForm(defaults(meta)[kind]); }} />
+              <Preview data={data} selection={ready ? selection : undefined} onReset={onReset} />
             </div>
           )}
         </Card>
       </div>
-      <AddBar
-        title={`Add ${selection.size} ${selection.size === 1 ? "song" : "songs"} to your in-app playlist: ${scope}`}
-        count={preview.isFetching ? 0 : selection.size}
-        onAdd={() => add(toSongs(selection.picked(rows), undefined, `${RECIPES[kind].label} recipe: ${scope}`))}
-      />
-      {dialog}
-      {preview.data && preview.data.title !== undefined && !preview.data.warning && (
-        <CreateOnSpotify request={request} preview={preview.data} />
+      {tab !== "ai" && (
+        <AddBar
+          title={`Add ${selection.size} ${selection.size === 1 ? "song" : "songs"} to your in-app playlist: ${scope}`}
+          count={preview.isFetching ? 0 : selection.size}
+          onAdd={() => add(toSongs(selection.picked(rows), undefined, `${RECIPES[tab].label} recipe: ${scope}`))}
+        />
       )}
+      {dialog}
+      {ready && request && <CreateOnSpotify request={request} preview={ready} />}
     </div>
   );
 }
@@ -185,6 +223,22 @@ function SqlPlaylist({ initial, example }: { initial: string; example: string })
 }
 
 /** The hosted SQL tab: pick one of the owner's pre-defined queries; nothing can be typed. Create shows the refusal. */
+const sqlIdle = <p className={styles.intro}>Run a query to see its songs here.</p>;
+
+/** AI (7v2 2.06–2.08): the Coming soon card (#32) in the Results card; nothing to set yet. */
+function AiRecipe() {
+  const none = useQuery({ queryKey: ["ai-recipe"], queryFn: () => null as unknown as PlaylistPreview, enabled: false });
+  return (
+    <RecipeCards
+      tab="ai"
+      request={null}
+      preview={none}
+      idle={<AiPlaylistComingSoon />}
+      settings={<p className={styles.intro}>Describe a mood, a time or a memory. Settings arrive with the AI recipe.</p>}
+    />
+  );
+}
+
 function HostedSqlPlaylist({ initial }: { initial: string }) {
   const meta = useQuery({ queryKey: ["sql-meta"], queryFn: fetchSqlMeta });
   const names = Object.keys(meta.data?.examples ?? {});
@@ -196,7 +250,7 @@ function HostedSqlPlaylist({ initial }: { initial: string }) {
   if (meta.error) return <ErrorState error={meta.error} />;
   if (!meta.data) return <Loading />;
   return (
-    <div className={styles.page}>
+    <RecipeCards tab="sql" request={request} preview={preview} idle={sqlIdle} settings={<>
       <p className={styles.intro}>Pick a query from the Analyst page. It needs to return artist and track columns; any other columns show up in the preview.</p>
       <label className={sqlStyles.label}>
         SQL query
@@ -222,8 +276,7 @@ function HostedSqlPlaylist({ initial }: { initial: string }) {
           Run query
         </Button>
       </div>
-      <SqlOutcome request={request} preview={preview} />
-    </div>
+    </>} />
   );
 }
 
@@ -236,7 +289,7 @@ function TypedSqlPlaylist({ initial }: { initial: string }) {
 
   const missing = preview.data?.missing?.length ? preview.data : null;
   return (
-    <div className={styles.page}>
+    <RecipeCards tab="sql" request={request} preview={preview} idle={sqlIdle} settings={<>
       <p className={styles.intro}>Paste a query from the Analyst page. It needs to return artist and track columns; any other columns show up in the preview.</p>
       <label className={sqlStyles.label}>
         SQL query
@@ -246,7 +299,7 @@ function TypedSqlPlaylist({ initial }: { initial: string }) {
           aria-invalid={missing ? true : undefined}
           value={sql}
           spellCheck={false}
-          placeholder="SELECT artist, track, COUNT(*) AS plays FROM v_plays GROUP BY track_key ORDER BY plays DESC LIMIT 50"
+          placeholder="SELECT artist_name AS artist, track_name AS track, COUNT(*) AS plays FROM v_plays GROUP BY track_key ORDER BY plays DESC LIMIT 50"
           onChange={(e) => {
             setSql(e.target.value);
             savedSql = e.target.value;
@@ -276,22 +329,7 @@ function TypedSqlPlaylist({ initial }: { initial: string }) {
           Clear
         </Button>
       </div>
-
-      <SqlOutcome request={request} preview={preview} />
-    </div>
-  );
-}
-
-function SqlOutcome({ request, preview }: { request: PlaylistRequest | null; preview: UseQueryResult<PlaylistPreview> }) {
-  if (request === null) return null;
-  if (preview.error) return <ErrorState error={preview.error} />;
-  if (!preview.data) return <Loading />;
-  if (preview.data.missing?.length) return <MissingColumns missing={preview.data.missing} returned={preview.data.returned ?? []} />;
-  return (
-    <div className={preview.isFetching ? styles.stale : undefined}>
-      <Preview data={preview.data} />
-      {!preview.data.warning && <CreateOnSpotify request={request} preview={preview.data} />}
-    </div>
+    </>} />
   );
 }
 
