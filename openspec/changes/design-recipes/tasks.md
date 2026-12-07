@@ -9,5 +9,5 @@
 - [x] 2.5 AI tab placeholder (#32); SQL tab in the same layout
 
 ## 3. Checks
-- [ ] 3.1 `npm run build`, `pytest tests`
-- [ ] 3.2 Browser vs frames 2.01, 2.02, 2.04, 2.05, 2.09, 2.10
+- [x] 3.1 `npm run build`, `pytest tests`
+- [x] 3.2 Browser vs frames 2.01, 2.02, 2.04, 2.05, 2.09, 2.10

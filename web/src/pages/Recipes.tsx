@@ -109,7 +109,7 @@ function Recipe({ tab }: { tab: Tab }) {
 
   return (
     <>
-      <PageHeader title="Recipes">Ready-made ways to pick songs. Every recipe ends in “Add to playlist”.</PageHeader>
+      <PageHeader title="Recipes">Pick a recipe, set the sliders, then add the songs to your playlist.</PageHeader>
       <RecipeChips active={tab} />
       {content}
     </>
@@ -366,7 +366,7 @@ function SlotForm({ meta, form, set }: FormProps) {
         dominate.
       </p>
       <>
-        <Chips label="Day of week" options={meta.weekdays} value={form.days!} onChange={(days) => set({ days })} />
+        <Chips label="Day of week" format={(d) => d.slice(0, 3)} options={meta.weekdays} value={form.days!} onChange={(days) => set({ days })} />
         <div className={styles.stack}>
           <SpanPicker meta={meta} form={form} set={set} />
         </div>

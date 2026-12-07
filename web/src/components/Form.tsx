@@ -67,7 +67,7 @@ export function RangeSlider({
   );
 }
 
-export function Chips({ label, options, value, onChange }: { label: string; options: string[]; value: string[]; onChange: (v: string[]) => void }) {
+export function Chips({ label, options, value, onChange, format = (o) => o }: { label: string; options: string[]; value: string[]; onChange: (v: string[]) => void; format?: (o: string) => string }) {
   return (
     <div className={ui.field}>
       <div className={ui.fieldLabel} id={`chips-${label}`}>
@@ -85,7 +85,7 @@ export function Chips({ label, options, value, onChange }: { label: string; opti
               // Kept in the options' order; the playlist doesn't depend on the order they were picked in.
               onClick={() => onChange(on ? value.filter((v) => v !== o) : options.filter((x) => x === o || value.includes(x)))}
             >
-              {o}
+              {format(o)}
             </button>
           );
         })}
