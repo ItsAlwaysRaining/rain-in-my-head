@@ -7,5 +7,5 @@
 - [x] 2.2 Generate Playlist: not connected (4.05), send from the browser for trusted visitors
 
 ## 3. Checks
-- [ ] 3.1 `npm run build`, `pytest tests` (send still refused when hosted)
+- [x] 3.1 `npm run build`, `pytest tests` (send still refused when hosted)
 - [ ] 3.2 Real send from a preview deploy with a trusted dev code and a test Spotify app
