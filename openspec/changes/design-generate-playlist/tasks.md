@@ -11,5 +11,5 @@
 - [x] 3.1 Remove Create on Spotify from every recipe
 
 ## 4. Checks
-- [ ] 4.1 `npm run build`, `pytest tests`
+- [x] 4.1 `npm run build`, `pytest tests`
 - [ ] 4.2 Browser vs frames 4.01, 4.02, 4.02b, 4.04, 4.07–4.10
