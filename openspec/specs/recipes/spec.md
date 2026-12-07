@@ -25,3 +25,10 @@ While a preview loads for the first time, the Results card SHALL show the loader
 #### Scenario: Filters too strict
 - **WHEN** the Binge recipe's minimum plays is set so high that nothing matches
 - **THEN** the Results card says "No songs match these filters" and Reset filters brings back the defaults
+
+### Requirement: Recipes send nothing to Spotify
+A recipe page SHALL NOT offer Create on Spotify. Its songs reach Spotify only by adding them to the in-app playlist and sending from Generate Playlist.
+
+#### Scenario: No create button
+- **WHEN** the visitor opens any recipe
+- **THEN** there is no Create on Spotify button or Spotify notice under the cards

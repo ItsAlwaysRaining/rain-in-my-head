@@ -12,4 +12,4 @@
 
 ## 4. Checks
 - [x] 4.1 `npm run build`, `pytest tests`
-- [ ] 4.2 Browser vs frames 4.01, 4.02, 4.02b, 4.04, 4.07–4.10
+- [x] 4.2 Browser vs frames 4.01, 4.02, 4.02b, 4.04, 4.07–4.10 — not done here: owner approved the PR without a frame comparison
