@@ -87,26 +87,3 @@
   cursor: pointer;
 }
 
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-.chip,
-.chipOn {
-  border-radius: 999px;
-  padding: var(--space-1) var(--space-3);
-  font-size: 0.8125rem;
-  cursor: pointer;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  box-shadow: var(--shadow-raised);
-}
-.chip:hover {
-  border-color: var(--night);
-}
-.chipOn {
-  background: var(--night-soft);
-  border-color: var(--night);
-  font-weight: 600;
-}

@@ -11,6 +11,7 @@ import {
 } from "../api";
 import { ApiError } from "../api";
 import { useAuth } from "../auth";
+import { CalendarPopover } from "../components/Calendar";
 import { DataTable, type Column } from "../components/DataTable";
 import { Chips, Field, RangeSlider, Slider } from "../components/Form";
 import { Button, Card, ChipGroup, ErrorState, Loading, Notice, PageHeader } from "../components/ui";
@@ -135,19 +136,28 @@ function PlaylistsForm({ kind, meta }: { kind: FormKind; meta: PlaylistsMeta }) 
 
   return (
     <div className={styles.page}>
-      {kind === "slot" && <SlotForm meta={meta} form={form} set={set} />}
-      {kind === "discoveries" && <DiscoveriesForm meta={meta} form={form} set={set} />}
-      {kind === "binges" && <BingesForm meta={meta} form={form} set={set} />}
-
-      {preview.error ? (
-        <ErrorState error={preview.error} />
-      ) : !preview.data || preview.data.title === undefined ? (
-        <Loading text={kind === "binges" ? "Finding binges…" : undefined} />
-      ) : (
-        <div className={preview.isFetching ? styles.stale : undefined}>
-          <Preview data={preview.data} />
-          {!preview.data.warning && <CreateOnSpotify request={request} preview={preview.data} />}
-        </div>
+      <div className={styles.layout}>
+        <Card title={`${RECIPES[kind].label} settings`} range="Recipe" className={styles.settings}>
+          <div className={styles.stack}>
+            {kind === "slot" && <SlotForm meta={meta} form={form} set={set} />}
+            {kind === "discoveries" && <DiscoveriesForm meta={meta} form={form} set={set} />}
+            {kind === "binges" && <BingesForm meta={meta} form={form} set={set} />}
+          </div>
+        </Card>
+        <Card title="Results" range="Preview" className={styles.results}>
+          {preview.error ? (
+            <ErrorState error={preview.error} />
+          ) : !preview.data || preview.data.title === undefined ? (
+            <Loading text={kind === "binges" ? "Finding binges…" : undefined} />
+          ) : (
+            <div className={preview.isFetching ? styles.stale : undefined}>
+              <Preview data={preview.data} />
+            </div>
+          )}
+        </Card>
+      </div>
+      {preview.data && preview.data.title !== undefined && !preview.data.warning && (
+        <CreateOnSpotify request={request} preview={preview.data} />
       )}
     </div>
   );
@@ -305,27 +315,45 @@ function SlotForm({ meta, form, set }: FormProps) {
         Tracks you play <em>more than usual</em> in a time slot, compared with your listening overall. Tracks with only a few plays are weighted down so one-offs don't
         dominate.
       </p>
-      <div className={styles.columns}>
+      <>
         <Chips label="Day of week" options={meta.weekdays} value={form.days!} onChange={(days) => set({ days })} />
         <div className={styles.stack}>
-          <ChipGroup label="Listening from" options={meta.spans} value={form.span!} onChange={(span) => set({ span })} />
-          {form.span === "Custom" && (
-            <Field label="Dates">
-              <div className={styles.dates}>
-                <input type="date" className={styles.input} value={form.since} min={meta.first} max={form.until} onChange={(e) => e.target.value && set({ since: e.target.value })} />
-                <span>–</span>
-                <input type="date" className={styles.input} value={form.until} min={form.since} max={meta.last} onChange={(e) => e.target.value && set({ until: e.target.value })} />
-              </div>
-            </Field>
-          )}
+          <SpanPicker meta={meta} form={form} set={set} />
         </div>
-      </div>
-      <div className={styles.sliders}>
+      </>
+      <>
         <RangeSlider label="Hours (local time)" help="End is exclusive: 17–19 means 5:00pm to 6:59pm." min={0} max={24} value={form.hours!} format={hour} onChange={(hours) => set({ hours })} />
         <Slider label="Min. plays in the slot" help="Higher = only tracks you've played in this slot repeatedly." min={1} max={10} value={form.min_plays} onChange={(min_plays) => set({ min_plays })} />
         <Slider label="Playlist length" min={10} max={100} step={5} value={form.size} format={songs} onChange={(size) => set({ size })} />
-      </div>
+      </>
     </>
+  );
+}
+
+/** "Listening from" chips; Custom opens the Calendar popover (7v2 2.03) instead of two date inputs. */
+function SpanPicker({ meta, form, set }: FormProps) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className={styles.spanField}>
+      <ChipGroup label="Listening from" options={meta.spans} value={form.span!} onChange={(span) => (span === "Custom" ? setOpen(true) : set({ span }))} />
+      {form.span === "Custom" && (
+        <button type="button" className={styles.dateButton} onClick={() => setOpen(true)}>
+          {formatDayMonthYear(form.since!)} – {formatDayMonthYear(form.until!)}
+        </button>
+      )}
+      {open && (
+        <CalendarPopover
+          value={{ start: form.since ?? meta.first, end: form.until ?? meta.last }}
+          min={meta.first}
+          max={meta.last}
+          onCancel={() => setOpen(false)}
+          onApply={(r) => {
+            set({ span: "Custom", since: r.start, until: r.end });
+            setOpen(false);
+          }}
+        />
+      )}
+    </div>
   );
 }
 
@@ -336,7 +364,7 @@ function DiscoveriesForm({ meta, form, set }: FormProps) {
   return (
     <>
       <p className={styles.intro}>Songs you heard for the first time in a given year.</p>
-      <div className={styles.columns}>
+      <>
         <div className={styles.stack}>
           <Field label="Year">
             <select className={styles.input} value={form.year} onChange={(e) => set({ year: Number(e.target.value) })}>
@@ -348,11 +376,11 @@ function DiscoveriesForm({ meta, form, set }: FormProps) {
           <ChipGroup label="Pick the songs" options={["year", "ever"] as const} format={(r) => meta.rank_by[r]} value={form.rank_by!} onChange={(rank_by) => set({ rank_by })} />
         </div>
         <ChipGroup label="Playlist order" options={meta.discovery_orders} value={form.order!} onChange={(order) => set({ order })} />
-      </div>
-      <div className={styles.sliders}>
+      </>
+      <>
         <Slider label="Min. plays" help="Drop songs you only heard once." min={1} max={10} value={form.min_plays} onChange={(min_plays) => set({ min_plays })} />
         <Slider label="Playlist length" min={10} max={100} step={5} value={form.size} format={songs} onChange={(size) => set({ size })} />
-      </div>
+      </>
     </>
   );
 }
@@ -362,7 +390,7 @@ function BingesForm({ meta, form, set }: FormProps) {
   return (
     <>
       <p className={styles.intro}>Songs you played on repeat in a short burst. Every binge is listed with its dates.</p>
-      <div className={styles.columns}>
+      <>
         <ChipGroup label="Binge window" options={windows} format={(d) => (d === "1" ? "1 day" : `${d} days`)} value={String(form.window_days)} onChange={(d) => set({ window_days: Number(d) })} />
         <ChipGroup
           label="Playlist order"
@@ -371,12 +399,12 @@ function BingesForm({ meta, form, set }: FormProps) {
           value={form.binge_order!}
           onChange={(binge_order) => set({ binge_order })}
         />
-      </div>
-      <div className={styles.sliders}>
+      </>
+      <>
         <RangeSlider label="Years" min={Number(meta.first.slice(0, 4))} max={Number(meta.last.slice(0, 4))} value={form.years!} onChange={(years) => set({ years })} />
         <Slider label="Min. plays in the window" help="A binge = at least this many plays of one song within the window." min={3} max={30} value={form.min_plays} onChange={(min_plays) => set({ min_plays })} />
         <Slider label="Playlist length" min={10} max={100} step={5} value={form.size} format={songs} onChange={(size) => set({ size })} />
-      </div>
+      </>
     </>
   );
 }
@@ -400,10 +428,7 @@ function Preview({ data }: { data: PlaylistPreview }) {
   return (
     <div className={styles.stack}>
       {data.note && <Notice>{inline(data.note)}</Notice>}
-      <div>
-        <h2>Results</h2>
-        {!data.warning && <p className={styles.intro}>{data.title ? `${data.title} · ${data.caption}` : data.caption}</p>}
-      </div>
+      {!data.warning && <p className={styles.intro}>{data.title ? `${data.title} · ${data.caption}` : data.caption}</p>}
       {data.warning ? (
         <Notice tone="warning">{data.warning}</Notice>
       ) : (

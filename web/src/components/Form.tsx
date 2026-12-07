@@ -2,6 +2,7 @@
 // range slider, a multi-select of chips, and a labelled field wrapper with optional help.
 import type { ReactNode } from "react";
 import styles from "./Form.module.css";
+import ui from "./ui.module.css";
 
 export function Field({ label, help, children }: { label: string; help?: string; children: ReactNode }) {
   return (
@@ -68,8 +69,11 @@ export function RangeSlider({
 
 export function Chips({ label, options, value, onChange }: { label: string; options: string[]; value: string[]; onChange: (v: string[]) => void }) {
   return (
-    <Field label={label}>
-      <div className={styles.chips} role="group" aria-label={label}>
+    <div className={ui.field}>
+      <div className={ui.fieldLabel} id={`chips-${label}`}>
+        {label}
+      </div>
+      <div className={ui.chips} role="group" aria-labelledby={`chips-${label}`}>
         {options.map((o) => {
           const on = value.includes(o);
           return (
@@ -77,7 +81,7 @@ export function Chips({ label, options, value, onChange }: { label: string; opti
               key={o}
               type="button"
               aria-pressed={on}
-              className={on ? styles.chipOn : styles.chip}
+              className={on ? ui.chipOn : ui.chip}
               // Kept in the options' order; the playlist doesn't depend on the order they were picked in.
               onClick={() => onChange(on ? value.filter((v) => v !== o) : options.filter((x) => x === o || value.includes(x)))}
             >
@@ -86,6 +90,6 @@ export function Chips({ label, options, value, onChange }: { label: string; opti
           );
         })}
       </div>
-    </Field>
+    </div>
   );
 }
