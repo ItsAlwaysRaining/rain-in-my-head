@@ -1,8 +1,8 @@
 ## 1. Server
-- [ ] 1.1 `config.db_path()` / `raw_dir()` with a per-request listener; replace every `DB_PATH` / `RAW_DIR` use
-- [ ] 1.2 `fetch(since=...)`; listener folders under `data/listeners/` (git-ignored)
-- [ ] 1.3 `/api/listeners` list, add (starts a pull job), update, remove; refused on the hosted site
-- [ ] 1.4 Tests: two fixture listeners give different Overview totals; cookie for an unknown listener falls back to You
+- [x] 1.1 `config.db_path()` / `raw_dir()` with a per-request listener; replace every `DB_PATH` / `RAW_DIR` use
+- [x] 1.2 `fetch(since=...)`; listener folders under `data/listeners/` (git-ignored)
+- [x] 1.3 `/api/listeners` list, add (starts a pull job), update, remove; refused on the hosted site
+- [x] 1.4 Tests: two fixture listeners give different Overview totals; cookie for an unknown listener falls back to You
 
 ## 2. Page
 - [ ] 2.1 Listeners tab (6.01) with progress bar and the list

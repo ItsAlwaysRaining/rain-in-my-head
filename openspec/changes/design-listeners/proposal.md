@@ -1,6 +1,6 @@
 # Listeners: load another Last.fm user and switch between them (chunk 8c)
 
-Created: 2026-12-07 · Last updated: 2026-12-07
+Created: 2026-12-07 · Last updated: 2026-12-07 (risk mitigation as built)
 
 ## Why
 Frame 7v2 6.01 lets the owner load another Last.fm user's history (a friend, a partner) and then see every page with that person's data through a listener switcher in the header. Today the app has one database, set once at start-up (`config.DB_PATH`, read in about 44 places).
@@ -21,7 +21,7 @@ Frame 7v2 6.01 lets the owner load another Last.fm user's history (a friend, a p
 - Comparing two listeners on one page.
 
 ## Risks
-- A missed `DB_PATH` call site would show your data under someone else's name. Mitigation: remove the old constants so any leftover fails loudly, plus a test that loads two fixture listeners and checks Overview totals differ.
+- A missed `DB_PATH` call site would show your data under someone else's name. Mitigation: `config.DB_PATH` stays as You (the CLI uses it), but a test fails if `api.py` reads it or `RAW_DIR` directly, plus a test that loads two fixture listeners and checks Overview totals differ.
 - Privacy: the other person's history sits on your Mac. The tab says so, and Remove deletes it.
 
 ## Impact
