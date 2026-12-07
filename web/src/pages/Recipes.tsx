@@ -285,11 +285,11 @@ function DiscoveriesForm({ meta, form, set }: FormProps) {
           <RecipeRange meta={meta} form={form} set={set} />
           <ChipGroup label="Pick the songs" options={["year", "ever"] as const} format={(r) => meta.rank_by[r]} value={form.rank_by!} onChange={(rank_by) => set({ rank_by })} />
         </div>
-        <ChipGroup label="Playlist order" options={meta.discovery_orders} value={form.order!} onChange={(order) => set({ order })} />
       </>
       <>
         <Slider label="Min. plays" help="Drop songs you only heard once." min={1} max={10} value={form.min_plays} onChange={(min_plays) => set({ min_plays })} />
         <Slider label="Playlist length" min={10} max={100} step={5} value={form.size} format={songs} onChange={(size) => set({ size })} />
+        <ChipGroup label="Playlist order" options={meta.discovery_orders} value={form.order!} onChange={(order) => set({ order })} />
       </>
     </>
   );
@@ -310,6 +310,10 @@ function BingesForm({ meta, form, set }: FormProps) {
           format={(d) => (d === 1 ? "1 day" : `${d} days`)}
           onChange={(window_days) => set({ window_days })}
         />
+      </>
+      <>
+        <Slider label="Min. plays in the window" help="The fewest plays of one song inside the window for it to count as a binge. Higher means only the heaviest repeats." min={3} max={30} value={form.min_plays} onChange={(min_plays) => set({ min_plays })} />
+        <Slider label="Playlist length" min={10} max={100} step={5} value={form.size} format={songs} onChange={(size) => set({ size })} />
         <ChipGroup
           label="Playlist order"
           options={Object.keys(meta.binge_orders) as BingeOrder[]}
@@ -317,10 +321,6 @@ function BingesForm({ meta, form, set }: FormProps) {
           value={form.binge_order!}
           onChange={(binge_order) => set({ binge_order })}
         />
-      </>
-      <>
-        <Slider label="Min. plays in the window" help="The fewest plays of one song inside the window for it to count as a binge. Higher means only the heaviest repeats." min={3} max={30} value={form.min_plays} onChange={(min_plays) => set({ min_plays })} />
-        <Slider label="Playlist length" min={10} max={100} step={5} value={form.size} format={songs} onChange={(size) => set({ size })} />
       </>
     </>
   );
