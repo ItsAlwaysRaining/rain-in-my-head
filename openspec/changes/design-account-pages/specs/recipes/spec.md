@@ -1,3 +1,16 @@
+## MODIFIED Requirements
+
+### Requirement: Recipes hub
+`/recipes` with no recipe chosen SHALL show the title "Recipes", the line "Ready-made ways to pick songs. Every recipe ends in “Add to playlist”.", chips for Time slot, Discovery, Binge and AI, and one card per recipe with a short description and an "Open →" link. Choosing a chip or card SHALL open that recipe and put it in the address (`?type=`). SQL is on Dig Deep, so `/recipes?type=sql` SHALL open Dig Deep.
+
+#### Scenario: Open a recipe from the hub
+- **WHEN** the visitor presses "Open →" on the Binge card
+- **THEN** `/recipes?type=binges` opens with Binge selected
+
+#### Scenario: Old SQL link
+- **WHEN** the visitor opens `/recipes?type=sql`
+- **THEN** Dig Deep opens
+
 ## ADDED Requirements
 
 ### Requirement: Recipes share the date range chips
