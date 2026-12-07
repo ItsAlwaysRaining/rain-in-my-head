@@ -12,6 +12,7 @@ Chunk 5 of 8 for the Figma **7v2 prototype_product** redesign: Recipes (frames 2
 - **Time slot calendar** (2.03): Custom dates open the chunk 1 Calendar popover instead of two date inputs.
 - **AI** (2.06–2.08): stays the Coming soon card linking #32, now inside the Recipes AI tab.
 - **Kept for now:** "Create on Spotify" stays under the results until Generate Playlist (chunk 6) takes over sending, so the umbrella branch never loses the ability to send.
+- **Duplicates:** the add toast says how many duplicate songs were skipped, on every page; Generate Playlist has a note that each song is in the playlist once.
 - **API:** `/api/playlists/preview` also returns `songs` (track key, artist, track, plays) for the rows shown, so they can be added.
 
 ## Capabilities
@@ -20,6 +21,7 @@ Chunk 5 of 8 for the Figma **7v2 prototype_product** redesign: Recipes (frames 2
 - `recipes`: hub, recipe layout, add-to-playlist, loading / no-results states.
 
 ### Modified Capabilities
+- `in-app-playlist`: the toast counts skipped duplicates; Generate Playlist explains them.
 - `ai-page`: AI is a Recipes tab, not a top-bar page (the top bar changed in chunk 1).
 
 ## Impact
