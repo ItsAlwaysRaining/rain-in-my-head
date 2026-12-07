@@ -18,12 +18,13 @@ import { Mainstream } from "./pages/Mainstream";
 import NewArtists from "./pages/NewArtists";
 import Overview from "./pages/Overview";
 import Generate from "./pages/Generate";
+import SpotifySettings from "./pages/SpotifySettings";
 import Slot from "./pages/Slot";
 import Song from "./pages/Song";
 import Recipes from "./pages/Recipes";
 import Storm from "./pages/Storm";
 import Visitors from "./pages/Visitors";
-import { breadcrumbs, lockReason, OWNER, SECTIONS, type Section } from "./routes";
+import { breadcrumbs, lockReason, OWNER, SECTIONS, SETTINGS, type Section } from "./routes";
 import { useTracking } from "./usage";
 
 // A data request the hosted site answers with "log in" (no session, or it was ended) sends the visitor to the login page.
@@ -101,6 +102,7 @@ function NavLinks({ className }: { className: string }) {
   return (
     <>
       {SECTIONS.map(item)}
+      {auth.trusted && item(SETTINGS, 1, [SETTINGS])}
       {owner && item({ ...OWNER, secondary: true }, 1, [{ ...OWNER, secondary: true }])}
       {auth.loggedIn && (
         <button type="button" className={`${styles.logout} ${className}`} onClick={() => auth.logOut().then(() => navigate("/login", { replace: true }))}>
@@ -233,6 +235,8 @@ function Shell() {
               <Route path="/browse/mainstream" element={<RequireAccess page="mainstream"><Mainstream /></RequireAccess>} />
               <Route path="/recipes" element={<RequireAccess page="playlists"><Recipes /></RequireAccess>} />
               <Route path="/generate" element={<Generate />} />
+              <Route path="/settings" element={<Redirect to="/settings/spotify" />} />
+              <Route path="/settings/spotify" element={<SpotifySettings />} />
               <Route path="/dig-deep" element={<RequireAccess page="analyst"><Analyst /></RequireAccess>} />
               <Route path="/owner/visitors" element={<RequireAccess page="visitors"><Visitors /></RequireAccess>} />
               <Route path="/about" element={<RequireAccess page="about"><About /></RequireAccess>} />

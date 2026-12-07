@@ -16,6 +16,8 @@ interface Auth {
   local: boolean;
   loggedIn: boolean;
   name: string | undefined;
+  /** Hosted trusted tier: may connect their own Spotify (openspec guest-spotify). */
+  trusted: boolean;
   /** True if this visitor may open the page (always true on your Mac). */
   can: (page: string) => boolean;
   logOut: () => Promise<void>;
@@ -63,6 +65,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     local,
     loggedIn,
     name: me?.name,
+    trusted: !local && me?.tier === "trusted",
     can: (page) => local || pages.has(page),
     logOut: () => logOut.mutateAsync(),
   };

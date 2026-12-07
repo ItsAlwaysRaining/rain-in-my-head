@@ -27,11 +27,14 @@ export const SECTIONS = [
 ] as const satisfies readonly Section[];
 
 /** The owner's pages: reached from the Owner link, shown only to whoever can open them. */
+/** Settings: for trusted visitors on the hosted site (openspec guest-spotify). Not an access key; the page checks the tier. */
+export const SETTINGS = { path: "/settings", label: "Settings", pages: [], secondary: true } as const satisfies Section;
+
 export const OWNER = { path: "/owner/visitors", label: "Owner", pages: ["visitors"], ownerOnly: true } as const satisfies Section;
 
 /** Why a section is locked for this visitor, in words (shown to screen readers beside the lock), or null if they can open it. */
 export function lockReason(section: Section, auth: { can: (page: string) => boolean; loggedIn: boolean }): string | null {
-  if (section.pages.some(auth.can)) return null;
+  if (section.pages.length === 0 || section.pages.some(auth.can)) return null;
   if (!auth.loggedIn) return "Log in to open";
   return section.ownerOnly ? "Owner only" : "Not in your invite code";
 }
@@ -59,6 +62,7 @@ export type PageKey = (typeof PAGE_KEYS)[keyof typeof PAGE_KEYS];
 
 /** Breadcrumb label for each path below a section (the section's own label comes from SECTIONS). */
 const PAGES: Record<string, string> = {
+  "/settings/spotify": "Connect your Spotify",
   "/browse/new-finds": "New finds",
   "/browse/genre": "Genre",
   "/browse/artist": "Artist",
@@ -79,7 +83,7 @@ export interface Crumb {
 export function breadcrumbs(pathname: string): Crumb[] {
   if (pathname === "/") return [];
   const crumbs: Crumb[] = [{ label: "Home", to: "/" }];
-  const section = [...SECTIONS, OWNER].find((s) => pathname === s.path || pathname.startsWith(`${s.path}/`));
+  const section = [...SECTIONS, SETTINGS, OWNER].find((s) => pathname === s.path || pathname.startsWith(`${s.path}/`));
   if (section) crumbs.push({ label: section.label, to: section.path });
   if (PAGES[pathname]) crumbs.push({ label: PAGES[pathname] });
   else if (!section) crumbs.push({ label: "Not found" });
