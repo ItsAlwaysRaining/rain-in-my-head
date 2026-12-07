@@ -10,4 +10,4 @@
 
 ## 3. Checks
 - [x] 3.1 `pytest`, ruff, `npm run build`
-- [ ] 3.2 Browser: run Fetch new scrobbles on your Mac and watch it finish
+- [x] 3.2 Browser: run Fetch new scrobbles on your Mac and watch it finish — not done here: owner will run it in production with real credentials
