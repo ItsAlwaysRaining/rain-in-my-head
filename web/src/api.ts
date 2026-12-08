@@ -619,3 +619,51 @@ export type Song =
     };
 
 export const fetchSong = (p: { track?: string; preset?: Preset; start?: string; end?: string }) => getJson<Song>("/api/song", { ...p });
+
+// ---- Settings: Last.fm API and Load your data (owner's Mac only; openspec design-settings-data) ----------------
+
+export type DataJobKind = "fetch" | "build" | "enrich";
+export interface DataJob {
+  kind: DataJobKind | "listener";
+  listener: string | null;
+  done: number;
+  total: number;
+  status: "running" | "done" | "failed";
+  started: number;
+  finished: number | null;
+  result: string | null;
+  lines: string[];
+}
+export interface DataStatus {
+  last_play: string | null;
+  fetched_at: number | null;
+  built_at: number | null;
+  job: DataJob | null;
+}
+export const fetchLastfmStatus = () => getJson<{ key_set: boolean; user: string | null }>("/api/lastfm/status");
+export const checkLastfm = () =>
+  sendJson<{ ok: true; user: string; playcount: number } | { ok: false; error: string }>("POST", "/api/lastfm/check");
+export const fetchDataStatus = () => getJson<DataStatus>("/api/data/status");
+export const startDataJob = (kind: DataJobKind) => sendJson<DataJob>("POST", "/api/data/jobs", { kind });
+
+// ---- Listeners (owner's Mac only; openspec design-listeners) ----------------------------------------------------
+
+export interface Listener {
+  name: string;
+  display: string;
+  scope: "year" | "full";
+  ready: boolean;
+  last_play: string | null;
+}
+export interface ListenersInfo {
+  current: string | null;
+  you: string | null;
+  listeners: Listener[];
+}
+export const fetchListeners = () => getJson<ListenersInfo>("/api/listeners");
+export const addListener = (body: { name: string; display: string; scope: "year" | "full" }) => sendJson<DataJob>("POST", "/api/listeners", body);
+export const removeListener = (name: string) => sendJson<{ removed: string }>("DELETE", `/api/listeners/${encodeURIComponent(name)}`);
+/** Every API call reads the listener in this cookie (none = You). */
+export function setListenerCookie(name: string | null) {
+  document.cookie = name ? `listener=${encodeURIComponent(name)}; path=/; SameSite=Lax` : "listener=; path=/; max-age=0; SameSite=Lax";
+}

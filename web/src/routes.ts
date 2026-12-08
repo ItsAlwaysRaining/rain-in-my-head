@@ -64,6 +64,9 @@ export type PageKey = (typeof PAGE_KEYS)[keyof typeof PAGE_KEYS];
 const PAGES: Record<string, string> = {
   "/settings/spotify": "Spotify API",
   "/settings/visitors": "Visitors",
+  "/settings/lastfm": "Last.fm API",
+  "/settings/data": "Load your data",
+  "/settings/listeners": "Listeners",
   "/browse/new-finds": "New finds",
   "/browse/genre": "Genre",
   "/browse/artist": "Artist",

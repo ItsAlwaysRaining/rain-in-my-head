@@ -99,3 +99,119 @@ def test_anonymous_limit_refuses_past_the_day_allowance(monkeypatch: pytest.Monk
         usage.heavy_request_anonymous("postgres://x", "h", "analyst", "query")
     assert "today's limit" in refused.value.message
     assert 1 <= refused.value.retry_after <= 86400
+
+
+@pytest.mark.parametrize("method,path", [("GET", "/api/lastfm/status"), ("POST", "/api/lastfm/check"),
+                                         ("GET", "/api/data/status"), ("POST", "/api/data/jobs")])
+def test_settings_data_routes_are_refused_on_the_hosted_site(hosted: TestClient, method: str, path: str):
+    r = hosted.request(method, path, json={"kind": "fetch"})
+    assert r.status_code == 403
+
+
+def test_lastfm_status_never_returns_the_key(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("LASTFM_API_KEY", "not-a-real-key-123")
+    monkeypatch.setenv("LASTFM_USER", "rainyday")
+    body = TestClient(api.app).get("/api/lastfm/status").json()
+    assert body == {"key_set": True, "user": "rainyday"}
+    assert "not-a-real-key-123" not in str(body)
+
+
+def test_one_data_job_at_a_time():
+    import threading
+
+    from rain_in_my_head import data_jobs
+
+    gate = threading.Event()
+
+    def slow(kind):
+        print("working")
+        gate.wait(5)
+        return "ok"
+
+    job = data_jobs.start("build", runner=slow)
+    with pytest.raises(data_jobs.Busy):
+        data_jobs.start("fetch", runner=slow)
+    gate.set()
+    for _ in range(50):
+        if job.status != "running":
+            break
+        threading.Event().wait(0.05)
+    assert job.status == "done" and job.result == "ok" and job.lines[-1] == "working"
+
+
+def test_a_failed_job_reports_its_error():
+    import threading
+
+    from rain_in_my_head import data_jobs
+
+    def broken(kind):
+        raise SystemExit("Set LASTFM_API_KEY and LASTFM_USER in .env (see .env.example).")
+
+    job = data_jobs.start("fetch", runner=broken)
+    for _ in range(50):
+        if job.status != "running":
+            break
+        threading.Event().wait(0.05)
+    assert job.status == "failed" and "LASTFM_API_KEY" in job.result
+
+
+def _db(path: Path, plays: int) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(path)
+    conn.executescript(SCHEMA.read_text())
+    for i in range(plays):
+        conn.execute(
+            "INSERT INTO scrobbles (played_at, artist_name, track_name, album_name, artist_key, track_key) "
+            "VALUES (?, 'Artist A', 'Song A', 'Album', 'artist-a', 'artist-a\tSong A')",
+            (calendar.timegm((2026, 3, 2, 12, i, 0)),),
+        )
+    conn.commit()
+    conn.close()
+
+
+@pytest.fixture
+def two_listeners(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
+    """You with 3 plays, and a loaded listener "friend" with 7 (openspec design-listeners)."""
+    _db(tmp_path / "listening.db", 3)
+    _db(tmp_path / "listeners" / "friend" / "listening.db", 7)
+    (tmp_path / "listeners" / "friend" / "listener.json").write_text('{"name": "friend", "display": "Friend", "scope": "year"}')
+    monkeypatch.setattr(config, "DB_PATH", tmp_path / "listening.db")
+    monkeypatch.setattr(config, "LISTENERS_DIR", tmp_path / "listeners")
+    return TestClient(api.app)
+
+
+def _plays(client: TestClient) -> int:
+    return client.post("/api/sql", json={"sql": "SELECT COUNT(*) AS n FROM scrobbles"}).json()["rows"][0][0]
+
+
+def test_the_listener_cookie_switches_every_read(two_listeners: TestClient):
+    assert _plays(two_listeners) == 3
+    two_listeners.cookies.set("listener", "friend")
+    assert _plays(two_listeners) == 7
+    assert two_listeners.get("/api/listeners").json()["current"] == "friend"
+
+
+def test_an_unknown_listener_falls_back_to_you(two_listeners: TestClient):
+    two_listeners.cookies.set("listener", "../etc")
+    assert _plays(two_listeners) == 3
+    two_listeners.cookies.set("listener", "nobody")
+    assert _plays(two_listeners) == 3
+
+
+def test_the_listener_cookie_is_ignored_on_the_hosted_site(two_listeners: TestClient, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr(config, "HOSTED", True)
+    two_listeners.cookies.set("listener", "friend")
+    assert two_listeners.get("/api/listeners").status_code == 403
+
+
+def test_remove_deletes_only_that_listener(two_listeners: TestClient, tmp_path: Path):
+    assert two_listeners.delete("/api/listeners/friend").json() == {"removed": "friend"}
+    assert not (tmp_path / "listeners" / "friend").exists()
+    assert (tmp_path / "listening.db").exists()
+    assert two_listeners.delete("/api/listeners/..").status_code in (404, 405, 422)
+    assert two_listeners.delete("/api/listeners/a.b").status_code == 422
+
+
+def test_the_api_never_reads_the_owner_path_directly():
+    src = (Path(api.__file__)).read_text()
+    assert "config.DB_PATH" not in src and "config.RAW_DIR" not in src
