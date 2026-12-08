@@ -28,7 +28,7 @@ The hosted API SHALL answer `GET /api/playlists/meta` and `POST /api/playlists/p
 - **THEN** the API answers 403 `login_required`
 
 ### Requirement: Creating a playlist is refused on the hosted site
-On the hosted site every other `/api/playlists*` route SHALL stay refused with 403 `refused` and the message "This DJ doesn't take requests.", for everyone including trusted visitors. This includes `POST /api/playlists/send` and `GET /api/playlists/spotify`, and any playlist route added later. No Spotify credential is used or needed.
+On the hosted site every other `/api/playlists*` route SHALL stay refused with 403 `refused` and the message "This DJ doesn't take requests.", for everyone including trusted visitors. This includes `POST /api/playlists/send` and `GET /api/playlists/spotify`, and any playlist route added later. The hosted server uses no Spotify credential; trusted visitors send from their own browser (guest-spotify).
 
 #### Scenario: Create is refused
 - **WHEN** a trusted visitor calls `POST /api/playlists/send`

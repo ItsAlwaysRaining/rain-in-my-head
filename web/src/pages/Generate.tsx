@@ -2,12 +2,13 @@
 // Browse and Recipes, grouped by where each song came from, with Remove, Clear all, the CSV and Send to Spotify.
 // Sending works on the owner's Mac; the hosted site shows the locked dialog (per-guest Spotify is chunk 6b).
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Link } from "react-router";
 import { ApiError, fetchSpotifyStatus, sendPlaylist, type CreateEvent } from "../api";
 import { useAuth } from "../auth";
 import { Dialog } from "../components/Dialog";
 import { Button, Card, Notice, PageHeader } from "../components/ui";
+import { isConnected, onConnectionChange, sendFromBrowser } from "../spotify";
 import { clearPlaylist, LIMIT, readSettings, removeSongs, saveSettings, usePlaylist, type PlaylistSong } from "../playlist";
 import ui from "../components/ui.module.css";
 import styles from "./Generate.module.css";
@@ -74,13 +75,16 @@ function Empty() {
 type SendState =
   | { status: "idle" }
   | { status: "locked" }
+  | { status: "connect" }
   | { status: "sending"; fraction: number; message: string }
   | { status: "sent"; event: Extract<CreateEvent, { event: "done" }>; showMisses: boolean }
   | { status: "failed"; message: string };
 
 /** 4.02–4.10 */
 function Review({ songs }: { songs: PlaylistSong[] }) {
-  const hosted = !useAuth().local;
+  const auth = useAuth();
+  const hosted = !auth.local;
+  const browserSpotify = useSyncExternalStore(onConnectionChange, isConnected);
   const spotify = useQuery({ queryKey: ["spotify-status"], queryFn: fetchSpotifyStatus, enabled: !hosted });
   const [settings, setSettings] = useState(readSettings);
   const [open, setOpen] = useState<Set<string>>(new Set());
@@ -93,8 +97,17 @@ function Review({ songs }: { songs: PlaylistSong[] }) {
   const connected = !hosted && spotify.data?.connected === true;
 
   const start = () => {
-    if (hosted) return setSend({ status: "locked" });
+    if (hosted && !auth.trusted) return setSend({ status: "locked" });
+    if (hosted && !browserSpotify) return setSend({ status: "connect" });
     setSend({ status: "sending", fraction: 0, message: "Matching tracks on Spotify…" });
+    const picked = songs.map(({ track_key, artist, name }) => ({ track_key, artist, name }));
+    if (hosted) {
+      // A trusted visitor's own Spotify, straight from this browser (openspec guest-spotify).
+      sendFromBrowser(picked, settings.name.trim(), settings.public, (fraction, message) => setSend({ status: "sending", fraction, message }))
+        .then((done) => setSend({ status: "sent", event: { event: "done", ...done }, showMisses: false }))
+        .catch((e: Error) => setSend({ status: "failed", message: e.message }));
+      return;
+    }
     sendPlaylist({ name: settings.name.trim(), public: settings.public, songs: songs.map(({ track_key, artist, name }) => ({ track_key, artist, name })) }, (e) => {
       if (e.event === "progress") setSend({ status: "sending", fraction: e.fraction, message: e.message });
       else if (e.event === "done") setSend({ status: "sent", event: e, showMisses: false });
@@ -161,6 +174,8 @@ function Review({ songs }: { songs: PlaylistSong[] }) {
               <span>{send.message}</span>
               <div className={styles.bar}><span style={{ width: `${send.fraction * 100}%` }} /></div>
             </div>
+          ) : hosted && auth.trusted ? (
+            browserSpotify ? `Ready. This creates a ${settings.public ? "public" : "private"} playlist on your Spotify.` : "Connect your Spotify in Settings to send this playlist."
           ) : hosted ? (
             "Anyone can download the song list. Sending to Spotify needs a trusted account."
           ) : !spotify.data ? null : connected ? (
@@ -195,6 +210,16 @@ function Review({ songs }: { songs: PlaylistSong[] }) {
             <Button onClick={() => setSend({ status: "idle" })}>Close</Button>
             <Button onClick={() => download(songs, settings.name)}>Download song list (CSV)</Button>
             <Link className={ui.primary} to="/login">Log in with invite code</Link>
+          </div>
+        </Dialog>
+      )}
+
+      {send.status === "connect" && (
+        <Dialog title="Connect your Spotify" overline="Trusted" onClose={() => setSend({ status: "idle" })}>
+          <p className={styles.dialogText}>To send this playlist, connect your own Spotify developer app first. It takes about 5 minutes, and your Spotify login stays in this browser.</p>
+          <div className={styles.dialogActions}>
+            <Button onClick={() => setSend({ status: "idle" })}>Close</Button>
+            <Link className={ui.primary} to="/settings/spotify">Connect your Spotify</Link>
           </div>
         </Dialog>
       )}
