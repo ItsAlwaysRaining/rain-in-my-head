@@ -28,11 +28,15 @@ class Job:
     finished: float | None = None
     status: str = "running"  # running, done, failed
     result: str | None = None
+    listener: str | None = None  # Settings › Listeners pulls
+    done: int = 0  # scrobbles so far, for a progress bar
+    total: int = 0
     lines: deque = field(default_factory=lambda: deque(maxlen=LOG_LINES))
 
     def as_dict(self) -> dict:
         return {"kind": self.kind, "status": self.status, "started": self.started, "finished": self.finished,
-                "result": self.result, "lines": list(self.lines)}
+                "result": self.result, "lines": list(self.lines), "listener": self.listener,
+                "done": self.done, "total": self.total}
 
 
 class _Lines(io.TextIOBase):
@@ -62,34 +66,39 @@ def _run(kind: str):
     if kind == "build":
         from .build import build
 
-        n = build(config.RAW_DIR, config.DB_PATH, config.CACHE_DIR)
+        n = build(config.raw_dir(), config.db_path(), config.CACHE_DIR)
         return f"Database rebuilt with {n:,} scrobbles." if isinstance(n, int) else "Database rebuilt."
     client = LastfmClient(*config.lastfm_credentials())
     if kind == "fetch":
         from .fetch import fetch
 
-        n = fetch(client, config.RAW_DIR)
+        n = fetch(client, config.raw_dir())
         return f"Added {n:,} new scrobbles. Rebuild the database to see them." if n else "No new scrobbles."
     from .enrich import enrich
 
-    enrich(client, config.DB_PATH, ENRICH_LIMIT, None)
+    enrich(client, config.db_path(), ENRICH_LIMIT, None)
     return f"Looked up tags for up to {ENRICH_LIMIT} tracks and artists. Run again for more."
 
 
 def start(kind: str, runner=_run) -> Job:
     """Start `kind` in the background. Raises Busy if a job is running, ValueError for an unknown kind."""
-    global _current
     if kind not in KINDS:
         raise ValueError(kind)
+    return start_custom(kind, lambda job: runner(kind))
+
+
+def start_custom(kind: str, fn, listener: str | None = None) -> Job:
+    """Run fn(job) in the background as the one job. Raises Busy if a job is running."""
+    global _current
     with _lock:
         if _current and _current.status == "running":
             raise Busy
-        job = _current = Job(kind)
+        job = _current = Job(kind, listener=listener)
 
     def work():
         try:
             with contextlib.redirect_stdout(_Lines(job)):
-                job.result = runner(kind)
+                job.result = fn(job)
             job.status = "done"
         except BaseException as e:  # SystemExit from missing .env values, network errors
             job.status, job.result = "failed", str(e) or type(e).__name__

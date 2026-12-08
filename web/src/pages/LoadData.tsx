@@ -12,7 +12,7 @@ const JOBS: { kind: DataJobKind; label: string; help: string }[] = [
   { kind: "build", label: "Rebuild database", help: "Loads the downloaded plays into the database the pages read." },
   { kind: "enrich", label: "Enrich tags", help: "Looks up genres and details for up to 500 songs and artists." },
 ];
-const LABEL = Object.fromEntries(JOBS.map((j) => [j.kind, j.label])) as Record<DataJobKind, string>;
+const LABEL: Record<string, string> = { ...Object.fromEntries(JOBS.map((j) => [j.kind, j.label])), listener: "Loading a listener" };
 const when = (seconds: number | null) => (seconds ? formatDateTime(new Date(seconds * 1000).toISOString()) : "never");
 
 export default function LoadData() {

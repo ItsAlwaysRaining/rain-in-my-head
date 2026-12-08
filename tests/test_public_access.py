@@ -153,3 +153,65 @@ def test_a_failed_job_reports_its_error():
             break
         threading.Event().wait(0.05)
     assert job.status == "failed" and "LASTFM_API_KEY" in job.result
+
+
+def _db(path: Path, plays: int) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(path)
+    conn.executescript(SCHEMA.read_text())
+    for i in range(plays):
+        conn.execute(
+            "INSERT INTO scrobbles (played_at, artist_name, track_name, album_name, artist_key, track_key) "
+            "VALUES (?, 'Artist A', 'Song A', 'Album', 'artist-a', 'artist-a\tSong A')",
+            (calendar.timegm((2026, 3, 2, 12, i, 0)),),
+        )
+    conn.commit()
+    conn.close()
+
+
+@pytest.fixture
+def two_listeners(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
+    """You with 3 plays, and a loaded listener "friend" with 7 (openspec design-listeners)."""
+    _db(tmp_path / "listening.db", 3)
+    _db(tmp_path / "listeners" / "friend" / "listening.db", 7)
+    (tmp_path / "listeners" / "friend" / "listener.json").write_text('{"name": "friend", "display": "Friend", "scope": "year"}')
+    monkeypatch.setattr(config, "DB_PATH", tmp_path / "listening.db")
+    monkeypatch.setattr(config, "LISTENERS_DIR", tmp_path / "listeners")
+    return TestClient(api.app)
+
+
+def _plays(client: TestClient) -> int:
+    return client.post("/api/sql", json={"sql": "SELECT COUNT(*) AS n FROM scrobbles"}).json()["rows"][0][0]
+
+
+def test_the_listener_cookie_switches_every_read(two_listeners: TestClient):
+    assert _plays(two_listeners) == 3
+    two_listeners.cookies.set("listener", "friend")
+    assert _plays(two_listeners) == 7
+    assert two_listeners.get("/api/listeners").json()["current"] == "friend"
+
+
+def test_an_unknown_listener_falls_back_to_you(two_listeners: TestClient):
+    two_listeners.cookies.set("listener", "../etc")
+    assert _plays(two_listeners) == 3
+    two_listeners.cookies.set("listener", "nobody")
+    assert _plays(two_listeners) == 3
+
+
+def test_the_listener_cookie_is_ignored_on_the_hosted_site(two_listeners: TestClient, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr(config, "HOSTED", True)
+    two_listeners.cookies.set("listener", "friend")
+    assert two_listeners.get("/api/listeners").status_code == 403
+
+
+def test_remove_deletes_only_that_listener(two_listeners: TestClient, tmp_path: Path):
+    assert two_listeners.delete("/api/listeners/friend").json() == {"removed": "friend"}
+    assert not (tmp_path / "listeners" / "friend").exists()
+    assert (tmp_path / "listening.db").exists()
+    assert two_listeners.delete("/api/listeners/..").status_code in (404, 405, 422)
+    assert two_listeners.delete("/api/listeners/a.b").status_code == 422
+
+
+def test_the_api_never_reads_the_owner_path_directly():
+    src = (Path(api.__file__)).read_text()
+    assert "config.DB_PATH" not in src and "config.RAW_DIR" not in src

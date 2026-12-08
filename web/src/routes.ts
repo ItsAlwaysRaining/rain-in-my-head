@@ -66,6 +66,7 @@ const PAGES: Record<string, string> = {
   "/settings/visitors": "Visitors",
   "/settings/lastfm": "Last.fm API",
   "/settings/data": "Load your data",
+  "/settings/listeners": "Listeners",
   "/browse/new-finds": "New finds",
   "/browse/genre": "Genre",
   "/browse/artist": "Artist",
