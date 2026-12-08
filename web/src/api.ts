@@ -345,7 +345,24 @@ export interface SqlMeta {
 }
 
 export type SqlCell = string | number | null;
-export type SqlResult = { columns: string[]; float_columns: number[]; rows: SqlCell[][]; row_count: number } | { error: string };
+export interface SqlSong {
+  track_key: string;
+  name: string;
+  artist: string;
+  plays: number;
+}
+export type SqlErrorKind = "syntax" | "timeout" | "unknown_column" | "missing_from" | "other";
+export type SqlResult =
+  | {
+      columns: string[];
+      float_columns: number[];
+      rows: SqlCell[][];
+      row_count: number;
+      seconds: number;
+      /** One per row (null where artist or track is empty), or null without artist and track columns. */
+      songs: (SqlSong | null)[] | null;
+    }
+  | { error: string; kind?: SqlErrorKind; line?: number; near?: string | null; column?: string };
 
 export const fetchSqlMeta = () => getJson<SqlMeta>("/api/sql/meta");
 export const runSql = (sql: string) => sendJson<SqlResult>("POST", "/api/sql", { sql });
@@ -410,6 +427,10 @@ export interface PlaylistRequest {
   min_plays: number;
   days?: string[];
   hours?: [number, number];
+  /** The Browse date range chips (Time slot, Discovery, Binge). */
+  preset?: Preset;
+  start?: string;
+  end?: string;
   span?: string;
   since?: string;
   until?: string;
@@ -444,6 +465,8 @@ export interface PlaylistPreview {
   columns?: PreviewColumn[];
   rows?: Record<string, string | number | null>[];
   candidate_count?: number;
+  /** One song per row, in the same order, for the in-app playlist (a binge song can repeat). */
+  songs?: { track_key: string; name: string; artist: string; plays: number }[];
 }
 
 export type CreateEvent =
@@ -455,9 +478,12 @@ export const fetchPlaylistsMeta = () => getJson<PlaylistsMeta>("/api/playlists/m
 export const fetchSpotifyStatus = () => getJson<{ connected: boolean }>("/api/playlists/spotify");
 export const previewPlaylist = (body: PlaylistRequest) => sendJson<PlaylistPreview>("POST", "/api/playlists/preview", body);
 
-/** Creates the playlist, calling `onEvent` for each server-sent event until `done` or `error`. */
-export async function createPlaylist(body: PlaylistRequest & { name: string; public: boolean }, onEvent: (e: CreateEvent) => void) {
-  const response = await reach("/api/playlists/create", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+/** Sends the in-app playlist to Spotify, calling `onEvent` for each server-sent event until `done` or `error`. */
+export async function sendPlaylist(
+  body: { name: string; public: boolean; songs: { track_key: string; artist: string; name: string }[] },
+  onEvent: (e: CreateEvent) => void,
+) {
+  const response = await reach("/api/playlists/send", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   if (!response.ok || !response.body) {
     const body = await response.json().catch(() => null);
     // The hosted site refuses this on purpose: pass its message on as the refusal it is.
@@ -593,3 +619,51 @@ export type Song =
     };
 
 export const fetchSong = (p: { track?: string; preset?: Preset; start?: string; end?: string }) => getJson<Song>("/api/song", { ...p });
+
+// ---- Settings: Last.fm API and Load your data (owner's Mac only; openspec design-settings-data) ----------------
+
+export type DataJobKind = "fetch" | "build" | "enrich";
+export interface DataJob {
+  kind: DataJobKind | "listener";
+  listener: string | null;
+  done: number;
+  total: number;
+  status: "running" | "done" | "failed";
+  started: number;
+  finished: number | null;
+  result: string | null;
+  lines: string[];
+}
+export interface DataStatus {
+  last_play: string | null;
+  fetched_at: number | null;
+  built_at: number | null;
+  job: DataJob | null;
+}
+export const fetchLastfmStatus = () => getJson<{ key_set: boolean; user: string | null }>("/api/lastfm/status");
+export const checkLastfm = () =>
+  sendJson<{ ok: true; user: string; playcount: number } | { ok: false; error: string }>("POST", "/api/lastfm/check");
+export const fetchDataStatus = () => getJson<DataStatus>("/api/data/status");
+export const startDataJob = (kind: DataJobKind) => sendJson<DataJob>("POST", "/api/data/jobs", { kind });
+
+// ---- Listeners (owner's Mac only; openspec design-listeners) ----------------------------------------------------
+
+export interface Listener {
+  name: string;
+  display: string;
+  scope: "year" | "full";
+  ready: boolean;
+  last_play: string | null;
+}
+export interface ListenersInfo {
+  current: string | null;
+  you: string | null;
+  listeners: Listener[];
+}
+export const fetchListeners = () => getJson<ListenersInfo>("/api/listeners");
+export const addListener = (body: { name: string; display: string; scope: "year" | "full" }) => sendJson<DataJob>("POST", "/api/listeners", body);
+export const removeListener = (name: string) => sendJson<{ removed: string }>("DELETE", `/api/listeners/${encodeURIComponent(name)}`);
+/** Every API call reads the listener in this cookie (none = You). */
+export function setListenerCookie(name: string | null) {
+  document.cookie = name ? `listener=${encodeURIComponent(name)}; path=/; SameSite=Lax` : "listener=; path=/; max-age=0; SameSite=Lax";
+}

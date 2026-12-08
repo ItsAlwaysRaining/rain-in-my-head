@@ -64,7 +64,13 @@ export function useAddToPlaylist() {
             Added {r.added} {r.added === 1 ? "song" : "songs"} to your in-app playlist
           </strong>
           <br />
-          Now {r.total} songs.{r.skipped > 0 && " Duplicates were skipped."}
+          {r.skipped > 0 && (
+            <>
+              {r.skipped} duplicate {r.skipped === 1 ? "song was" : "songs were"} skipped, so your playlist has no repeats.
+              <br />
+            </>
+          )}
+          Now {r.total} songs.
         </>
       ),
       action: { label: "Generate Playlist →", to: "/generate" },

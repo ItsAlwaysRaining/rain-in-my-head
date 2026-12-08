@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from contextvars import ContextVar
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -12,7 +13,27 @@ load_dotenv(ROOT / ".env")
 
 RAW_DIR = Path(os.environ.get("LISTENING_RAW_DIR", ROOT / "data" / "raw" / "lastfm"))
 CACHE_DIR = Path(os.environ.get("LISTENING_CACHE_DIR", ROOT / "data" / "cache"))  # committed Last.fm lookups
-DB_PATH = Path(os.environ.get("LISTENING_DB", ROOT / "data" / "listening.db"))
+DB_PATH = Path(os.environ.get("LISTENING_DB", ROOT / "data" / "listening.db"))  # "You": the owner's own plays
+# Other Last.fm users loaded from Settings › Listeners (openspec design-listeners). Git-ignored: never committed,
+# published or sent to the hosted site. Each has raw/ and listening.db.
+LISTENERS_DIR = Path(os.environ.get("LISTENING_LISTENERS_DIR", ROOT / "data" / "listeners"))
+# The listener this request reads; None is You. Set per request by api.listener_guard.
+LISTENER: ContextVar[str | None] = ContextVar("listener", default=None)
+
+
+def listener_dir(name: str) -> Path:
+    return LISTENERS_DIR / name
+
+
+def db_path() -> Path:
+    """The database for this request: the chosen listener's, or the owner's. The API reads only this."""
+    name = LISTENER.get()
+    return listener_dir(name) / "listening.db" if name else DB_PATH
+
+
+def raw_dir() -> Path:
+    name = LISTENER.get()
+    return listener_dir(name) / "raw" if name else RAW_DIR
 # The hosted site (LISTENING_HOSTED=1): the database is opened immutable and anything that writes, makes
 # playlists, runs typed SQL or uses AI is refused with REFUSAL (specs/009-public-dataset).
 HOSTED = os.environ.get("LISTENING_HOSTED") == "1"
@@ -34,6 +55,10 @@ def viewers_url(env: str, role: str) -> str:
 
 # Shown by both dashboards when DB_PATH doesn't exist yet.
 NO_DATABASE = "No database yet. Run `uv run rain-in-my-head fetch` then `uv run rain-in-my-head build`."
+
+
+def lastfm_user() -> str | None:
+    return os.environ.get("LASTFM_USER", "").strip() or None
 
 
 def lastfm_credentials() -> tuple[str, str]:

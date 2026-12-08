@@ -4,11 +4,11 @@ import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation, use
 import { ApiError, type Me } from "./api";
 import styles from "./App.module.css";
 import { AuthProvider, ME_KEY, RequireAccess, useAuth } from "./auth";
-import { Breadcrumbs, Notice, PageHeader } from "./components/ui";
+import { Breadcrumbs, Notice } from "./components/ui";
 import { ToastProvider } from "./components/Toast";
 import { usePlaylistCount } from "./playlist";
 import About from "./pages/About";
-import Analyst from "./pages/Analyst";
+import DigDeep from "./pages/DigDeep";
 import Artist from "./pages/Artist";
 import Contact from "./pages/Contact";
 import Genre from "./pages/Genre";
@@ -17,13 +17,15 @@ import Login from "./pages/Login";
 import { Mainstream } from "./pages/Mainstream";
 import NewArtists from "./pages/NewArtists";
 import Overview from "./pages/Overview";
-import { Generate } from "./pages/Placeholders";
+import Generate from "./pages/Generate";
+import NotFound from "./pages/NotFound";
+import Settings from "./pages/Settings";
+import { ListenerSwitcher } from "./components/ListenerSwitcher";
 import Slot from "./pages/Slot";
 import Song from "./pages/Song";
-import Playlists from "./pages/Playlists";
+import Recipes from "./pages/Recipes";
 import Storm from "./pages/Storm";
-import Visitors from "./pages/Visitors";
-import { breadcrumbs, lockReason, OWNER, SECTIONS, type Section } from "./routes";
+import { breadcrumbs, lockReason, OWNER, SECTIONS, SETTINGS, type Section } from "./routes";
 import { useTracking } from "./usage";
 
 // A data request the hosted site answers with "log in" (no session, or it was ended) sends the visitor to the login page.
@@ -101,7 +103,7 @@ function NavLinks({ className }: { className: string }) {
   return (
     <>
       {SECTIONS.map(item)}
-      {owner && item({ ...OWNER, secondary: true }, 1, [{ ...OWNER, secondary: true }])}
+      {(auth.trusted || owner) && item(SETTINGS, 1, [SETTINGS])}
       {auth.loggedIn && (
         <button type="button" className={`${styles.logout} ${className}`} onClick={() => auth.logOut().then(() => navigate("/login", { replace: true }))}>
           Log out
@@ -156,6 +158,7 @@ function TopBar() {
         <nav aria-label="Main" className={styles.nav}>
           <NavLinks className="" />
         </nav>
+        <ListenerSwitcher />
         <button
           ref={button}
           type="button"
@@ -186,17 +189,6 @@ function Redirect({ to, extra }: { to: string; extra?: Record<string, string> })
   const params = new URLSearchParams(useLocation().search);
   for (const [k, v] of Object.entries(extra ?? {})) params.set(k, v);
   return <Navigate to={params.size ? `${to}?${params}` : to} replace />;
-}
-
-function NotFound() {
-  return (
-    <>
-      <PageHeader title="Not found">There's no page at this address. It may have moved in the redesign.</PageHeader>
-      <Notice>
-        Try <Link to="/browse">Browse</Link>, or pick a section from the top bar.
-      </Notice>
-    </>
-  );
 }
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
@@ -231,10 +223,12 @@ function Shell() {
               <Route path="/browse/when-you-listen" element={<RequireAccess page="slot"><Slot /></RequireAccess>} />
               <Route path="/browse/song" element={<RequireAccess page="artist"><Song /></RequireAccess>} />
               <Route path="/browse/mainstream" element={<RequireAccess page="mainstream"><Mainstream /></RequireAccess>} />
-              <Route path="/recipes" element={<RequireAccess page="playlists"><Playlists /></RequireAccess>} />
+              <Route path="/recipes" element={<RequireAccess page="playlists"><Recipes /></RequireAccess>} />
               <Route path="/generate" element={<Generate />} />
-              <Route path="/dig-deep" element={<RequireAccess page="analyst"><Analyst /></RequireAccess>} />
-              <Route path="/owner/visitors" element={<RequireAccess page="visitors"><Visitors /></RequireAccess>} />
+              <Route path="/settings" element={<Settings />} />
+              <Route path="/settings/:tab" element={<Settings />} />
+              <Route path="/dig-deep" element={<RequireAccess page="analyst"><DigDeep /></RequireAccess>} />
+              <Route path="/owner/visitors" element={<Redirect to="/settings/visitors" />} />
               <Route path="/about" element={<RequireAccess page="about"><About /></RequireAccess>} />
               <Route path="/contact" element={<RequireAccess page="contact"><Contact /></RequireAccess>} />
               <Route path="/storm" element={<RequireAccess page="storm"><Storm /></RequireAccess>} />
@@ -248,7 +242,7 @@ function Shell() {
               <Route path="/playlists" element={<Redirect to="/recipes" />} />
               <Route path="/analyst" element={<Redirect to="/dig-deep" />} />
               <Route path="/ai" element={<Redirect to="/recipes" />} />
-              <Route path="/visitors" element={<Redirect to="/owner/visitors" />} />
+              <Route path="/visitors" element={<Redirect to="/settings/visitors" />} />
               <Route path="/genre" element={<Redirect to="/browse/genre" />} />
               <Route path="/artist" element={<Redirect to="/browse/artist" />} />
               <Route path="/sql" element={<Redirect to="/dig-deep" />} />
