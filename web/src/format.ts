@@ -34,3 +34,21 @@ export function formatDuration(seconds: number): string {
   if (hours) return `${hours}h ${String(minutes).padStart(2, "0")}m`;
   return minutes ? `${minutes}m` : `${seconds}s`;
 }
+
+const PRESET_LABELS = { last30: "Last 30 days", last12m: "Last 12 months", ytd: "This year", all: "All time" } as const;
+const MONTH_END = (y: number, m: number) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+
+/**
+ * The range a card covers, for its small-caps line (Figma 7v2): a preset's name, one whole month as
+ * "Nov 2025", one day as "3 Nov 2025", otherwise "3 Nov – 16 Nov 2025". CSS sets the capitals.
+ */
+export function rangeLabel(r: { preset?: string; start?: string | null; end?: string | null }): string {
+  if (r.preset && r.preset !== "custom" && r.preset in PRESET_LABELS) return PRESET_LABELS[r.preset as keyof typeof PRESET_LABELS];
+  if (!r.start || !r.end) return "";
+  const [sy, sm, sd] = r.start.slice(0, 10).split("-").map(Number);
+  const [ey, em, ed] = r.end.slice(0, 10).split("-").map(Number);
+  if (sy === ey && sm === em && sd === 1 && ed === MONTH_END(ey, em)) return `${MONTHS[sm - 1]} ${sy}`;
+  if (r.start.slice(0, 10) === r.end.slice(0, 10)) return formatDayMonthYear(r.start);
+  const left = sy === ey ? `${sd} ${MONTHS[sm - 1]}` : formatDayMonthYear(r.start);
+  return `${left} – ${formatDayMonthYear(r.end)}`;
+}

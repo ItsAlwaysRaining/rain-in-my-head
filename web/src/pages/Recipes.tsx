@@ -1,0 +1,368 @@
+// Recipes (Figma 7v2 2.01–2.11, openspec design-recipes), formerly the Playlist Generator: the TypeScript twin of dashboard/views/playlists.py. The form has the same controls,
+// defaults and help text; the preview and the Spotify matching come from rain_in_my_head.playlist
+// through the API, so both apps list the same tracks. Laid out as in the Figma prototype. The AI tab (#32)
+// shows what's coming. SQL moved to Dig Deep.
+import { keepPreviousData, useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
+import { Link, Navigate, useSearchParams } from "react-router";
+import {
+  fetchPlaylistsMeta, previewPlaylist,
+  type BingeOrder, type PlaylistKind, type PlaylistPreview, type PlaylistRequest, type PlaylistsMeta,
+} from "../api";
+import { AddBar, SelectionLine, toSongs, useAddToPlaylist, useSelection, type Selection } from "../components/AddBar";
+import { RangePicker } from "../components/RangePicker";
+import { DataTable, type Column } from "../components/DataTable";
+import { Chips, RangeSlider, Slider } from "../components/Form";
+import { Button, Card, ChipGroup, ErrorState, Loading, Notice, PageHeader } from "../components/ui";
+import { formatDayMonthYear } from "../format";
+import ui from "../components/ui.module.css";
+import styles from "./Recipes.module.css";
+import { AiPlaylistComingSoon } from "./Placeholders";
+
+type FormKind = Exclude<PlaylistKind, "sql">;
+type Tab = FormKind | "ai";
+const TABS: Tab[] = ["slot", "discoveries", "binges", "ai"];
+/** The hub's chips and cards (2.01), in the order of the recipe tabs. */
+const RECIPES: Record<Tab, { label: string; blurb: string }> = {
+  slot: { label: "Time slot", blurb: "The songs you play at a time of the week more than any other time." },
+  discoveries: { label: "Discovery", blurb: "The songs you first heard in a year, by how much they hooked you." },
+  binges: { label: "Binge", blurb: "Songs you played again and again in a short stretch." },
+  ai: { label: "AI", blurb: "Describe a mood or a moment and get songs from your own history. Coming soon." },
+};
+
+/** The **bold** and *italic* that the shared notices use. */
+function inline(text: string): ReactNode {
+  return text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/).map((part, i) =>
+    part.startsWith("**") ? <strong key={i}>{part.slice(2, -2)}</strong> : part.startsWith("*") ? <em key={i}>{part.slice(1, -1)}</em> : <Fragment key={i}>{part}</Fragment>,
+  );
+}
+
+function useDebounced<T>(value: T, ms = 250): T {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() => {
+    const t = setTimeout(() => setDebounced(value), ms);
+    return () => clearTimeout(t);
+  }, [value, ms]);
+  return debounced;
+}
+
+/** The form's starting values: the Streamlit defaults. */
+function defaults(meta: PlaylistsMeta): Record<FormKind, PlaylistRequest> {
+  void meta;
+  return {
+    slot: { kind: "slot", days: ["Friday"], hours: [17, 19], preset: "all", size: 50, min_plays: 3 },
+    discoveries: { kind: "discoveries", preset: "all", rank_by: "year", order: "Most Plays", size: 50, min_plays: 2 },
+    binges: { kind: "binges", preset: "all", window_days: 7, min_plays: 8, size: 50, binge_order: "oldest" },
+  };
+}
+
+export default function Recipes() {
+  const [params] = useSearchParams();
+  const type = params.get("type") as Tab;
+  // SQL moved to Dig Deep (openspec design-account-pages); keep old links working.
+  if ((type as string) === "sql") return <Navigate to="/dig-deep" replace />;
+  return TABS.includes(type) ? <Recipe tab={type} /> : <Hub />;
+}
+
+/** `/recipes` with no recipe chosen (2.01): chips and a card per recipe. */
+function Hub() {
+  return (
+    <>
+      <PageHeader title="Recipes">Ready-made ways to pick songs. Every recipe ends in “Add to playlist”.</PageHeader>
+      <RecipeChips />
+      <div className={styles.hub}>
+        {TABS.map((t) => (
+          <Card key={t} title={RECIPES[t].label} className={styles.recipeCard}>
+            <p>{RECIPES[t].blurb}</p>
+            <Link className={styles.open} to={`/recipes?type=${t}`}>Open →</Link>
+          </Card>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function RecipeChips({ active }: { active?: Tab }) {
+  return (
+    <nav className={`${ui.chips} ${styles.chips}`} aria-label="Recipes">
+      {TABS.map((t) => (
+        <Link key={t} to={`/recipes?type=${t}`} replace={active !== undefined} className={t === active ? ui.chipOn : ui.chip} aria-current={t === active ? "page" : undefined}>
+          {RECIPES[t].label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+function Recipe({ tab }: { tab: Tab }) {
+  const meta = useQuery({ queryKey: ["playlists-meta"], queryFn: fetchPlaylistsMeta });
+  const content =
+    tab === "ai" ? <AiRecipe />
+    : meta.error ? <ErrorState error={meta.error} />
+    : !meta.data ? <Loading />
+    : <PlaylistsForm key={tab} kind={tab} meta={meta.data} />;
+
+  return (
+    <>
+      <PageHeader title="Recipes">Pick a recipe, set the sliders, then add the songs to your playlist.</PageHeader>
+      <RecipeChips active={tab} />
+      {content}
+    </>
+  );
+}
+
+/** Each type keeps its own form while you switch tabs (the forms live in this module, not the tab). */
+const saved: Partial<Record<FormKind, PlaylistRequest>> = {};
+
+function PlaylistsForm({ kind, meta }: { kind: FormKind; meta: PlaylistsMeta }) {
+  const [form, setForm] = useState(() => saved[kind] ?? defaults(meta)[kind]);
+  const set = (changes: Partial<PlaylistRequest>) =>
+    setForm((f) => {
+      const next = { ...f, ...changes };
+      saved[kind] = next;
+      return next;
+    });
+
+  const request = useDebounced(form);
+  const preview = useQuery({
+    queryKey: ["playlist-preview", request],
+    queryFn: () => previewPlaylist(request),
+    placeholderData: keepPreviousData,
+  });
+  return (
+    <RecipeCards
+      tab={kind}
+      request={request}
+      preview={preview}
+      loadingText={kind === "binges" ? "Finding binges…" : undefined}
+      onReset={() => {
+        delete saved[kind];
+        setForm(defaults(meta)[kind]);
+      }}
+      settings={
+        <>
+          {kind === "slot" && <SlotForm meta={meta} form={form} set={set} />}
+          {kind === "discoveries" && <DiscoveriesForm meta={meta} form={form} set={set} />}
+          {kind === "binges" && <BingesForm meta={meta} form={form} set={set} />}
+        </>
+      }
+    />
+  );
+}
+
+/**
+ * A recipe's layout (7v2 2.02): settings card beside the Results · Preview card, the add bar under both, then
+ * `request` null = nothing run yet (SQL before Run query).
+ */
+function RecipeCards({
+  tab, settings, request, preview, loadingText, onReset, idle,
+}: {
+  tab: Tab;
+  settings: ReactNode;
+  request: PlaylistRequest | null;
+  preview: UseQueryResult<PlaylistPreview>;
+  loadingText?: string;
+  onReset?: () => void;
+  /** Shown in Results before anything has run. */
+  idle?: ReactNode;
+}) {
+  const data = request !== null ? preview.data : undefined;
+  const ready = data && data.title !== undefined && !data.warning && !data.missing?.length ? data : null;
+  const rows = ready?.songs ?? [];
+  const selection = useSelection(rows.length, rows);
+  const { add, dialog } = useAddToPlaylist();
+  const scope = ready?.title ?? RECIPES[tab].label;
+
+  return (
+    <div className={styles.page}>
+      <div className={styles.layout}>
+        <Card title={`${RECIPES[tab].label} settings`} range="Recipe" className={styles.settings}>
+          <div className={styles.stack}>{settings}</div>
+        </Card>
+        <Card title="Results" range="Preview" className={styles.results}>
+          {request === null ? (
+            idle
+          ) : preview.error ? (
+            <ErrorState error={preview.error} />
+          ) : !data || data.title === undefined ? (
+            <Loading text={loadingText} />
+          ) : data.missing?.length ? (
+            <MissingColumns missing={data.missing} returned={data.returned ?? []} />
+          ) : (
+            <div className={preview.isFetching ? styles.stale : undefined}>
+              <Preview data={data} selection={ready ? selection : undefined} onReset={onReset} />
+            </div>
+          )}
+        </Card>
+      </div>
+      {tab !== "ai" && (
+        <AddBar
+          title={`Add ${selection.size} ${selection.size === 1 ? "song" : "songs"} to your in-app playlist: ${scope}`}
+          count={preview.isFetching ? 0 : selection.size}
+          onAdd={() => add(toSongs(selection.picked(rows), undefined, `${RECIPES[tab].label}, ${scope}`).map((song) => ({ ...song, area: "Recipes" as const })))}
+        />
+      )}
+      {dialog}
+    </div>
+  );
+}
+
+/** AI (7v2 2.06–2.08): the Coming soon card (#32) in the Results card; nothing to set yet. */
+function AiRecipe() {
+  const none = useQuery({ queryKey: ["ai-recipe"], queryFn: () => null as unknown as PlaylistPreview, enabled: false });
+  return (
+    <RecipeCards
+      tab="ai"
+      request={null}
+      preview={none}
+      idle={<AiPlaylistComingSoon />}
+      settings={<p className={styles.intro}>Describe a mood, a time or a memory. Settings arrive with the AI recipe.</p>}
+    />
+  );
+}
+
+/** Figma "SQL - Missing Columns": names what the query returned, so the fix (rename with AS) is plain. */
+function MissingColumns({ missing, returned }: { missing: string[]; returned: string[] }) {
+  const list = (cols: string[]) => cols.map((c, i) => (
+    <Fragment key={c}>
+      {i > 0 && (i === returned.length - 1 ? " and " : ", ")}
+      <code>{c}</code>
+    </Fragment>
+  ));
+  return (
+    <Notice tone="error">
+      <strong>Missing {missing.length > 1 ? "columns" : "column"}</strong>
+      <br />
+      The query needs to return {list(missing)} {missing.length > 1 ? "columns" : "column"}. It returned {list(returned)}.
+    </Notice>
+  );
+}
+
+type FormProps = { meta: PlaylistsMeta; form: PlaylistRequest; set: (changes: Partial<PlaylistRequest>) => void };
+
+const hour = (h: number) => `${h}:00`;
+const songs = (n: number) => `${n} songs`;
+
+function SlotForm({ meta, form, set }: FormProps) {
+  return (
+    <>
+      <p className={styles.intro}>
+        Tracks you play <em>more than usual</em> in a time slot, compared with your listening overall. Tracks with only a few plays are weighted down so one-offs don't
+        dominate.
+      </p>
+      <>
+        <Chips label="Day of week" format={(d) => d.slice(0, 3)} options={meta.weekdays} value={form.days!} onChange={(days) => set({ days })} />
+        <div className={styles.stack}>
+          <RecipeRange meta={meta} form={form} set={set} />
+        </div>
+      </>
+      <>
+        <RangeSlider label="Hours (local time)" help="End is exclusive: 17–19 means 5:00pm to 6:59pm." min={0} max={24} value={form.hours!} format={hour} onChange={(hours) => set({ hours })} />
+        <Slider label="Min. plays in the slot" help="Higher = only tracks you've played in this slot repeatedly." min={1} max={10} value={form.min_plays} onChange={(min_plays) => set({ min_plays })} />
+        <Slider label="Playlist length" min={10} max={100} step={5} value={form.size} format={songs} onChange={(size) => set({ size })} />
+      </>
+    </>
+  );
+}
+
+/** The Browse date range chips (openspec design-account-pages, recipes). Custom opens the calendar. */
+function RecipeRange({ meta, form, set }: FormProps) {
+  return (
+    <RangePicker
+      preset={form.preset ?? "all"}
+      shown={{ start: form.start ?? meta.first, end: form.end ?? meta.last, data_first: meta.first, data_last: meta.last }}
+      onChange={(preset, start, end) => set({ preset, start, end })}
+    />
+  );
+}
+
+function DiscoveriesForm({ meta, form, set }: FormProps) {
+  return (
+    <>
+      <p className={styles.intro}>Songs you heard for the first time in the date range.</p>
+      <>
+        <div className={styles.stack}>
+          <RecipeRange meta={meta} form={form} set={set} />
+          <ChipGroup label="Pick the songs" options={["year", "ever"] as const} format={(r) => meta.rank_by[r]} value={form.rank_by!} onChange={(rank_by) => set({ rank_by })} />
+        </div>
+      </>
+      <>
+        <Slider label="Min. plays" help="Drop songs you only heard once." min={1} max={10} value={form.min_plays} onChange={(min_plays) => set({ min_plays })} />
+        <Slider label="Playlist length" min={10} max={100} step={5} value={form.size} format={songs} onChange={(size) => set({ size })} />
+        <ChipGroup label="Playlist order" options={meta.discovery_orders} value={form.order!} onChange={(order) => set({ order })} />
+      </>
+    </>
+  );
+}
+
+function BingesForm({ meta, form, set }: FormProps) {
+  return (
+    <>
+      <p className={styles.intro}>Songs you played on repeat in a short burst. Every binge is listed with its dates.</p>
+      <>
+        <RecipeRange meta={meta} form={form} set={set} />
+        <Slider
+          label="Binge window"
+          help="How many days in a row count as one binge. A binge is a song played at least the minimum number of times within this many days."
+          min={1}
+          max={30}
+          value={form.window_days!}
+          format={(d) => (d === 1 ? "1 day" : `${d} days`)}
+          onChange={(window_days) => set({ window_days })}
+        />
+      </>
+      <>
+        <Slider label="Min. plays in the window" help="The fewest plays of one song inside the window for it to count as a binge. Higher means only the heaviest repeats." min={3} max={30} value={form.min_plays} onChange={(min_plays) => set({ min_plays })} />
+        <Slider label="Playlist length" min={10} max={100} step={5} value={form.size} format={songs} onChange={(size) => set({ size })} />
+        <ChipGroup
+          label="Playlist order"
+          options={Object.keys(meta.binge_orders) as BingeOrder[]}
+          format={(o) => meta.binge_orders[o]}
+          value={form.binge_order!}
+          onChange={(binge_order) => set({ binge_order })}
+        />
+      </>
+    </>
+  );
+}
+
+type Row = Record<string, string | number | null>;
+
+/** `onReset` (the form recipes): a warning shows the No results state (7v2 2.10) with Reset filters. */
+function Preview({ data, selection, onReset }: { data: PlaylistPreview; selection?: Selection; onReset?: () => void }) {
+  const columns: Column<Row>[] = (data.columns ?? []).map((c) => ({
+    key: c.key,
+    label: c.label,
+    help: c.help ?? undefined,
+    kind: c.kind === "number" ? "number" : undefined,
+    align: c.kind === "lift" ? "right" : undefined,
+    render:
+      c.kind === "lift"
+        ? (r) => (r[c.key] === null ? "" : `${(r[c.key] as number).toFixed(1)}×`)
+        : c.kind === "date"
+          ? (r) => (r[c.key] === null ? "" : formatDayMonthYear(r[c.key] as string))
+          : undefined,
+  }));
+  return (
+    <div className={styles.stack}>
+      {data.note && <Notice>{inline(data.note)}</Notice>}
+      {!data.warning && <p className={styles.intro}>{data.title ? `${data.title} · ${data.caption}` : data.caption}</p>}
+      {data.warning && onReset ? (
+        <div className={styles.noResults} role="status">
+          <strong>No songs match these filters</strong>
+          <p>{data.warning}</p>
+          <Button onClick={onReset}>Reset filters</Button>
+        </div>
+      ) : data.warning ? (
+        <Notice tone="warning">{data.warning}</Notice>
+      ) : (
+        <>
+          {data.info && <Notice>{inline(data.info)}</Notice>}
+          {selection && <SelectionLine selection={selection} />}
+          <DataTable rows={data.rows!} columns={columns} maxHeight={420} selection={selection} rowLabel={(r) => `${r.artist} – ${r.track}`} />
+        </>
+      )}
+    </div>
+  );
+}
+

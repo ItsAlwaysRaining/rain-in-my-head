@@ -1,0 +1,131 @@
+/* Dig Deep (Figma 7v2 3.01–3.06) */
+.top {
+  margin-top: var(--space-5);
+}
+.write,
+.results {
+  min-width: 0;
+}
+.results {
+  margin-top: var(--space-5);
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.map {
+  margin-top: var(--space-3);
+  overflow: auto;
+}
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--rain-bright);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+.editor {
+  width: 100%;
+  min-height: 160px;
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--hud);
+  color: inherit;
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  resize: vertical;
+  white-space: pre-wrap;
+}
+.editor:focus {
+  outline: 2px solid var(--rain);
+  outline-offset: 1px;
+}
+.editorError,
+.editorError:focus {
+  border-color: var(--error);
+  outline-color: var(--error);
+}
+.hint {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--error);
+}
+.results .hint {
+  margin-top: var(--space-3);
+  color: var(--text-muted);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+.failure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-7) var(--space-4);
+  text-align: center;
+}
+.failure h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+.failure p {
+  margin: 0;
+  max-width: 52ch;
+  color: var(--text-muted);
+}
+.null {
+  color: var(--text-muted);
+}
+
+/* Schema map: its own collapsible card under the schema and Write SQL cards */
+.mapCard {
+  margin-top: var(--space-5);
+}
+.mapHeader {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.mapHeader:focus-visible {
+  outline: 2px solid var(--rain);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+.chevron {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--text-muted);
+  transition: transform 0.2s;
+}
+.mapHeader:hover .chevron {
+  color: var(--text);
+}
+.chevronOpen {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
+}

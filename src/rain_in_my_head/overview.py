@@ -30,7 +30,7 @@ def load_plays(db_path: Path) -> pd.DataFrame:
     return _load(str(db_path), db_path.stat().st_mtime)
 
 
-@lru_cache(maxsize=1)
+@lru_cache(maxsize=4)  # one per listener recently viewed
 def _load(db_path: str, db_mtime: float) -> pd.DataFrame:
     with closing(connect_readonly(db_path)) as conn:
         df = pd.read_sql("SELECT * FROM v_plays", conn)
@@ -131,7 +131,8 @@ def _kpi_values(df: pd.DataFrame) -> dict[str, float]:
 
 
 def top_lists(df: pd.DataFrame, n: int = 20) -> dict[str, pd.DataFrame]:
-    """Top artists, tracks and albums: columns `name`, `plays`, most played first. Artists also carry `artist_key`."""
+    """Top artists, tracks and albums: columns `name`, `plays`, most played first. Artists also carry `artist_key`;
+    tracks carry `track_key`, `track`, `artist` and `artist_key`, so they can be added to the in-app playlist."""
     named = df.assign(
         track=df["artist_name"] + " – " + df["track_name"],
         album=df["artist_name"] + " – " + df["album_name"].fillna(""),
@@ -139,13 +140,26 @@ def top_lists(df: pd.DataFrame, n: int = 20) -> dict[str, pd.DataFrame]:
     albums = named[named["album_name"].fillna("") != ""]
     return {
         "artists": _top_artists(named, n),
-        "tracks": _top(named, "track", n),
+        "tracks": _top_tracks(named, n),
         "albums": _top(albums, "album", n),
     }
 
 
 def _top(df: pd.DataFrame, field: str, n: int) -> pd.DataFrame:
     return df.groupby(field).size().nlargest(n).rename("plays").reset_index().rename(columns={field: "name"})
+
+
+def _top_tracks(df: pd.DataFrame, n: int) -> pd.DataFrame:
+    """Tracks grouped by `track_key` (as the Song page counts them), named "Artist – Track" by the first spelling seen."""
+    return (
+        df.groupby("track_key")
+        .agg(name=("track", "first"), track=("track_name", "first"), artist=("artist_name", "first"),
+             artist_key=("artist_key", "first"), plays=("track", "size"))
+        .reset_index()
+        .sort_values(["plays", "name"], ascending=[False, True], kind="stable")
+        .head(n)
+        .reset_index(drop=True)
+    )
 
 
 def _top_artists(df: pd.DataFrame, n: int) -> pd.DataFrame:
@@ -169,12 +183,14 @@ def heatmap(df: pd.DataFrame) -> pd.DataFrame:
     return df.groupby(["weekday_name", "hour"], observed=False).size().rename("plays").reset_index()
 
 
-def slot_tracks(df: pd.DataFrame, weekday: str, hour: int) -> tuple[pd.DataFrame, bool]:
-    """Tracks played in one weekday (Mon..Sun) and hour in `df`, most played first, and whether that slot is the busiest.
+def slot_tracks(df: pd.DataFrame, weekday: str, hour: int, end_hour: int | None = None) -> tuple[pd.DataFrame, bool]:
+    """Tracks played on one weekday (Mon..Sun) from `hour` up to `end_hour` (default `hour + 1`, at most 24) in `df`,
+    most played first, and whether that slot is the busiest single hour (always False for a span of several hours).
 
-    Filters on the same columns as `heatmap`, so the plays add up to its square. Columns: `track_key`, `name`,
-    `artist`, `artist_key`, `plays`."""
-    in_slot = df[(df["weekday_name"] == weekday) & (df["hour"] == hour)]
+    Filters on the same columns as `heatmap`, so a one-hour slot's plays add up to its square. Columns: `track_key`,
+    `name`, `artist`, `artist_key`, `plays`."""
+    end_hour = hour + 1 if end_hour is None else end_hour
+    in_slot = df[(df["weekday_name"] == weekday) & (df["hour"] >= hour) & (df["hour"] < end_hour)]
     tracks = (
         in_slot.groupby("track_key")
         .agg(name=("track_name", "first"), artist=("artist_name", "first"), artist_key=("artist_key", "first"),
@@ -183,7 +199,7 @@ def slot_tracks(df: pd.DataFrame, weekday: str, hour: int) -> tuple[pd.DataFrame
         .sort_values(["plays", "name"], ascending=[False, True], kind="stable")
         .reset_index(drop=True)
     )
-    busiest = len(in_slot) > 0 and len(in_slot) == int(heatmap(df)["plays"].max())
+    busiest = end_hour - hour == 1 and len(in_slot) > 0 and len(in_slot) == int(heatmap(df)["plays"].max())
     return tracks, busiest
 
 

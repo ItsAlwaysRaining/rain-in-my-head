@@ -27,6 +27,9 @@ API_ACCESS: dict[tuple[str, str], frozenset[str]] = {
     ("GET", "/api/genre"): frozenset({"genre"}),
     ("GET", "/api/genre/songs"): frozenset({"genre"}),
     ("GET", "/api/artist"): frozenset({"artist"}),
+    # The Song page is part of the Artist drill-down; artist rows on these pages add each artist's top songs.
+    ("GET", "/api/song"): frozenset({"artist"}),
+    ("GET", "/api/artists/top-songs"): frozenset({"genre", "new-artists", "mainstream"}),
     ("GET", "/api/mainstream"): frozenset({"mainstream"}),
     ("GET", "/api/slot"): frozenset({"slot"}),
     # The Playlist Generator's form and track preview only read the database. Creating a playlist stays refused

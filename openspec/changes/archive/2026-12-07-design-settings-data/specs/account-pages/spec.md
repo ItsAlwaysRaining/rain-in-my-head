@@ -1,0 +1,23 @@
+## ADDED Requirements
+
+### Requirement: Last.fm API tab
+On the owner's Mac, Settings SHALL have a Last.fm API tab that shows whether the Last.fm key and user are set, shows the user name but never the key, and has a Check connection button that reports OK or the Last.fm error. The page SHALL NOT accept or store a key. The hosted site SHALL refuse its API.
+
+#### Scenario: Key missing
+- **WHEN** `LASTFM_API_KEY` is not set and the owner opens the tab
+- **THEN** it says the key is missing and how to add it to `.env`
+
+#### Scenario: Check connection
+- **WHEN** the owner presses Check connection with valid values
+- **THEN** the tab says the connection works and names the Last.fm user
+
+### Requirement: Load your data tab
+On the owner's Mac, Settings SHALL have a Load your data tab showing the last scrobble and last sync, and buttons Fetch new scrobbles, Rebuild database and Enrich tags that run the CLI steps in the background. Only one job SHALL run at a time. While it runs the tab SHALL show progress and the latest log lines; when it ends it SHALL show the result and the app's data SHALL refresh. The hosted site SHALL refuse its API.
+
+#### Scenario: Fetch new scrobbles
+- **WHEN** the owner presses Fetch new scrobbles
+- **THEN** the job runs, its log lines appear, and when it finishes the tab shows how many scrobbles were added
+
+#### Scenario: Second job while one runs
+- **WHEN** a job is running and another button is pressed
+- **THEN** the buttons are disabled and the server refuses a second job

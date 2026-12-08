@@ -2,13 +2,14 @@
 // month" chart with ?month=YYYY-MM. No endpoint of its own: /api/overview over all time by month gives
 // both the months to pick from (over_time) and the list (new_artist_list, rain_in_my_head.artist), so
 // the numbers match the Overview. Streamlit shows this list inline on its Overview instead.
+import { ArtistAddBar, SelectionLine, useSelection } from "../components/AddBar";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { fetchOverview, NO_ART, type OverviewFull } from "../api";
 import { artistColumns } from "../components/columns";
 import { DataTable } from "../components/DataTable";
-import { BackLink, ErrorState, Loading, Notice, PageHeader } from "../components/ui";
+import { BackLink, Card, ErrorState, Loading, Notice, PageHeader } from "../components/ui";
 import { formatCount } from "../format";
 import styles from "./NewArtists.module.css";
 
@@ -36,11 +37,12 @@ export default function NewArtists() {
   const list = data?.new_artist_list;
   const rows = useMemo(() => list?.artists.map((a) => ({ ...a, thumb: a.thumb ?? NO_ART })) ?? [], [list]);
 
+  const selection = useSelection(rows.length, rows);
   const error = months.error ?? month.error;
   return (
     <>
       <BackLink />
-      <PageHeader title={`New artists${list ? ` · ${list.label}` : ""}`}>
+      <PageHeader title={`New artists${list ? ` · ${list.label}` : ""}`} help="Artists you played for the first time in this month, most played first. Click one to see your songs by them.">
         {list ? `${formatCount(rows.length)} artists you played for the first time in ${list.label}` : " "}
       </PageHeader>
 
@@ -63,26 +65,32 @@ export default function NewArtists() {
             </select>
           </label>
 
-          <section className={`${styles.list} ${month.isFetching ? styles.loading : ""}`}>
-            <h3>Artists</h3>
+          <Card title="Artists" range={list?.label} className={`${styles.list} ${month.isFetching ? styles.loading : ""}`}>
             {!list ? (
               <Loading />
             ) : rows.length === 0 ? (
               <Notice>No new artists in {list.label}.</Notice>
             ) : (
               <>
+                <SelectionLine selection={selection} />
                 <DataTable
                   rows={rows}
                   columns={artistColumns()}
                   maxHeight={640}
-                  onRowClick={(a) => navigate(`/dashboards/artist?${new URLSearchParams({ artist: a.artist_key, start: list.start, end: list.end })}`)}
+                  onRowClick={(a) => navigate(`/browse/artist?${new URLSearchParams({ artist: a.artist_key, start: list.start, end: list.end })}`)}
+                  selection={selection}
+                  rowLabel={(a) => a.name}
                 />
-                <p className="caption">
-                  Showing {formatCount(rows.length)} artists, most played first. Click an artist to see your songs by them.
-                </p>
+                <ArtistAddBar
+                  artists={rows}
+                  selection={selection}
+                  range={{ preset: "custom", start: list.start, end: list.end }}
+                  scope={`new artists in ${list.label}`}
+                />
+                <p className="caption">Showing {formatCount(rows.length)} artists, most played first.</p>
               </>
             )}
-          </section>
+          </Card>
         </>
       )}
     </>

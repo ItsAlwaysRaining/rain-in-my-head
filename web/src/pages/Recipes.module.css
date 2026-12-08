@@ -1,0 +1,129 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.section {
+  margin-top: var(--space-2);
+}
+
+.intro {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+
+/* Day of week | Listening from, then a row of sliders, as in the prototype. */
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5) var(--space-6);
+  align-items: start;
+}
+.sliders {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-6);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.stale {
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+
+.input {
+  background: var(--page);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--space-2) var(--space-3);
+  font-size: 0.875rem;
+}
+.input:focus {
+  outline: none;
+  border-color: var(--night);
+}
+
+
+/* Recipes hub and chips (Figma 7v2 2.01) */
+.chips {
+  margin-bottom: var(--space-5);
+}
+.chips a {
+  color: inherit;
+  text-decoration: none;
+}
+.hub {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-4);
+}
+.recipeCard p {
+  margin: 0 0 var(--space-3);
+  color: var(--text-muted);
+}
+.open {
+  font-weight: 600;
+  color: var(--rain-bright);
+}
+
+/* A recipe (7v2 2.02): settings card beside the results card, stacking on narrow screens. */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.settings,
+.results {
+  min-width: 0;
+}
+.spanField {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.dateButton {
+  align-self: flex-start;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  padding: 6px var(--space-3);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.dateButton:hover {
+  border-color: var(--rain);
+}
+
+/* No results (7v2 2.10) inside the Results card */
+.noResults {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-7) var(--space-4);
+  text-align: center;
+}
+.noResults strong {
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+.noResults p {
+  margin: 0;
+  color: var(--text-muted);
+}
