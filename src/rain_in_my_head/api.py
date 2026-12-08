@@ -12,12 +12,14 @@ import functools
 import hashlib
 import json
 import math
+import os
 import queue
 import sqlite3
 import threading
 import time
 from datetime import date
 from urllib.parse import urlsplit
+from pathlib import Path
 from typing import Literal
 
 import pandas as pd
@@ -32,7 +34,7 @@ from fastapi.responses import (
 )
 from pydantic import BaseModel, Field
 
-from rain_in_my_head import access, neon, usage, viewers
+from rain_in_my_head import access, data_jobs, listeners, neon, usage, viewers
 from rain_in_my_head import artist as ar
 from rain_in_my_head import config
 from rain_in_my_head import genre as gn
@@ -53,7 +55,7 @@ app = FastAPI(
     openapi_url=None if config.HOSTED else "/api/openapi.json",
 )
 # /api/visitors is the owner's usage report: it needs the owner connection, which only the Mac has (spec 012).
-REFUSED_PREFIXES = ("/api/playlists", "/api/ai", "/api/visitors")
+REFUSED_PREFIXES = ("/api/playlists", "/api/ai", "/api/visitors", "/api/lastfm", "/api/data", "/api/listeners")
 # The only routes under REFUSED_PREFIXES the hosted site answers: the Playlist Generator's form data and track
 # preview, which read the two-year copy. Creating a playlist, the Spotify check and any route added under
 # /api/playlists later stay refused until they are listed here and in access.API_ACCESS.
@@ -145,7 +147,7 @@ def _no_database(request: Request, exc: NoDatabase) -> JSONResponse:
 
 
 def _require_db() -> None:
-    if not config.DB_PATH.exists():
+    if not config.db_path().exists():
         raise NoDatabase()
 
 
@@ -182,8 +184,8 @@ def _records(df: pd.DataFrame, columns: dict[str, str] | list[str]) -> list[dict
 def health() -> dict:
     if config.HOSTED:  # a stranger can ask this: say only that the app is up
         return {"ok": True}
-    exists = config.DB_PATH.exists()
-    return {"ok": True, "db": exists, "db_mtime": config.DB_PATH.stat().st_mtime if exists else None, "hosted": config.HOSTED}
+    exists = config.db_path().exists()
+    return {"ok": True, "db": exists, "db_mtime": config.db_path().stat().st_mtime if exists else None, "hosted": config.HOSTED}
 
 
 # ---- Login (specs/011-viewer-access, contracts/api.md) -----------------------------------------------------
@@ -317,7 +319,7 @@ def overview(
     period: str | None = None,
 ) -> dict:
     _require_db()
-    data = ov.load_plays(config.DB_PATH)
+    data = ov.load_plays(config.db_path())
     if data.empty:
         return {"empty": True, "reason": "no_scrobbles"}
 
@@ -371,7 +373,7 @@ def overview(
         "new_artist_list": {
             "label": ar.period_label(list_start, list_end),
             "start": list_start.isoformat(), "end": list_end.isoformat(),
-            "artists": _records(ar.new_artists(config.DB_PATH, list_start, list_end),
+            "artists": _records(ar.new_artists(config.db_path(), list_start, list_end),
                                 ["artist_key", "name", "thumb", "plays"]),
         },
         "genres": None if genres is None else {
@@ -424,13 +426,13 @@ def _genre_view(genre: str | None, preset: GenrePreset | None, start: date | Non
     All time. Returns (all genres, chosen, range dict, v_plays rows in range, the genre's plays).
     """
     _require_db()
-    all_genres = gn.genres(config.DB_PATH)
+    all_genres = gn.genres(config.db_path())
     if not all_genres:
         return all_genres, None, None, None, None
     chosen = genre if genre in all_genres else all_genres[0]
     if preset is None:
         preset = "custom" if start or end else "all"
-    data = ov.load_plays(config.DB_PATH)
+    data = ov.load_plays(config.db_path())
     first_day, last_day = ov.data_bounds(data)
     custom = None
     if preset == "custom":
@@ -442,7 +444,7 @@ def _genre_view(genre: str | None, preset: GenrePreset | None, start: date | Non
         "preset": preset, "start": start_.isoformat(), "end": end_.isoformat(),
         "data_first": first_day.isoformat(), "data_last": last_day.isoformat(),
     }
-    plays = gn.genre_plays(config.DB_PATH, chosen, rng["start"], rng["end"])
+    plays = gn.genre_plays(config.db_path(), chosen, rng["start"], rng["end"])
     return all_genres, chosen, rng, ov.in_range(data, start_, end_), plays
 
 
@@ -520,7 +522,7 @@ def slot(
         raise HTTPException(422, "end_hour must be after hour, up to 24")
     if preset is None:
         preset = "custom" if start or end else "last12m"
-    data = ov.load_plays(config.DB_PATH)
+    data = ov.load_plays(config.db_path())
     if data.empty:
         return {"day": day, "hour": hour, "end_hour": end_hour, "range": None, "plays": 0, "distinct_tracks": 0, "busiest": False, "tracks": []}
     first_day, last_day = ov.data_bounds(data)
@@ -532,7 +534,7 @@ def slot(
     start_, end_ = ov.resolve_range(data, PRESET_NAMES[preset], custom)
     tracks, busiest = ov.slot_tracks(ov.in_range(data, start_, end_), day, hour, end_hour)
     shown = tracks.head(SLOT_TOP).copy()
-    art = ov.track_art(config.DB_PATH, list(shown["track_key"]))
+    art = ov.track_art(config.db_path(), list(shown["track_key"]))
     shown["thumb"] = [gn.thumb(art[k]) if k in art else None for k in shown["track_key"]]
     return {
         "day": day,
@@ -562,7 +564,7 @@ def mainstream(bucket: str, start: date | None = None, end: date | None = None) 
         raise HTTPException(422, f"Unknown listener band: {bucket}")
     if start is not None and end is not None and start > end:
         raise HTTPException(422, "start must not be after end")
-    data = ov.load_plays(config.DB_PATH)
+    data = ov.load_plays(config.db_path())
     if data.empty:
         return {"bucket": bucket, "start": None, "end": None, "share": 0.0, "artists": []}
     first_day, last_day = ov.data_bounds(data)
@@ -591,14 +593,14 @@ def artist(
     _require_db()
     shown = None
     if preset is not None:
-        data = ov.load_plays(config.DB_PATH)
+        data = ov.load_plays(config.db_path())
         if not data.empty:
             first_day, last_day = ov.data_bounds(data)
             custom = (start or first_day, end or last_day) if preset == "custom" else None
             start, end = ov.resolve_range(data, PRESET_NAMES[preset], custom)
             shown = {"preset": preset, "start": start.isoformat(), "end": end.isoformat(),
                      "data_first": first_day.isoformat(), "data_last": last_day.isoformat()}
-    page = ar.artist_page(config.DB_PATH, artist, start, end, month) if artist else None
+    page = ar.artist_page(config.db_path(), artist, start, end, month) if artist else None
     if page is None:
         return {"found": False}
     return {
@@ -626,7 +628,7 @@ def _browse_range(preset: GenrePreset | None, start: date | None, end: date | No
     No preset: dates are Custom, nothing at all is the last 12 months, as on the slot page."""
     if preset is None:
         preset = "custom" if start or end else "last12m"
-    data = ov.load_plays(config.DB_PATH)
+    data = ov.load_plays(config.db_path())
     if data.empty:
         return None, None, None, None
     first_day, last_day = ov.data_bounds(data)
@@ -647,7 +649,7 @@ def song(track: str, preset: GenrePreset | None = None, start: date | None = Non
     page = sg.song_page(data, track, start_, end_) if data is not None else None
     if page is None:
         return {"found": False}
-    art = ov.track_art(config.DB_PATH, [track])
+    art = ov.track_art(config.db_path(), [track])
     return {
         "found": True,
         "range": shown,
@@ -683,7 +685,7 @@ def artists_top_songs(
     if data is None or not keys:
         return {"songs": []}
     songs = sg.top_songs_for_artists(ov.in_range(data, start_, end_), keys, per_artist)
-    art = ov.track_art(config.DB_PATH, list(songs["track_key"]))
+    art = ov.track_art(config.db_path(), list(songs["track_key"]))
     songs["thumb"] = [gn.thumb(art[k]) if k in art else None for k in songs["track_key"]]
     return {"songs": _records(songs, ["track_key", "name", "artist", "artist_key", "thumb", "plays"])}
 
@@ -693,7 +695,7 @@ def artists_top_songs(
 @app.get("/api/sql/meta")
 def sql_meta() -> dict:
     _require_db()
-    return {"examples": sq.EXAMPLES, "schema": sq.schema(config.DB_PATH).to_dict("records"), "hosted": config.HOSTED}
+    return {"examples": sq.EXAMPLES, "schema": sq.schema(config.db_path()).to_dict("records"), "hosted": config.HOSTED}
 
 
 class SqlRequest(BaseModel):
@@ -715,7 +717,7 @@ def sql(body: SqlRequest, request: Request):
     text = sq.EXAMPLES[body.example] if body.example else (body.sql or "")
     started = time.monotonic()
     try:
-        result = sq.run_readonly(config.DB_PATH, text)
+        result = sq.run_readonly(config.db_path(), text)
     except sq.QueryTimeout as e:
         return {"error": str(e), "kind": "timeout"}
     except Exception as e:  # shown on the page in plain words, with the database's message
@@ -763,12 +765,12 @@ def _sql_songs(result: pd.DataFrame) -> list[dict | None] | None:
 
 def _schema() -> list[dict]:
     _require_db()
-    return si.read_schema(config.DB_PATH)
+    return si.read_schema(config.db_path())
 
 
 @app.get("/api/schema")
 def schema() -> dict:
-    return si.build_data(_schema(), si.load_layout(si.layout_path(config.DB_PATH)))
+    return si.build_data(_schema(), si.load_layout(si.layout_path(config.db_path())))
 
 
 class Layout(BaseModel):
@@ -777,7 +779,7 @@ class Layout(BaseModel):
 
 def _save_layout(positions: dict, names: set[str]) -> None:
     try:
-        si.save_layout(si.layout_path(config.DB_PATH), positions, names)
+        si.save_layout(si.layout_path(config.db_path()), positions, names)
     except OSError as e:
         raise HTTPException(500, f"Couldn't save the layout: {e.strerror}")
 
@@ -801,13 +803,115 @@ def reset_schema_layout() -> dict:
 
 def _connect() -> contextlib.closing[sqlite3.Connection]:
     _require_db()
-    return contextlib.closing(connect_readonly(config.DB_PATH))
+    return contextlib.closing(connect_readonly(config.db_path()))
 
 
 @functools.lru_cache(maxsize=16)
-def _binges(db_mtime: float, min_plays: int, window_days: int, since: int, until: int) -> pd.DataFrame:
-    with contextlib.closing(connect_readonly(config.DB_PATH)) as conn:
+def _binges(db_path: Path, db_mtime: float, min_plays: int, window_days: int, since: int, until: int) -> pd.DataFrame:
+    with contextlib.closing(connect_readonly(db_path)) as conn:
         return pl.binges(conn, min_plays, window_days, since, until)
+
+
+# ---- Settings: Last.fm API and Load your data (owner's Mac only; openspec design-settings-data) ----------------
+
+@app.get("/api/lastfm/status")
+def lastfm_status() -> dict:
+    """Whether the Last.fm values are set. The user name is shown; the key never leaves the server."""
+    key = bool(os.environ.get("LASTFM_API_KEY", "").strip())
+    user = os.environ.get("LASTFM_USER", "").strip() or None
+    return {"key_set": key, "user": user}
+
+
+@app.post("/api/lastfm/check")
+def lastfm_check() -> dict:
+    from .lastfm import LastfmClient
+
+    try:
+        client = LastfmClient(*config.lastfm_credentials())
+        info = client.call("user.getInfo", user=client.user)["user"]
+    except SystemExit as e:
+        return {"ok": False, "error": str(e)}
+    except Exception as e:  # Last.fm's own error (bad key, unknown user) or the network
+        return {"ok": False, "error": str(e) or type(e).__name__}
+    return {"ok": True, "user": info.get("name"), "playcount": int(info.get("playcount", 0))}
+
+
+@app.get("/api/data/status")
+def data_status() -> dict:
+    """The last scrobble in the database, when the raw files and the database last changed, and the current job."""
+    raw = [p.stat().st_mtime for p in config.raw_dir().glob("*.jsonl")] if config.raw_dir().exists() else []
+    last_play = None
+    if config.db_path().exists():
+        with contextlib.closing(connect_readonly(config.db_path())) as conn:
+            last_play = conn.execute("SELECT MAX(played_local) FROM v_plays").fetchone()[0]
+    job = data_jobs.current()
+    return {
+        "last_play": last_play,
+        "fetched_at": max(raw) if raw else None,
+        "built_at": config.db_path().stat().st_mtime if config.db_path().exists() else None,
+        "job": job.as_dict() if job else None,
+    }
+
+
+# ---- Listeners (owner's Mac only; openspec design-listeners) ----------------------------------------------------
+
+LISTENER_COOKIE = "listener"
+
+
+@app.middleware("http")
+async def listener_guard(request: Request, call_next):
+    """Every request reads the listener named in the cookie, if loaded; otherwise You. Never on the hosted site."""
+    name = request.cookies.get(LISTENER_COOKIE)
+    token = config.LISTENER.set(name if not config.HOSTED and listeners.exists(name) else None)
+    try:
+        return await call_next(request)
+    finally:
+        config.LISTENER.reset(token)
+
+
+@app.get("/api/listeners")
+def listeners_list() -> dict:
+    return {"current": config.LISTENER.get(), "you": config.lastfm_user(), "listeners": listeners.all_listeners()}
+
+
+class ListenerRequest(BaseModel):
+    name: str
+    display: str = ""
+    scope: Literal["year", "full"] = "year"
+
+
+@app.post("/api/listeners")
+def listeners_add(body: ListenerRequest):
+    try:
+        return listeners.pull(body.name.strip(), body.display, body.scope).as_dict()
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from None
+    except data_jobs.Busy:
+        raise HTTPException(409, "A job is already running.") from None
+
+
+@app.delete("/api/listeners/{name}")
+def listeners_remove(name: str) -> dict:
+    job = data_jobs.current()
+    if job and job.status == "running" and job.listener == name:
+        raise HTTPException(409, "That listener is still loading.")
+    try:
+        listeners.remove(name)
+    except ValueError:
+        raise HTTPException(422, "Unknown listener") from None
+    return {"removed": name}
+
+
+class JobRequest(BaseModel):
+    kind: Literal["fetch", "build", "enrich"]
+
+
+@app.post("/api/data/jobs")
+def data_job(body: JobRequest):
+    try:
+        return data_jobs.start(body.kind).as_dict()
+    except data_jobs.Busy:
+        raise HTTPException(409, "A job is already running.") from None
 
 
 @app.get("/api/playlists/meta")
@@ -840,36 +944,67 @@ class PlaylistRequest(BaseModel):
     span: str = "All time"
     since: date | None = None
     until: date | None = None
+    # Date range for Time slot, Discovery and Binge (the Browse chips). None: the older fields below.
+    preset: GenrePreset | None = None
+    start: date | None = None
+    end: date | None = None
     # Discoveries
     year: int | None = None
     rank_by: Literal["year", "ever"] = "year"
-    order: str = "Ranking"
+    order: str = "Most Plays"
     # Binges
     years: tuple[int, int] | None = None
-    window_days: Literal[1, 7, 30] = 7
+    window_days: int = Field(7, ge=1, le=30)
     binge_order: Literal["oldest", "newest", "biggest"] = "oldest"
 
 
 def _preview(body: PlaylistRequest) -> pl.Preview:
     if body.kind == "sql":
         try:
-            result = sq.run_example(config.DB_PATH, body.example) if body.example else sq.run_readonly(config.DB_PATH, body.sql or "")
+            result = sq.run_example(config.db_path(), body.example) if body.example else sq.run_readonly(config.db_path(), body.sql or "")
         except Exception as e:  # invalid SQL or an attempted write: shown on the page, as on Analyst
             raise HTTPException(422, str(e)) from e
         return pl.preview_sql(result)
     with _connect() as conn:
         first, last = pl.play_bounds(conn)
+        start, end = _recipe_range(body, first, last)
         if body.kind == "slot":
             if body.span not in pl.SPANS or any(d not in pl.WEEKDAY_FULL for d in body.days):
                 raise HTTPException(422, "Unknown span or weekday")
+            if body.preset is not None:
+                return pl.preview_slot(conn, first, last, body.days, body.hours, "Custom", (start, end), body.size, body.min_plays)
             custom = (body.since or first, body.until or last) if body.span == "Custom" else None
             return pl.preview_slot(conn, first, last, body.days, body.hours, body.span, custom, body.size, body.min_plays)
         if body.kind == "discoveries":
-            year = body.year if body.year is not None else max(first.year, last.year - 1)
-            return pl.preview_discoveries(conn, first, year, body.rank_by, body.order, body.size, body.min_plays)
-    years = body.years or (first.year, last.year)
-    episodes = _binges(config.DB_PATH.stat().st_mtime, body.min_plays, body.window_days, *years)
-    return pl.preview_binges(episodes, first, last, years, body.window_days, body.min_plays, body.size, body.binge_order)
+            return pl.preview_discoveries(conn, first, start, end, body.rank_by, body.order, body.size, body.min_plays)
+    episodes = _binges(config.db_path(), config.db_path().stat().st_mtime, body.min_plays, body.window_days, None, None)
+    return pl.preview_binges(episodes, first, last, start, end, body.window_days, body.min_plays, body.size, body.binge_order)
+
+
+def _recipe_range(body: PlaylistRequest, first: date, last: date) -> tuple[date, date]:
+    """The recipe's date range: the Browse chips, or (older clients) the Discovery year or Binge years."""
+    if body.preset is not None:
+        custom = (body.start or first, body.end or last) if body.preset == "custom" else None
+        if custom and custom[0] > custom[1]:
+            raise HTTPException(422, "start must not be after end")
+        return pl.resolve_preset(body.preset, first, last, custom)
+    if body.kind == "discoveries":
+        year = body.year if body.year is not None else max(first.year, last.year - 1)
+        return max(date(year, 1, 1), first), min(date(year, 12, 31), last)
+    if body.kind == "binges" and body.years:
+        return max(date(body.years[0], 1, 1), first), min(date(body.years[1], 12, 31), last)
+    return first, last
+
+
+def _recipe_range_shown(body: PlaylistRequest) -> dict | None:
+    """The range the chips show, for the Custom calendar (as Browse's `range`)."""
+    if body.kind == "sql":
+        return None
+    with _connect() as conn:
+        first, last = pl.play_bounds(conn)
+    start, end = _recipe_range(body, first, last)
+    return {"preset": body.preset, "start": start.isoformat(), "end": end.isoformat(),
+            "data_first": first.isoformat(), "data_last": last.isoformat()}
 
 
 @app.post("/api/playlists/preview")
@@ -884,7 +1019,8 @@ def playlists_preview(body: PlaylistRequest, request: Request):
             return limited
     _require_db()
     p = _preview(body)
-    result = {"title": p.title, "note": p.note, "warning": p.warning, "missing": getattr(p, "missing", []),
+    result = {"range": _recipe_range_shown(body),
+              "title": p.title, "note": p.note, "warning": p.warning, "missing": getattr(p, "missing", []),
               "returned": getattr(p, "returned", [])}
     if p.warning:
         return result
@@ -951,7 +1087,7 @@ def playlists_send(body: SendRequest) -> StreamingResponse:
 
         try:
             client = SpotifyClient(config.spotify_client_id(), config.SPOTIFY_TOKEN_PATH)
-            conn = connect(config.DB_PATH)  # ensures the spotify_matches cache table exists
+            conn = connect(config.db_path())  # ensures the spotify_matches cache table exists
             events.put(_event("progress", {"fraction": 0.0, "message": "Matching tracks on Spotify…"}))
             url, hits, misses = pl.create_on_spotify(
                 conn, client, songs, len(songs), body.name, f"Made with Rain in My Head. {pl.CREDIT}", public=body.public,
