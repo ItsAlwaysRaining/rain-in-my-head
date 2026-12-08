@@ -92,10 +92,10 @@ def test_hosted_runs_a_pre_defined_query_but_not_an_unknown_name(client, monkeyp
     assert client.post("/api/playlists/preview", json={"kind": "sql", "example": "Nope"}).status_code == 403
 
 
-def test_create_stays_refused_when_hosted(client, monkeypatch):
+def test_send_stays_refused_when_hosted(client, monkeypatch):
     monkeypatch.setattr(sq, "EXAMPLES", LOVED)
     monkeypatch.setattr(config, "HOSTED", True)
-    response = client.post("/api/playlists/create", json={"kind": "sql", "example": "Loved-ish", "name": "x"})
+    response = client.post("/api/playlists/send", json={"name": "x", "songs": [{"track_key": "a\\tb", "artist": "a", "name": "b"}]})
     assert response.status_code == 403 and response.json()["message"] == "This DJ doesn't take requests."
 
 
@@ -138,3 +138,62 @@ def test_slot_songs_report_plays_in_the_slot():
                            "slot_plays": [5, 3], "total_plays": [9, 4]})
     p = pl.Preview(ranked, 1, "", "", {}, plays_key="slot_plays")
     assert api._preview_songs(p) == [{"track_key": "a\tx", "name": "X", "artist": "A", "plays": 5}]
+
+
+# ---- Sending the in-app playlist (openspec design-generate-playlist, task 1.1) ----
+
+def test_send_matches_the_songs_in_playlist_order_without_repeats(client, monkeypatch):
+    from rain_in_my_head import spotify
+
+    seen = {}
+
+    def fake_create(conn, client_, ranked, size, name, description, reorder=None, public=False, progress=None):
+        seen.update(keys=list(ranked["track_key"]), tracks=list(ranked["track"]), size=size, name=name, public=public)
+        hits = ranked.head(2).assign(spotify_uri="uri")
+        return "https://open.spotify.com/playlist/x", hits, ranked.tail(1)
+
+    monkeypatch.setattr(config, "spotify_client_id", lambda: "id")
+    monkeypatch.setattr(spotify, "SpotifyClient", lambda *a, **k: object())
+    monkeypatch.setattr(pl, "create_on_spotify", fake_create)
+    songs = [{"track_key": k, "artist": "A", "name": t} for k, t in [("a\tx", "X"), ("a\ty", "Y"), ("a\tx", "X"), ("a\tz", "Z")]]
+    body = client.post("/api/playlists/send", json={"name": "Mix", "public": True, "songs": songs}).text
+    assert seen == {"keys": ["a\tx", "a\ty", "a\tz"], "tracks": ["X", "Y", "Z"], "size": 3, "name": "Mix", "public": True}
+    assert '"count": 2' in body and '"track": "Z"' in body
+
+
+def test_send_needs_songs(client):
+    assert client.post("/api/playlists/send", json={"name": "Mix", "songs": []}).status_code == 422
+
+
+# ---- Dig Deep: songs, time limit and error kinds (openspec design-dig-deep, task 1.1) ----
+
+def run(client, sql):
+    return client.post("/api/sql", json={"sql": sql}).json()
+
+
+def test_dig_deep_songs_follow_rows_and_accept_name_columns(client):
+    body = run(client, "SELECT artist_name, track_name, COUNT(*) AS n FROM scrobbles GROUP BY track_key ORDER BY n DESC, artist_name")
+    assert body["seconds"] >= 0
+    assert [(s["artist"], s["name"], s["plays"]) for s in body["songs"]] == [("Hozier", "Too Sweet", 2), ("Geese", "Cobra", 1), ("bbno$", "Edamame", 1)]
+
+
+def test_dig_deep_rows_without_tracks_have_no_songs(client):
+    assert run(client, "SELECT COUNT(*) AS plays FROM scrobbles")["songs"] is None
+    body = run(client, "SELECT NULL AS artist, 'x' AS track")
+    assert body["songs"] == [None]
+
+
+@pytest.mark.parametrize(("sql", "expected"), [
+    ("SELECT artist_name\nCOUNT(*) AS plays FROM scrobbles", {"kind": "syntax", "line": 2}),
+    ("SELECT nope FROM scrobbles", {"kind": "unknown_column", "column": "nope"}),
+    ("SELECT artist_name", {"kind": "missing_from"}),
+    ("SELEC 1", {"kind": "syntax", "line": 1}),
+])
+def test_dig_deep_errors_have_kinds(client, sql, expected):
+    body = run(client, sql)
+    assert "error" in body and {k: body.get(k) for k in expected} == expected
+
+
+def test_a_slow_query_is_stopped(db):
+    with pytest.raises(sq.QueryTimeout):
+        sq.run_readonly(db, "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n) SELECT COUNT(*) FROM n", limit=0.2)

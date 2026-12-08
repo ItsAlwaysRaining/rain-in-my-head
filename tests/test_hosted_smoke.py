@@ -118,9 +118,9 @@ def test_an_anonymous_visitor_gets_the_playlist_form_data_and_preview(client):
     assert "title" in preview.json()
 
 
-def test_creating_a_playlist_is_refused_even_for_a_trusted_visitor(client):
+def test_sending_a_playlist_is_refused_even_for_a_trusted_visitor(client):
     log_in_as(client, "trusted-session")
-    response = client.post("/api/playlists/create", json={**PREVIEW_BODY, "name": "x"})
+    response = client.post("/api/playlists/send", json={"name": "x", "songs": [{"track_key": "a\\tb", "artist": "a", "name": "b"}]})
     assert response.status_code == 403
     assert response.json() == {"error": "refused", "message": REFUSAL}
 

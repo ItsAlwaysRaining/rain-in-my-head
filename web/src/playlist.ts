@@ -16,6 +16,8 @@ export interface PlaylistSong {
   plays: number;
   /** Where it came from, e.g. "Phoebe Bridgers, last 12 months". */
   source?: string;
+  /** The part of the site it was added from; Browse when missing. Generate Playlist groups by area and source. */
+  area?: "Browse" | "Recipes" | "Dig Deep";
 }
 
 const listeners = new Set<() => void>();
@@ -105,3 +107,22 @@ function shuffle<T>(xs: T[]): T[] {
   }
   return out;
 }
+
+// ---- Name and visibility for sending (Generate Playlist) ----------------------------------------------------
+const SETTINGS_KEY = "rimh.playlist.settings.v1";
+export interface PlaylistSettings {
+  name: string;
+  public: boolean;
+}
+export const DEFAULT_NAME = "Rain in My Head mix";
+
+export function readSettings(): PlaylistSettings {
+  try {
+    const v = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? "{}");
+    return { name: typeof v.name === "string" ? v.name : DEFAULT_NAME, public: v.public === true };
+  } catch {
+    return { name: DEFAULT_NAME, public: false };
+  }
+}
+
+export const saveSettings = (s: PlaylistSettings) => localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
