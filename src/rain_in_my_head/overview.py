@@ -30,7 +30,7 @@ def load_plays(db_path: Path) -> pd.DataFrame:
     return _load(str(db_path), db_path.stat().st_mtime)
 
 
-@lru_cache(maxsize=1)
+@lru_cache(maxsize=4)  # one per listener recently viewed
 def _load(db_path: str, db_mtime: float) -> pd.DataFrame:
     with closing(connect_readonly(db_path)) as conn:
         df = pd.read_sql("SELECT * FROM v_plays", conn)

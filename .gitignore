@@ -13,3 +13,6 @@ web/dist/
 # Made in CI from pyproject.toml for the Vercel build (openspec/changes/add-preview-deploy); never committed
 /requirements.txt
 /.vercel/
+
+# Other Last.fm users loaded from Settings › Listeners: never committed (openspec design-listeners)
+data/listeners/

@@ -3,7 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { useAuth } from "../auth";
-import { Button, Card, ErrorState, Loading, Notice, PageHeader } from "../components/ui";
+import { Button, Card, ErrorState, Loading, Notice } from "../components/ui";
 import { disconnect, finishLogin, isConnected, onConnectionChange, redirectUri, startLogin } from "../spotify";
 import styles from "./SpotifySettings.module.css";
 
@@ -34,7 +34,6 @@ export default function SpotifySettings() {
   if (!auth.trusted)
     return (
       <>
-        <PageHeader title="Connect your Spotify" />
         <Notice>
           {auth.local
             ? "On your Mac, Spotify is connected from the terminal: run uv run rain-in-my-head spotify-login."
@@ -45,7 +44,7 @@ export default function SpotifySettings() {
 
   return (
     <>
-      <PageHeader title="Connect your Spotify">Use your own Spotify developer app (free; it needs Premium). Takes about 5 minutes.</PageHeader>
+      <p className={styles.lede}>Use your own Spotify developer app (free; it needs Premium). Takes about 5 minutes.</p>
       {error && <Notice tone="error">{error}</Notice>}
       <Card title="Spotify developer app" range={connected ? "Connected" : "About 5 minutes"} className={styles.card}>
         {connected ? (

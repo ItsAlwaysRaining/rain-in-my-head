@@ -10,8 +10,9 @@ export function Field({ label, help, children }: { label: string; help?: string;
       <div className={styles.label}>
         {label}
         {help && (
-          <span className={styles.help} title={help} aria-label={help}>
-            ?
+          <span className={styles.help} tabIndex={0} aria-label={`About ${label}: ${help}`}>
+            <span aria-hidden>i</span>
+            <span className={styles.tip} role="tooltip">{help}</span>
           </span>
         )}
       </div>
