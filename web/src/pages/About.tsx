@@ -7,6 +7,9 @@ import styles from "./About.module.css";
 /** The design process file: research, wireframes, prototype, visual design and states. */
 const FIGMA_URL = "https://www.figma.com/design/1rbbEne7pW8oA2JCNmjhrm";
 
+/** The source code. */
+const GITHUB_URL = "https://github.com/ItsAlwaysRaining/rain-in-my-head";
+
 /** The photo, or the design's dashed frame until web/public/about/photo.jpg is added. */
 function Photo() {
   const [missing, setMissing] = useState(false);
@@ -39,12 +42,26 @@ export default function About() {
               Playlist" features Windows Media Player had. Those features never made it back into music players.
             </p>
             <p>
-              I accepted this as a trade-off but eventually I became a data engineer and managed to carve out a little time for a
-              personal project. This has been an experiment for me in many ways. I wanted to learn more about UI/UX (current obsession -
-              every page here has a wireframe and clickable prototype in Figma), Web Dev and web hosting applications, AI (Vibe coding -
-              I'm not a front end developer, spec driven design, and integrating AI into a web app - in progress). Now I get to see my
-              own data, make custom playlists, and play with generating my own AI playlists (though the data is pretty limited - for
-              now).
+              I accepted this as a trade-off, but eventually I became a data engineer and managed to carve out a little time for a
+              personal project. This has been an experiment for me in many ways. I wanted to learn more about:
+            </p>
+            <ul>
+              <li>
+                UI/UX, my current obsession. Every page here has a wireframe and clickable prototype in{" "}
+                <a href={FIGMA_URL} target="_blank" rel="noreferrer">
+                  Figma
+                  <span className={styles.visuallyHidden}> (opens in a new tab)</span>
+                </a>
+                .
+              </li>
+              <li>Web dev and web hosting, and hosting it all without ever putting in my credit card information.</li>
+              <li>
+                AI: vibe coding (I'm not a front end developer), spec driven design, and integrating AI into a web app (in progress).
+              </li>
+            </ul>
+            <p>
+              Now I get to see my own data, make custom playlists, and play with generating my own AI playlists (though the data is
+              pretty limited, for now).
             </p>
           </div>
           <h2>About This App</h2>
@@ -57,10 +74,19 @@ export default function About() {
               feeling.
             </p>
             <p>
-              Every page was designed in Figma first, from research and wireframes to a clickable prototype. You can follow the whole
-              process in the{" "}
+              Every page was designed in Figma first, from research and wireframes to a clickable prototype. I used OpenTofu for
+              infrastructure as code, Neon to host the database and Vercel to host the site. You can follow the whole design process in
+              the{" "}
               <a href={FIGMA_URL} target="_blank" rel="noreferrer">
                 Rain in My Head design file on Figma
+                <span className={styles.visuallyHidden}> (opens in a new tab)</span>
+              </a>
+              .
+            </p>
+            <p>
+              Check out my code and tech stack on{" "}
+              <a href={GITHUB_URL} target="_blank" rel="noreferrer">
+                GitHub
                 <span className={styles.visuallyHidden}> (opens in a new tab)</span>
               </a>
               .
