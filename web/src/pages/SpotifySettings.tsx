@@ -44,9 +44,9 @@ export default function SpotifySettings() {
 
   return (
     <>
-      <p className={styles.lede}>Use your own Spotify developer app (free; it needs Premium). Takes about 5 minutes.</p>
+      <p className={styles.lede}>Use your own Spotify developer API (free; it needs Premium). Takes about 5 minutes.</p>
       {error && <Notice tone="error">{error}</Notice>}
-      <Card title="Spotify developer app" range={connected ? "Connected" : "About 5 minutes"} className={styles.card}>
+      <Card title="Spotify developer API" range={connected ? "Connected" : "About 5 minutes"} className={styles.card}>
         {connected ? (
           <div className={styles.stack}>
             <p>Spotify is connected in this browser. Send your playlist from <Link to="/generate">Generate Playlist</Link>.</p>
@@ -68,7 +68,7 @@ export default function SpotifySettings() {
                 </a>
                 .
               </li>
-              <li>Paste this redirect URI into the app's settings.</li>
+              <li>Paste this redirect URI into the API's settings.</li>
               <li>Paste your Client ID below, then log in.</li>
             </ol>
             <label className={styles.field}>
@@ -77,12 +77,12 @@ export default function SpotifySettings() {
                 <input className={styles.input} readOnly value={redirectUri()} onFocus={(e) => e.target.select()} />
                 <Button onClick={() => navigator.clipboard.writeText(redirectUri()).then(() => setCopied(true))}>{copied ? "Copied" : "Copy"}</Button>
               </span>
-              <span className="caption">Copy this into your Spotify app.</span>
+              <span className="caption">Copy this into your Spotify API settings.</span>
             </label>
             <label className={styles.field}>
               <span className={styles.label}>Client ID</span>
               <input className={styles.input} value={clientId} placeholder="Paste your Client ID" autoComplete="off" spellCheck={false} onChange={(e) => setClientId(e.target.value)} />
-              <span className="caption">From your app's dashboard.</span>
+              <span className="caption">From your API dashboard.</span>
             </label>
             <Button variant="primary" type="submit" disabled={!clientId.trim()} className={styles.submit}>
               Log in to Spotify
