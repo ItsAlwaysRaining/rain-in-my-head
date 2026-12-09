@@ -6,7 +6,7 @@ TBD - created by archiving change guest-spotify. Update Purpose after archive.
 ## Requirements
 
 ### Requirement: Trusted visitors connect their own Spotify
-On the hosted site, a trusted visitor SHALL be able to open Settings › Connect your Spotify. It SHALL show the steps to create a Spotify developer app, the redirect URI with a Copy button, a Client ID field and **Log in to Spotify**. Logging in SHALL use Authorization Code with PKCE, with no client secret. Guests SHALL NOT see Settings.
+On the hosted site, a trusted visitor SHALL be able to open Settings › Connect your Spotify. It SHALL show the steps to set up the Spotify developer API, the redirect URI with a Copy button, a Client ID field and **Log in to Spotify**. Logging in SHALL use Authorization Code with PKCE, with no client secret. Guests SHALL NOT see Settings.
 
 #### Scenario: Connect
 - **WHEN** a trusted visitor pastes their Client ID, logs in to Spotify and approves
