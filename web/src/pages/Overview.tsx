@@ -3,17 +3,19 @@
 // Behaviour follows openspec/specs/dashboard-overview/spec.md; layout follows the Figma prototype
 // (specs/005-prototype-redesign). Unlike Streamlit, there's no Loved tracks section and the new
 // artists list is its own page.
+import { AddBar, SelectionLine, toSongs, useAddToPlaylist, useSelection } from "../components/AddBar";
+import { songHref, songLink } from "../components/columns";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
-import { fetchOverview, type Grain, type NamePlays, type OverviewFull, type Preset } from "../api";
+import { fetchOverview, type Grain, type NamePlays, type OverviewFull, type Preset, type TopTrack } from "../api";
 import * as charts from "../charts/overview";
 import { GENRE_COLORS } from "../charts/config";
 import { DataTable, type Column } from "../components/DataTable";
 import { PRESET_KEYS, RangePicker } from "../components/RangePicker";
-import { Button, Card, ChipGroup, ErrorState, Kpi, Loading, Notice, PageHeader, rememberDashboardsSearch, SegmentedControl, Tabs } from "../components/ui";
+import { Card, ChipGroup, ErrorState, Kpi, Loading, Notice, PageHeader, rememberDashboardsSearch, SegmentedControl, Tabs } from "../components/ui";
 import { VegaChart } from "../components/VegaChart";
-import { capitalize, formatDate, formatDateTime, percent } from "../format";
+import { capitalize, formatDateTime, percent, rangeLabel } from "../format";
 import styles from "./Overview.module.css";
 
 const GRAINS = ["week", "month", "year"] as const;
@@ -74,9 +76,28 @@ export default function Overview() {
 
   return (
     <>
-      <PageHeader title="Overview">
-        {range ? `${formatDate(range.start)} – ${formatDate(range.end)} · data through ${formatDateTime(range.data_through)}` : " "}
+      <PageHeader
+        title="Overview"
+        help="Your listening at a glance. Pick a range and grain, click a bar to narrow every chart to that period, and click any artist, genre or square to drill down."
+      >
+        {range ? (
+          <>
+            {rangeLabel({ preset, start: range.base_start, end: range.base_end })} · Last synced <span className={styles.synced}>{formatDateTime(range.data_through)}</span>
+          </>
+        ) : (
+          " "
+        )}
       </PageHeader>
+      {data?.selected && (
+        <div className={styles.narrowed} role="status">
+          <span>
+            Narrowed to {data.selected.label} — every chart shows only that {data.grain}
+          </span>
+          <button type="button" className={styles.clear} onClick={() => update({ period: undefined })}>
+            × Show whole range
+          </button>
+        </div>
+      )}
 
       <div className={styles.filters}>
         <RangePicker
@@ -85,7 +106,7 @@ export default function Overview() {
           shown={range && { start: start ?? range.base_start, end: end ?? range.base_end, data_first: range.data_first, data_last: range.data_last }}
           onChange={(p, s, e) => update({ preset: p, start: s, end: e })}
         />
-        <ChipGroup label="Grain" options={GRAINS} format={capitalize} value={grain} onChange={(g) => update({ grain: g })} />
+        <ChipGroup label="Grain · how charts group your plays" options={GRAINS} format={capitalize} value={grain} onChange={(g) => update({ grain: g })} />
       </div>
 
       {query.error ? (
@@ -130,38 +151,35 @@ function OverviewBody({
   const bucketSpec = useMemo(() => (data.listener_buckets ? charts.listenerBuckets(data.listener_buckets) : null), [data.listener_buckets]);
   const maxPlays = Math.max(0, ...data.heatmap.map((h) => h.plays));
 
-  const periodName = selected && (data.grain === "week" ? `the week of ${selected}` : selected);
+  const shown = rangeLabel({ preset: selected ? "custom" : preset, start, end });
   // A selected period or a Custom range opens as Custom dates; a preset opens with the same chip.
   const openGenre = (genre: string) =>
-    navigate(`/dashboards/genre?${new URLSearchParams(selected || preset === "custom" ? { genre, preset: "custom", start, end } : { genre, preset })}`);
+    navigate(`/browse/genre?${new URLSearchParams(selected || preset === "custom" ? { genre, preset: "custom", start, end } : { genre, preset })}`);
 
   return (
     <div className={loading ? styles.loading : undefined}>
       <div className={styles.kpis}>
         {data.kpis.map((k) => (
-          <Kpi key={k.label} {...k} help="Change vs. the previous period of equal length" />
+          <Kpi key={k.label} {...k} range={shown} help="Change vs. the previous period of equal length" />
         ))}
       </div>
-      <p className={`caption ${styles.kpiNote}`}>Change vs. the previous period of equal length.</p>
 
       <Card
-        title={`${capitalize(measure)} per ${data.grain}`}
+        title={`${capitalize(measure)} per ${data.grain}${selected ? ` · ${selected}, selected` : ""}`}
+        range={shown}
+        help={`Click a bar to show just that ${data.grain}; click the background or "Show whole range" to undo.`}
         actions={<SegmentedControl label="Measure" options={MEASURES} format={capitalize} value={measure} onChange={onMeasure} />}
       >
         <VegaChart spec={overTimeSpec} onSelect={(v) => onPeriod(v ? String((v.period as string[])[0]) : null)} />
-        {selected === null ? (
-          <p className="caption">Click a bar to show just that {data.grain}.</p>
-        ) : (
-          <div className={styles.selection}>
-            <p className="caption">Showing {periodName} only. Click the chart background or the button to show the whole range.</p>
-            <Button onClick={() => onPeriod(null)}>Show whole range</Button>
-          </div>
+        {selected !== null && (
+          <button type="button" className={`${styles.clear} ${styles.clearBelow}`} onClick={() => onPeriod(null)}>
+            × Show whole range
+          </button>
         )}
       </Card>
 
       <section className={styles.section}>
-        <h2>Top</h2>
-        <Card>
+        <Card title="Top" range={shown} help="Plays per artist, track or album in the range. Click an artist to open their page.">
           <Tabs
             tabs={[
               {
@@ -172,11 +190,11 @@ function OverviewBody({
                     rows={data.top.artists}
                     columns={topColumns("Artist")}
                     maxHeight={420}
-                    onRowClick={(artist) => navigate(`/dashboards/artist?${new URLSearchParams({ artist: artist.artist_key, start, end })}`)}
+                    onRowClick={(artist) => navigate(`/browse/artist?${new URLSearchParams({ artist: artist.artist_key, start, end })}`)}
                   />
                 ),
               },
-              { key: "tracks", label: "Tracks", content: <DataTable rows={data.top.tracks} columns={topColumns("Track")} maxHeight={420} /> },
+              { key: "tracks", label: "Tracks", content: <TopTracks tracks={data.top.tracks} start={start} end={end} preset={selected ? "custom" : preset} scope={`top tracks, ${shown.toLowerCase()}`} /> },
               { key: "albums", label: "Albums", content: <DataTable rows={data.top.albums} columns={topColumns("Album")} maxHeight={420} /> },
               {
                 key: "per-year",
@@ -195,26 +213,24 @@ function OverviewBody({
               },
             ]}
           />
-          <p className="caption">Plays</p>
         </Card>
       </section>
 
       <div className={`${styles.section} ${styles.twoCol}`}>
-        <Card title="When you listen">
+        <Card title="When you listen" range={shown} help={`Plays by hour of day and weekday. Darkest is 0 plays, lightest is ${maxPlays}. Click a square to see those tracks.`}>
           <VegaChart
             spec={heatSpec}
             onSelect={(v) =>
-              v && navigate(`/dashboards/slot?${new URLSearchParams({ day: String((v.weekday as string[])[0]), hour: String((v.hour as number[])[0]), start, end })}`)
+              v && navigate(`/browse/when-you-listen?${new URLSearchParams({ day: String((v.weekday as string[])[0]), hour: String((v.hour as number[])[0]), start, end })}`)
             }
           />
-          <p className="caption">
-            Plays by hour of day and weekday. Darkest is 0 plays, lightest is {maxPlays}. Click a square to see those tracks.
-          </p>
         </Card>
-        <Card title={`New artists per ${data.inner_grain}`}>
-          <VegaChart spec={newSpec} onSelect={(v) => v && navigate(`/dashboards/new-artists?month=${monthOf((v.start as unknown[])[0])}`)} />
-          <p className="caption">{percent(data.new_share)} of plays in this range were artists you first heard that same year.</p>
-          <p className="caption">Click a point to see the artists you found that month.</p>
+        <Card
+          title={`New artists per ${data.inner_grain}`}
+          range={shown}
+          help={`${percent(data.new_share)} of plays in this range were artists you first heard that same year. Click a point to see the artists you found that month.`}
+        >
+          <VegaChart spec={newSpec} onSelect={(v) => v && navigate(`/browse/new-finds?month=${monthOf((v.start as unknown[])[0])}`)} />
         </Card>
       </div>
 
@@ -230,7 +246,7 @@ function OverviewBody({
               Share of tagged plays per {data.inner_grain} for your top {data.genres.panels.length} genres (artist's top Last.fm tag). Click a genre to see its
               artists.
             </p>
-            <Card title="Genre share over time">
+            <Card title="Genre share over time" range={shown} help="Share of tagged plays for each genre. Click a line or a genre name to see its artists.">
               <div className={styles.legend} role="list" aria-label="Genres">
                 {data.genres.panels.map((p, i) => (
                   <button key={p.genre} role="listitem" className={styles.legendChip} onClick={() => openGenre(p.genre)}>
@@ -248,15 +264,18 @@ function OverviewBody({
 
       <div className={`${styles.section} ${styles.twoCol}`}>
         {bucketSpec && (
-          <Card title="Mainstream vs. niche (artist's Last.fm listeners)">
+          <Card
+            title="Mainstream vs. niche"
+            range={shown}
+            help="Share of your plays by the artist's global Last.fm listener count. Click a bar to see those artists."
+          >
             <VegaChart
               spec={bucketSpec}
-              onSelect={(v) => v && navigate(`/dashboards/mainstream?${new URLSearchParams({ bucket: String((v.bucket as string[])[0]), start, end })}`)}
+              onSelect={(v) => v && navigate(`/browse/mainstream?${new URLSearchParams({ bucket: String((v.bucket as string[])[0]), start, end })}`)}
             />
-            <p className="caption">Share of your plays by the artist's global listener count. Click a bar to see those artists.</p>
           </Card>
         )}
-        <Card title="Data quality">
+        <Card title="Data quality" range={shown} help="How many plays have each detail. Hours are estimated: plays without a known duration count as 3.5 minutes.">
           <DataTable
             rows={data.coverage}
             columns={[
@@ -264,9 +283,28 @@ function OverviewBody({
               { key: "coverage", label: "Coverage", kind: "progress" },
             ]}
           />
-          <p className="caption">Hours are estimated: plays without a known duration count as 3.5 minutes.</p>
         </Card>
       </div>
     </div>
+  );
+}
+
+function TopTracks({ tracks, start, end, preset, scope }: { tracks: TopTrack[]; start: string; end: string; preset: string; scope: string }) {
+  const selection = useSelection(tracks.length, tracks);
+  const { add, dialog } = useAddToPlaylist();
+  const columns = topColumns<TopTrack>("Track").map((c) =>
+    c.key === "name" ? { ...c, render: (t: TopTrack) => songLink(t.name, songHref(t.track_key, start, end, preset)) } : c,
+  );
+  return (
+    <>
+      <SelectionLine selection={selection} />
+      <DataTable rows={tracks} columns={columns} maxHeight={420} selection={selection} rowLabel={(t) => t.name} />
+      <AddBar
+        title={`Add the top ${tracks.length} songs to your in-app playlist: ${scope}`}
+        count={selection.size}
+        onAdd={() => add(toSongs(selection.picked(tracks).map((t) => ({ ...t, name: t.track })), undefined, scope))}
+      />
+      {dialog}
+    </>
   );
 }

@@ -6,8 +6,9 @@ from rain_in_my_head.overview import top_lists
 
 
 def _plays(rows: list[tuple[str, str, str, str | None]]) -> pd.DataFrame:
-    """Rows of (artist_key, artist_name, track_name, album_name)."""
-    return pd.DataFrame(rows, columns=["artist_key", "artist_name", "track_name", "album_name"])
+    """Rows of (artist_key, artist_name, track_name, album_name); track_key as build.py makes it."""
+    df = pd.DataFrame(rows, columns=["artist_key", "artist_name", "track_name", "album_name"])
+    return df.assign(track_key=df["artist_key"] + "\t" + df["track_name"].str.lower())
 
 
 def test_spellings_that_share_a_key_are_one_artist_row():
@@ -40,7 +41,7 @@ def test_artists_are_most_played_first_and_carry_the_key():
     assert set(artists.columns) == {"artist_key", "name", "plays"}
 
 
-def test_tracks_and_albums_keep_name_and_plays_only():
+def test_tracks_carry_their_key_and_albums_keep_name_and_plays_only():
     df = _plays([
         ("hozier", "Hozier", "Too Sweet", "Hozier"),
         ("geese", "Geese", "Cobra", None),
@@ -48,6 +49,8 @@ def test_tracks_and_albums_keep_name_and_plays_only():
 
     lists = top_lists(df)
 
-    assert list(lists["tracks"].columns) == ["name", "plays"]
+    # Tracks carry what the in-app playlist needs (openspec in-app-playlist).
+    assert list(lists["tracks"].columns) == ["track_key", "name", "track", "artist", "artist_key", "plays"]
+    assert list(lists["tracks"]["name"]) == ["Geese – Cobra", "Hozier – Too Sweet"]
     assert list(lists["albums"].columns) == ["name", "plays"]
     assert list(lists["albums"]["name"]) == ["Hozier – Hozier"]  # plays without an album are left out

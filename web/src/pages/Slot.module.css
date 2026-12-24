@@ -3,7 +3,7 @@
   flex-wrap: wrap;
   align-items: flex-end;
   gap: var(--space-5);
-  margin-bottom: var(--space-6);
+  margin-bottom: var(--space-5);
 }
 
 .pickers {
@@ -12,28 +12,22 @@
   margin-left: auto;
 }
 
-/* Label semibold: Lexend SemiBold 15 */
+/* Picker label: the same overline as the chip groups. */
 .select {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  min-width: 170px;
+  min-width: 150px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--secondary);
 }
 .select select {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: var(--space-2) var(--space-3);
-  font-size: 0.875rem;
-  box-shadow: var(--shadow-raised);
-}
-
-.subheader {
-  font-family: var(--font);
-  font-size: 1.125rem;
-  margin-bottom: var(--space-3);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text);
 }
 
 .hint {

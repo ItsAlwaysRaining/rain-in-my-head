@@ -48,12 +48,18 @@ def append_scrobbles(raw_dir: Path, scrobbles: list[dict]) -> None:
                 f.write(json.dumps(s, ensure_ascii=False) + "\n")
 
 
-def fetch(client: LastfmClient, raw_dir: Path) -> int:
+def fetch(client: LastfmClient, raw_dir: Path, since: int | None = None, progress=None) -> int:
+    """Append new scrobbles to raw_dir. `since` (unix time) limits a first backfill, e.g. to the last year.
+    `progress(done, total)` is called as scrobbles arrive (Settings › Listeners)."""
     raw_dir.mkdir(parents=True, exist_ok=True)
     keys, newest = load_existing(raw_dir)
     now = int(time.time())
 
-    if newest is None:
+    if newest is None and since is not None:
+        start_windows_at = since
+        windows = []
+        print(f"No local data: fetching from {_fmt(since)}")
+    elif newest is None:
         # Scrobbles can predate registration (imports), so the first window starts at 0.
         start_windows_at = client.registered_at()
         windows = [(1, start_windows_at - 1)]
@@ -68,10 +74,15 @@ def fetch(client: LastfmClient, raw_dir: Path) -> int:
         windows.append((lo, min(lo + YEAR - 1, now)))
         lo += YEAR
 
+    total = sum(client.count_tracks(lo, hi) for lo, hi in windows) if progress else 0
+    seen = 0
     added = 0
     for lo, hi in windows:
         new = []
         for s in client.recent_tracks(lo, hi):
+            seen += 1
+            if progress and seen % 200 == 0:
+                progress(seen, total)
             k = scrobble_key(s)
             if k not in keys:
                 keys.add(k)
@@ -80,6 +91,8 @@ def fetch(client: LastfmClient, raw_dir: Path) -> int:
         added += len(new)
         if len(windows) > 1:
             print(f"  {_fmt(lo)} → {_fmt(hi)}: {len(new)} new")
+    if progress:
+        progress(seen, max(total, seen))
     print(f"Added {added} scrobbles ({len(keys)} total)")
     return added
 

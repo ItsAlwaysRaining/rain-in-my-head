@@ -13,9 +13,9 @@ from rain_in_my_head import overview as ov
 
 
 # Chart steps of the theme palette (see .streamlit/config.toml): rain = plays, night = discovery.
-RAIN, NIGHT = "#05A0CF", "#736EE1"
-RAIN_RAMP = ["#104F81", "#176396", "#1C77AC", "#238BC1", "#2BA0D6", "#32B6EB", "#51CBF9", "#8BDDFB", "#BDEDFD", "#F0FBFE"]
-RAIN_DIM = RAIN_RAMP[2]  # unselected bars while a period is selected
+RAIN, NIGHT = "#91B8EF", "#B285BC"  # Figma 7v2 Rain and Dusk, mirroring web/src/charts/config.ts
+RAIN_RAMP = ["#1C2026", "#2D343E", "#3D4856", "#4E5B6E", "#5E6F86", "#6F839F", "#7F97B7", "#90AACF", "#A0BEE7", "#B1D2FF"]
+RAIN_DIM = "#506A90"  # unselected bars while a period is selected (3.5:1 on the card)
 BAR = {"cornerRadiusEnd": 4, "color": RAIN}
 
 

@@ -5,6 +5,8 @@ Queries run on a read-only connection, so a stray UPDATE/DELETE can't damage the
 
 from __future__ import annotations
 
+import re
+import time
 from contextlib import closing
 from pathlib import Path
 
@@ -68,7 +70,37 @@ def run_example(db_path: Path, name: str) -> pd.DataFrame:
     return run_readonly(db_path, EXAMPLES[name])
 
 
-def run_readonly(db_path: Path, sql: str) -> pd.DataFrame:
-    """The query's result. Raises the database's error for invalid SQL or an attempted write."""
+TIME_LIMIT = 10.0  # seconds a query may run (openspec design-dig-deep)
+
+
+class QueryTimeout(Exception):
+    """The query ran past TIME_LIMIT and was stopped."""
+
+
+def run_readonly(db_path: Path, sql: str, limit: float = TIME_LIMIT) -> pd.DataFrame:
+    """The query's result. Raises the database's error for invalid SQL or an attempted write, QueryTimeout if slow."""
+    deadline = time.monotonic() + limit
     with closing(connect_readonly(db_path)) as conn:
-        return pd.read_sql(sql, conn)
+        # Called every 10,000 virtual-machine steps; a non-zero return interrupts the query.
+        conn.set_progress_handler(lambda: int(time.monotonic() > deadline), 10_000)
+        try:
+            return pd.read_sql(sql, conn)
+        except Exception as e:
+            if "interrupted" in str(e):
+                raise QueryTimeout(f"The query ran for more than {limit:g} seconds and was stopped.") from e
+            raise
+
+
+def explain_error(sql: str, message: str) -> dict:
+    """A query error in plain words: its kind, and for a syntax error the line it is on (openspec design-dig-deep)."""
+    if m := re.search(r'near "(.+?)": syntax error', message):
+        token = m.group(1)
+        line = next((i for i, text in enumerate(sql.splitlines(), 1) if token.casefold() in text.casefold()), 1)
+        return {"kind": "syntax", "line": line, "near": token}
+    if "incomplete input" in message:
+        return {"kind": "syntax", "line": max(len(sql.splitlines()), 1), "near": None}
+    if m := re.search(r"no such column: (\S+)", message):
+        if not re.search(r"\bfrom\b", sql, re.IGNORECASE):
+            return {"kind": "missing_from"}
+        return {"kind": "unknown_column", "column": m.group(1)}
+    return {"kind": "other"}

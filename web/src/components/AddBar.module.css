@@ -1,0 +1,93 @@
+/* Figma 7v2 Playlist row: the add bar and the selection line. */
+.selectionLine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3) var(--space-1);
+  font-size: 0.8125rem;
+  color: var(--secondary);
+}
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--rain);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.link:hover {
+  text-decoration: underline;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--raised);
+}
+.barTitle {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.barNote {
+  font-size: 0.75rem;
+  color: var(--secondary);
+}
+
+.dialogText {
+  margin: 0 0 var(--space-3);
+  font-size: 0.875rem;
+}
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  border: 0;
+}
+.choice,
+.choiceOn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 10px var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--raised);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.choiceOn {
+  border-color: var(--rain);
+  background: var(--rain-surface);
+}
+.choice input,
+.choiceOn input {
+  margin: 0;
+  accent-color: var(--rain);
+}
+.dialogActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.error {
+  color: var(--error);
+  font-size: 0.8125rem;
+}

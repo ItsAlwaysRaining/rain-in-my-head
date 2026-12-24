@@ -147,7 +147,7 @@ export interface OverviewEmpty extends Partial<OverviewBase> {
 export interface OverviewFull extends OverviewBase {
   empty: false;
   kpis: Kpi[];
-  top: { artists: TopArtist[]; tracks: NamePlays[]; albums: NamePlays[] };
+  top: { artists: TopArtist[]; tracks: TopTrack[]; albums: NamePlays[] };
   top_per_year: { year: number; artist: string; plays: number; share: number }[];
   heatmap: { weekday: string; hour: number; plays: number }[];
   new_artists: { start: string; count: number }[];
@@ -173,6 +173,14 @@ export const fetchOverview = (p: OverviewParams) =>
   getJson<Overview>("/api/overview", { ...p, start: p.preset === "custom" ? p.start : undefined, end: p.preset === "custom" ? p.end : undefined });
 
 // ---- Genre -------------------------------------------------------------------
+
+/** "Artist – Track" in `name`, plus what the in-app playlist needs. */
+export interface TopTrack extends NamePlays {
+  track_key: string;
+  track: string;
+  artist: string;
+  artist_key: string;
+}
 
 export interface GenreArtist {
   artist_key: string;
@@ -235,6 +243,8 @@ export type Artist =
       cover: string | null;
       /** null means all time */
       period: { start: string; end: string; label: string } | null;
+      /** The range chips' state, when a preset was sent */
+      range: SlotRange | null;
       period_plays: number;
       all_time_plays: number;
       /** ISO day of the first play, all time */
@@ -250,6 +260,7 @@ export interface ArtistParams {
   end?: string;
   /** YYYY-MM: narrows the songs to that month */
   month?: string;
+  preset?: Preset;
 }
 
 export const fetchArtist = (p: ArtistParams) => getJson<Artist>("/api/artist", { ...p });
@@ -292,6 +303,8 @@ export interface SlotTrack {
 export interface Slot {
   day: string;
   hour: number;
+  /** Exclusive end of the slot, hour + 1 for a single hour, up to 24 */
+  end_hour: number;
   /** null when there are no scrobbles at all */
   range: SlotRange | null;
   range_label: string;
@@ -314,6 +327,7 @@ interface SlotRange {
 export interface SlotParams {
   day: string;
   hour: string;
+  end_hour?: string;
   preset?: Preset;
   start?: string;
   end?: string;
@@ -331,7 +345,24 @@ export interface SqlMeta {
 }
 
 export type SqlCell = string | number | null;
-export type SqlResult = { columns: string[]; float_columns: number[]; rows: SqlCell[][]; row_count: number } | { error: string };
+export interface SqlSong {
+  track_key: string;
+  name: string;
+  artist: string;
+  plays: number;
+}
+export type SqlErrorKind = "syntax" | "timeout" | "unknown_column" | "missing_from" | "other";
+export type SqlResult =
+  | {
+      columns: string[];
+      float_columns: number[];
+      rows: SqlCell[][];
+      row_count: number;
+      seconds: number;
+      /** One per row (null where artist or track is empty), or null without artist and track columns. */
+      songs: (SqlSong | null)[] | null;
+    }
+  | { error: string; kind?: SqlErrorKind; line?: number; near?: string | null; column?: string };
 
 export const fetchSqlMeta = () => getJson<SqlMeta>("/api/sql/meta");
 export const runSql = (sql: string) => sendJson<SqlResult>("POST", "/api/sql", { sql });
@@ -396,6 +427,10 @@ export interface PlaylistRequest {
   min_plays: number;
   days?: string[];
   hours?: [number, number];
+  /** The Browse date range chips (Time slot, Discovery, Binge). */
+  preset?: Preset;
+  start?: string;
+  end?: string;
   span?: string;
   since?: string;
   until?: string;
@@ -430,6 +465,8 @@ export interface PlaylistPreview {
   columns?: PreviewColumn[];
   rows?: Record<string, string | number | null>[];
   candidate_count?: number;
+  /** One song per row, in the same order, for the in-app playlist (a binge song can repeat). */
+  songs?: { track_key: string; name: string; artist: string; plays: number }[];
 }
 
 export type CreateEvent =
@@ -441,9 +478,12 @@ export const fetchPlaylistsMeta = () => getJson<PlaylistsMeta>("/api/playlists/m
 export const fetchSpotifyStatus = () => getJson<{ connected: boolean }>("/api/playlists/spotify");
 export const previewPlaylist = (body: PlaylistRequest) => sendJson<PlaylistPreview>("POST", "/api/playlists/preview", body);
 
-/** Creates the playlist, calling `onEvent` for each server-sent event until `done` or `error`. */
-export async function createPlaylist(body: PlaylistRequest & { name: string; public: boolean }, onEvent: (e: CreateEvent) => void) {
-  const response = await reach("/api/playlists/create", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+/** Sends the in-app playlist to Spotify, calling `onEvent` for each server-sent event until `done` or `error`. */
+export async function sendPlaylist(
+  body: { name: string; public: boolean; songs: { track_key: string; artist: string; name: string }[] },
+  onEvent: (e: CreateEvent) => void,
+) {
+  const response = await reach("/api/playlists/send", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   if (!response.ok || !response.body) {
     const body = await response.json().catch(() => null);
     // The hosted site refuses this on purpose: pass its message on as the refusal it is.
@@ -532,3 +572,98 @@ export interface Visitors {
 
 export const fetchVisitors = (p: { env: VisitorsEnv; range: VisitorsRange; person?: string }) =>
   getJson<Visitors>("/api/visitors", { env: p.env, range: p.range, person: p.person });
+
+export interface TopSong {
+  track_key: string;
+  name: string;
+  artist: string;
+  artist_key: string;
+  thumb: string | null;
+  plays: number;
+}
+
+/** Each artist's most played songs in a range: artist rows add these to the in-app playlist. */
+export const fetchTopSongs = (p: { artist_keys: string[]; preset?: Preset; start?: string; end?: string; per_artist?: number }) =>
+  getJson<{ songs: TopSong[] }>("/api/artists/top-songs", {
+    artist_keys: p.artist_keys.join(","),
+    preset: p.preset,
+    start: p.start,
+    end: p.end,
+    per_artist: p.per_artist === undefined ? undefined : String(p.per_artist),
+  });
+
+export type Song =
+  | { found: false }
+  | {
+      found: true;
+      range: SlotRange;
+      range_label: string;
+      track_key: string;
+      name: string;
+      artist: string;
+      artist_key: string;
+      album: string | null;
+      thumb: string | null;
+      plays: number;
+      /** Change vs. the previous period of equal length, null when there's no earlier data */
+      plays_delta: number | null;
+      all_time_plays: number;
+      first_played: string;
+      genre: string | null;
+      /** Rank among songs of its artist's top genre in the range */
+      rank: number | null;
+      minutes: number;
+      minutes_per_play: number;
+      monthly: MonthPlays[];
+      slots: { day: string; hour: number; plays: number; share: number }[];
+    };
+
+export const fetchSong = (p: { track?: string; preset?: Preset; start?: string; end?: string }) => getJson<Song>("/api/song", { ...p });
+
+// ---- Settings: Last.fm API and Load your data (owner's Mac only; openspec design-settings-data) ----------------
+
+export type DataJobKind = "fetch" | "build" | "enrich";
+export interface DataJob {
+  kind: DataJobKind | "listener";
+  listener: string | null;
+  done: number;
+  total: number;
+  status: "running" | "done" | "failed";
+  started: number;
+  finished: number | null;
+  result: string | null;
+  lines: string[];
+}
+export interface DataStatus {
+  last_play: string | null;
+  fetched_at: number | null;
+  built_at: number | null;
+  job: DataJob | null;
+}
+export const fetchLastfmStatus = () => getJson<{ key_set: boolean; user: string | null }>("/api/lastfm/status");
+export const checkLastfm = () =>
+  sendJson<{ ok: true; user: string; playcount: number } | { ok: false; error: string }>("POST", "/api/lastfm/check");
+export const fetchDataStatus = () => getJson<DataStatus>("/api/data/status");
+export const startDataJob = (kind: DataJobKind) => sendJson<DataJob>("POST", "/api/data/jobs", { kind });
+
+// ---- Listeners (owner's Mac only; openspec design-listeners) ----------------------------------------------------
+
+export interface Listener {
+  name: string;
+  display: string;
+  scope: "year" | "full";
+  ready: boolean;
+  last_play: string | null;
+}
+export interface ListenersInfo {
+  current: string | null;
+  you: string | null;
+  listeners: Listener[];
+}
+export const fetchListeners = () => getJson<ListenersInfo>("/api/listeners");
+export const addListener = (body: { name: string; display: string; scope: "year" | "full" }) => sendJson<DataJob>("POST", "/api/listeners", body);
+export const removeListener = (name: string) => sendJson<{ removed: string }>("DELETE", `/api/listeners/${encodeURIComponent(name)}`);
+/** Every API call reads the listener in this cookie (none = You). */
+export function setListenerCookie(name: string | null) {
+  document.cookie = name ? `listener=${encodeURIComponent(name)}; path=/; SameSite=Lax` : "listener=; path=/; max-age=0; SameSite=Lax";
+}

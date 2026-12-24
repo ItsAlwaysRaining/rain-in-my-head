@@ -105,22 +105,25 @@ def rank_tracks(conn: sqlite3.Connection, slot: Slot, min_slot_plays: int = 3) -
     return ranked.sort_values(["score", "slot_plays"], ascending=False).reset_index(drop=True)
 
 
-def discoveries(conn: sqlite3.Connection, year: int, min_plays: int = 2, rank_by: str = "year") -> pd.DataFrame:
-    """Tracks whose first-ever play was in `year`.
+def discoveries(
+    conn: sqlite3.Connection, start: date, end: date, min_plays: int = 2, rank_by: str = "year",
+) -> pd.DataFrame:
+    """Tracks whose first-ever play was between `start` and `end` (inclusive).
 
-    rank_by="year": most played during that year (what you were into right after finding it).
+    rank_by="year": most played within that range (what you were into right after finding it).
     rank_by="ever": most played overall (the discoveries that stuck with you).
     """
+    s, e = start.isoformat(), end.isoformat()
     df = pd.read_sql(
         """SELECT track_key, MIN(artist_name) AS artist, MIN(track_name) AS track,
                   MIN(played_local) AS first_played,
-                  SUM(year = ?) AS year_plays, COUNT(*) AS total_plays,
+                  SUM(date(played_local) BETWEEN ? AND ?) AS year_plays, COUNT(*) AS total_plays,
                   MAX(date(played_local)) AS last_played
            FROM v_plays
            GROUP BY track_key
-           HAVING MIN(year) = ?""",
+           HAVING date(MIN(played_local)) BETWEEN ? AND ?""",
         conn,
-        params=[year, year],
+        params=[s, e, s, e],
     )
     df["first_played"] = pd.to_datetime(df["first_played"])
     metric = "year_plays" if rank_by == "year" else "total_plays"
@@ -128,9 +131,16 @@ def discoveries(conn: sqlite3.Connection, year: int, min_plays: int = 2, rank_by
     return df.sort_values([metric, "first_played"], ascending=[False, True]).reset_index(drop=True)
 
 
-def discoveries_description(year: int, rank_by: str) -> str:
-    picked = "plays that year" if rank_by == "year" else "plays since"
-    return f"Songs I first heard in {year}, picked by {picked}. {CREDIT}"
+def range_label(start: date, end: date) -> str:
+    """"2024" for a whole calendar year, else "1 Mar 2024 – 31 May 2024"."""
+    if (start.month, start.day, end.month, end.day) == (1, 1, 12, 31) and start.year == end.year:
+        return str(start.year)
+    return f"{start.day} {start:%b %Y} – {end.day} {end:%b %Y}"
+
+
+def discoveries_description(start: date, end: date, rank_by: str) -> str:
+    picked = "plays in that range" if rank_by == "year" else "plays since"
+    return f"Songs I first heard in {range_label(start, end)}, picked by {picked}. {CREDIT}"
 
 
 def binges(
@@ -198,6 +208,21 @@ def binge_tracks(episodes: pd.DataFrame) -> pd.DataFrame:
         binge_count=("binge_count", "first"), total_plays=("total_plays", "first"),
     )
     return tracks.sort_values(["peak_plays", "first_binge"], ascending=[False, True]).reset_index(drop=True)
+
+
+def resolve_preset(preset: str, first: date, last: date, custom: tuple[date, date] | None = None) -> tuple[date, date]:
+    """The Browse date range chips (overview.resolve_range), counted back from the last day with plays."""
+    if preset == "last30":
+        start, end = last - timedelta(days=29), last
+    elif preset == "last12m":
+        start, end = last - timedelta(days=364), last
+    elif preset == "ytd":
+        start, end = last.replace(month=1, day=1), last
+    elif preset == "custom" and custom:
+        start, end = custom
+    else:
+        start, end = first, last
+    return max(start, first), min(end, last)
 
 
 def binges_description(min_plays: int, window_days: int, order: str) -> str:
@@ -284,8 +309,8 @@ def create_on_spotify(
 # Streamlit view (which owns the widgets) and the API, so both show the same preview.
 
 SPANS = ["All time", "Last 5 years", "Last 2 years", "Custom"]
-DISCOVERY_ORDERS = ["Ranking", "Order discovered"]
-RANK_BY = {"year": "Most played that year (what hooked you)", "ever": "Most played since (the ones that stuck)"}
+DISCOVERY_ORDERS = ["Most Plays", "Order discovered"]
+RANK_BY = {"year": "Most played in the range (what hooked you)", "ever": "Most played since (the ones that stuck)"}
 BINGE_ORDER_LABELS = {"oldest": "Oldest first", "newest": "Newest first", "biggest": "Biggest binge first"}
 WINDOWS = [1, 7, 30]
 
@@ -313,6 +338,7 @@ class Preview:
     warning: str | None = None  # when set, there is nothing to preview or create
     info: str | None = None  # info shown after the title
     caption: str = ""  # shown just above the table
+    plays_key: str = "total_plays"  # the rows' column that `songs` reports as plays (in-app playlist)
 
     @property
     def rows(self) -> pd.DataFrame:
@@ -353,18 +379,19 @@ def preview_slot(
         "last_played": Column("Last played"),
     }
     return Preview(ranked, size, slot.label(), slot.describe(), columns, title=slot.label(), info=info,
-                   caption=_candidates(ranked, size))
+                   caption=_candidates(ranked, size), plays_key="slot_plays")
 
 
 def preview_discoveries(
-    conn: sqlite3.Connection, first: date, year: int, rank_by: str, order: str, size: int, min_plays: int,
+    conn: sqlite3.Connection, first: date, start: date, end: date, rank_by: str, order: str, size: int, min_plays: int,
 ) -> Preview:
     note = None
-    if year <= first.year + 1:
-        note = (f"Your Last.fm history starts {first:%B %Y}, so {year}'s \"discoveries\" include older "
+    if start.year <= first.year + 1:
+        note = (f"Your Last.fm history starts {first:%B %Y}, so early \"discoveries\" include older "
                 "favourites heard for the first time *on Last.fm*.")
-    title = f"Discovered in {year}"
-    ranked = discoveries(conn, year, min_plays, rank_by)
+    span = range_label(start, end)
+    title = f"Discovered {span}" if "–" in span else f"Discovered in {span}"
+    ranked = discoveries(conn, start, end, min_plays, rank_by)
     if ranked.empty:
         p = _empty("No songs qualify. Try a lower minimum plays.", title)
         p.note = note
@@ -372,25 +399,27 @@ def preview_discoveries(
     columns = {
         "artist": Column("Artist"), "track": Column("Track"),
         "first_played": Column("First played", "date"),
-        "year_plays": Column(f"Plays in {year}", "number"),
+        "year_plays": Column("Plays in range", "number"),
         "total_plays": Column("Plays ever", "number"),
         "last_played": Column("Last played"),
     }
     # Match in ranking order (so misses are replaced by the next best), then play in discovery order.
     by_date = order == "Order discovered"
     display = ranked.head(size).sort_values("first_played") if by_date else None
-    return Preview(ranked, size, title, discoveries_description(year, rank_by), columns, title=title,
+    return Preview(ranked, size, title, discoveries_description(start, end, rank_by), columns, title=title,
                    display=display, reorder=(lambda hits: hits.sort_values("first_played")) if by_date else None,
-                   note=note, caption=_candidates(ranked, size))
+                   note=note, caption=_candidates(ranked, size), plays_key="year_plays")
 
 
 def preview_binges(
-    episodes: pd.DataFrame, first: date, last: date, years: tuple[int, int], window_days: int,
+    episodes: pd.DataFrame, first: date, last: date, start: date, end: date, window_days: int,
     min_plays: int, size: int, order: str,
 ) -> Preview:
-    """`episodes` is binges(conn, min_plays, window_days, *years), which callers cache."""
+    """`episodes` is binges(conn, min_plays, window_days), which callers cache; only binges starting in the range count."""
+    episodes = episodes[episodes["start"].dt.date.between(start, end)]
+    episodes = episodes.assign(binge_count=episodes.groupby("track_key")["plays"].transform("size"))
     ranked = binge_tracks(episodes)
-    span = str(years[0]) if years[0] == years[1] else f"{years[0]}–{years[1]}"
+    span = range_label(start, end)
     title = f"Binged songs, {span}"
     if ranked.empty:
         return _empty("No binges with these settings. Lower the minimum plays or widen the window.", title)
@@ -405,11 +434,12 @@ def preview_binges(
         "binge_count": Column("Binges", "number", "How many separate times you binged this song"),
         "total_plays": Column("Plays ever", "number"),
     }
-    full_range = (years[0], years[1]) == (first.year, last.year)
+    full_range = (start, end) == (first, last)
     caption = f"{len(episodes):,} binges across {len(ranked):,} songs; showing the top {min(size, len(ranked))} songs."
     return Preview(ranked, size, "Binged" if full_range else f"Binged {span}",
                    binges_description(min_plays, window_days, order), columns, title=title,
-                   display=display, reorder=lambda hits: order_binge_tracks(hits, order), caption=caption)
+                   display=display, reorder=lambda hits: order_binge_tracks(hits, order), caption=caption,
+                   plays_key="plays")
 
 
 def _candidates(ranked: pd.DataFrame, size: int) -> str:
@@ -451,4 +481,4 @@ def preview_sql(result: pd.DataFrame) -> SqlPreview:
             columns[c] = Column(c, "number" if pd.api.types.is_numeric_dtype(df[c]) else "text")
     caption = f"{len(df):,} tracks" + (f" (the first {SQL_MAX})" if len(result) > SQL_MAX else "") + ", in query order."
     return SqlPreview(ranked, len(df), "From my query", f"Built from a SQL query. {CREDIT}", columns,
-                      title=title, display=df, caption=caption)
+                      title=title, display=ranked, caption=caption)

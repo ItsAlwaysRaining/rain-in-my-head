@@ -1,0 +1,50 @@
+/* Figma 7v2 Scrim + HUD window (2.11 "Too many songs"). */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: #0c0e12b3;
+}
+.dialog {
+  width: min(420px, 100%);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--hud);
+  box-shadow: var(--shadow-hud);
+}
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: var(--space-3);
+}
+.title {
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.overline {
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--secondary);
+}
+.close {
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--border);
+  cursor: pointer;
+}
+.close:hover {
+  background: var(--error);
+}

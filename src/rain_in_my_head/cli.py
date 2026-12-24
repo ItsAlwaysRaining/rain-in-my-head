@@ -167,7 +167,10 @@ def cmd_discoveries(args) -> None:
     from .playlist import discoveries, discoveries_description
 
     conn = connect(config.DB_PATH)
-    ranked = discoveries(conn, args.year, args.min_plays, args.rank_by)
+    from datetime import date
+
+    start, end = date(args.year, 1, 1), date(args.year, 12, 31)
+    ranked = discoveries(conn, start, end, args.min_plays, args.rank_by)
     print(f"Discovered in {args.year}: {len(ranked)} candidate tracks")
     if ranked.empty:
         return
@@ -177,7 +180,7 @@ def cmd_discoveries(args) -> None:
     _create_playlist(
         conn, ranked, args.size,
         args.name or f"Discovered in {args.year}",
-        discoveries_description(args.year, args.rank_by),
+        discoveries_description(start, end, args.rank_by),
         reorder=(lambda hits: hits.sort_values("first_played")) if args.chronological else None,
     )
 

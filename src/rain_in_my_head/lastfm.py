@@ -70,6 +70,11 @@ class LastfmClient:
         user = self.call("user.getInfo", user=self.user)["user"]
         return int(user["registered"]["unixtime"])
 
+    def count_tracks(self, from_uts: int, to_uts: int) -> int:
+        """How many scrobbles fall in the window (one small call), for a progress bar."""
+        data = self.call("user.getRecentTracks", user=self.user, limit=1, page=1, **{"from": from_uts, "to": to_uts})
+        return int(data["recenttracks"]["@attr"]["total"])
+
     def recent_tracks(self, from_uts: int, to_uts: int) -> Iterator[dict]:
         """Every scrobble with from_uts <= uts <= to_uts, newest first, as slim dicts."""
         page = 1

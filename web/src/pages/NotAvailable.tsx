@@ -7,7 +7,7 @@ export default function NotAvailable() {
     <>
       <PageHeader title="Not available to you">That page isn't available to you.</PageHeader>
       <Notice>
-        Your invite code doesn't include it. Go back to <Link to="/dashboards">Dashboards</Link>, or ask the person who invited you.
+        Your invite code doesn't include it. Go back to <Link to="/browse">Browse</Link>, or ask the person who invited you.
       </Notice>
     </>
   );

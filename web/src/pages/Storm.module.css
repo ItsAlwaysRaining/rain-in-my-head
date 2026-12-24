@@ -97,74 +97,70 @@
   pointer-events: auto;
 }
 
-/* Raised pill (Elevation/Raised on Surface) */
-.pill {
-  margin: 0;
-  padding: var(--space-2) var(--space-4);
-  border-radius: 999px;
-  background: var(--surface);
-  box-shadow: var(--shadow-raised);
-}
-
+/* The HUD bar (Figma 7v2 Controls): both sounds, each with its own volume (issue #39). */
 .sounds {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid #ffffff2e;
+  border-radius: 12px;
+  background: #0c0e12d1;
+  box-shadow: var(--shadow-hud);
+  backdrop-filter: blur(12px);
 }
 .sound {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-3);
 }
 
-.icon {
-  display: inline-grid;
-  place-items: center;
-  width: 16px;
-  height: 16px;
-  flex: none;
-}
-.icon img {
-  display: block;
-}
-
-/* Rain and Thunder toggles: Off is a Line outline, On is a Bolt pill with Page text (Smart animate 150 ms). */
+/* Sound pills (Figma 7v2 Buttons, "Rain sound: Off"): outline; On is Rain border, text and dot. */
 .toggleOff,
 .toggleOn {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-4);
+  padding: 6px var(--space-3);
   border-radius: 999px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--border);
   background: transparent;
   color: var(--text);
-  font-size: 0.9375rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 1.25;
   cursor: pointer;
   transition:
-    background-color 150ms ease-out,
     color 150ms ease-out,
     border-color 150ms ease-out;
 }
 .toggleOff:hover {
-  border-color: var(--bolt);
+  border-color: var(--rain);
 }
 .toggleOn {
-  background: var(--bolt);
-  border-color: var(--bolt);
-  color: var(--page);
+  border-color: var(--rain);
+  color: var(--rain);
+  background: var(--rain-surface);
+}
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--border);
+}
+.toggleOn .dot {
+  background: var(--rain);
 }
 
-/* Caption: Lexend Regular 13, Muted */
+/* Product/Caption, Secondary */
 .volume,
 .hint {
+  margin: 0;
   font-size: 0.8125rem;
   font-weight: 400;
-  line-height: 1.5;
-  color: var(--text-muted);
+  line-height: 1.45;
+  color: var(--secondary);
 }
 .volume {
   display: flex;
@@ -175,8 +171,13 @@
 .volume input {
   width: 120px;
   margin: 0;
-  accent-color: var(--night);
+  accent-color: var(--rain);
   cursor: pointer;
+}
+.value {
+  min-width: 2ch;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 /* Until its toggle is on, a volume sleeps. */
 .asleep {
@@ -192,7 +193,8 @@
     right: var(--space-4);
     bottom: var(--space-4);
   }
-  .sounds {
+  .sounds,
+  .sound {
     flex-direction: column;
     align-items: flex-start;
   }

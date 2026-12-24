@@ -1,0 +1,12 @@
+.tabs {
+  margin-bottom: var(--space-3);
+}
+.tabs a {
+  color: inherit;
+  text-decoration: none;
+}
+.note {
+  margin: 0 0 var(--space-5);
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}

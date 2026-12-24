@@ -6,15 +6,19 @@ The Mainstream vs. niche page lists the artists in one Last.fm listener band, so
 ## Requirements
 
 ### Requirement: The page shows one listener band
-The Mainstream vs. niche page SHALL show the band's name, its share of the user's plays in the range, and the range it covers. The band is one of the five labels the Overview chart uses (`<10k`, `10k–100k`, `100k–1M`, `1M–5M`, `5M+`). The share is calculated the same way as the chart's bar, so it matches the bar exactly.
+The Mainstream vs. niche page SHALL show the band in its title as "Artists with <band> listeners" (for example "Artists with 100k–1M listeners"), with its share of the user's plays in the range and the number of artists under it. The band is one of the five labels the Overview chart uses (`<10k`, `10k–100k`, `100k–1M`, `1M–5M`, `5M+`). Chips labelled "Last.fm listeners" SHALL switch band in place, updating the address. The share is calculated the same way as the chart's bar, so it matches the bar exactly.
 
 #### Scenario: Band with plays
 - **WHEN** the user opens the page for the band `100k–1M` for the last 12 months, and that band holds 18% of the plays with a known listener count
-- **THEN** the page shows the band name `100k–1M`, the share `18%`, and the last 12 months as the range
+- **THEN** the title reads "Artists with 100k–1M listeners" and the summary shows the last 12 months and `18%`
 
 #### Scenario: Unknown band
 - **WHEN** the page is opened with a band that is not one of the five labels
 - **THEN** the page shows a notice that the band does not exist and no artist table
+
+#### Scenario: Switch band
+- **WHEN** the visitor picks the `1M–5M` chip
+- **THEN** the page shows that band for the same range without a full reload
 
 ### Requirement: The page lists the artists in the band
 The page SHALL list the 100 most played artists in the band with at least one play in the range. When the band has more than 100 such artists, the page SHALL say how many it has in total. Each row SHALL show the artist's name, the artist's Last.fm listener count, and the user's play count for that artist in the range. Rows SHALL be sorted by play count, highest first. An artist belongs to the band its Last.fm listener count falls in, using the same thresholds as the chart. An artist whose listener count is unknown is not listed.
