@@ -1,0 +1,388 @@
+{
+  "brand": "Rain in My Head",
+  "page_title": "Rain in My Head Type",
+  "brief": "A music player for moody, rain-soaked nights lit by neon, with a soft, cute early-internet layer on top.",
+  "languages": [
+    "latin"
+  ],
+  "assumptions": [
+    "Fonts were picked from the Figma mood board's look (neon signs, pastel retro OS windows, and rain photos). The board itself has no text layers.",
+    "Checked against the chosen Moon violet palette.",
+    "Track names, artists, and numbers are made-up examples."
+  ],
+  "samples": {
+    "headline": "Let the rain play",
+    "paragraph": [
+      "Rain in My Head turns your late-night listening into a quiet room. Pick a mood, and the player fills the screen with soft rain, slow neon, and the songs that fit.",
+      "Save a night as a playlist, and it comes back the way you left it: same order, same weather, same glow."
+    ],
+    "nav": [
+      "Now playing",
+      "Moods",
+      "Library",
+      "Settings"
+    ],
+    "buttons": [
+      "Play mood",
+      "Save this night"
+    ],
+    "input": {
+      "label": "Search songs or moods",
+      "placeholder": "rainy train ride",
+      "help": "Try a feeling, a place, or a time of night."
+    },
+    "doc": {
+      "title": "Midnight Drizzle",
+      "subtitle": "A mood for walking home late",
+      "quote": "Music for when the window is wet and your head is full.",
+      "caption": "Example playlist cover \u00b7 made-up tracks"
+    },
+    "card": {
+      "name": "Rain in My Head",
+      "role": "Music for rainy nights",
+      "contact": "Example card"
+    },
+    "table": {
+      "caption": "Example data \u00b7 made-up tracks",
+      "columns": [
+        "#",
+        "Track",
+        "Plays",
+        "Time"
+      ],
+      "rows": [
+        [
+          "01",
+          "Neon Puddles",
+          "1,204",
+          "3:41"
+        ],
+        [
+          "02",
+          "Last Train Home",
+          "988",
+          "4:12"
+        ],
+        [
+          "03",
+          "Moon Doorway",
+          "760",
+          "2:58"
+        ],
+        [
+          "04",
+          "Fireflies on Static",
+          "512",
+          "5:03"
+        ]
+      ]
+    },
+    "chart": {
+      "title": "Listening by hour \u00b7 example",
+      "bars": [
+        [
+          "9pm",
+          320
+        ],
+        [
+          "10pm",
+          540
+        ],
+        [
+          "11pm",
+          810
+        ],
+        [
+          "12am",
+          1120
+        ],
+        [
+          "1am",
+          690
+        ]
+      ]
+    }
+  },
+  "options": [
+    {
+      "id": "a",
+      "name": "Neon tube + rounded sans + pixel labels",
+      "pick": true,
+      "character": "Glowing sign headlines, soft friendly body, retro screen numbers.",
+      "why": "Tilt Neon looks like the bent glass tubes in the neon photos, Nunito's round shapes match the cute pastel windows, and VT323 brings the old-OS screens to timestamps and track numbers.",
+      "fonts": {
+        "display": {
+          "family": "Tilt Neon",
+          "weights": [
+            400
+          ],
+          "role": "Headlines",
+          "use": "Screen titles and the wordmark. Never below 24px."
+        },
+        "ui": {
+          "family": "Nunito",
+          "weights": [
+            400,
+            600,
+            700
+          ],
+          "role": "Interface and body"
+        },
+        "mono": {
+          "family": "VT323",
+          "weights": [
+            400
+          ],
+          "role": "Timestamps and track numbers"
+        }
+      },
+      "body": {
+        "measure": 64,
+        "paragraph_spacing": "2.4em",
+        "letter_spacing": "0",
+        "word_spacing": "0",
+        "align": "left"
+      },
+      "scale": [
+        {
+          "label": "Display",
+          "font": "display",
+          "size": "2.75rem",
+          "weight": 400,
+          "line": 1.1,
+          "use": "heading",
+          "sample": "Let the rain play"
+        },
+        {
+          "label": "Heading",
+          "font": "ui",
+          "size": "1.5rem",
+          "weight": 700,
+          "line": 1.25,
+          "use": "heading",
+          "sample": "Midnight Drizzle"
+        },
+        {
+          "label": "Body",
+          "font": "ui",
+          "size": "1.0625rem",
+          "weight": 400,
+          "line": 1.6,
+          "use": "body"
+        },
+        {
+          "label": "Button",
+          "font": "ui",
+          "size": "1rem",
+          "weight": 700,
+          "line": 1.2,
+          "use": "ui",
+          "color": "on-primary",
+          "sample": "Play mood"
+        },
+        {
+          "label": "Caption",
+          "font": "ui",
+          "size": "1rem",
+          "weight": 600,
+          "line": 1.5,
+          "use": "caption",
+          "color": "text",
+          "sample": "Neon Puddles \u00b7 3:41"
+        },
+        {
+          "label": "Time",
+          "font": "mono",
+          "size": "1.25rem",
+          "weight": 400,
+          "line": 1.2,
+          "use": "data",
+          "tabular": true,
+          "sample": "01:24 / 03:41"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "name": "One clean sans",
+      "pick": false,
+      "character": "Calm and quiet, all one family.",
+      "why": "DM Sans keeps the player calm like a grey rainy evening. Hierarchy comes from weight and size, so the photos and neon accents do the talking.",
+      "fonts": {
+        "ui": {
+          "family": "DM Sans",
+          "weights": [
+            400,
+            500,
+            700
+          ],
+          "role": "Everything"
+        },
+        "mono": {
+          "family": "DM Mono",
+          "weights": [
+            400
+          ],
+          "role": "Timestamps and figures"
+        }
+      },
+      "body": {
+        "measure": 64,
+        "paragraph_spacing": "2.4em",
+        "letter_spacing": "0",
+        "word_spacing": "0",
+        "align": "left"
+      },
+      "scale": [
+        {
+          "label": "Display",
+          "size": "2.5rem",
+          "weight": 700,
+          "line": 1.1,
+          "use": "heading",
+          "tracking": "-0.02em",
+          "sample": "Let the rain play"
+        },
+        {
+          "label": "Heading",
+          "size": "1.5rem",
+          "weight": 700,
+          "line": 1.25,
+          "use": "heading",
+          "sample": "Midnight Drizzle"
+        },
+        {
+          "label": "Body",
+          "size": "1.0625rem",
+          "weight": 400,
+          "line": 1.6,
+          "use": "body"
+        },
+        {
+          "label": "Button",
+          "size": "1rem",
+          "weight": 700,
+          "line": 1.2,
+          "use": "ui",
+          "color": "on-primary",
+          "sample": "Play mood"
+        },
+        {
+          "label": "Caption",
+          "size": "1rem",
+          "weight": 500,
+          "line": 1.5,
+          "use": "caption",
+          "color": "text",
+          "sample": "Neon Puddles \u00b7 3:41"
+        },
+        {
+          "label": "Time",
+          "size": "1rem",
+          "weight": 400,
+          "line": 1.2,
+          "use": "data",
+          "tabular": true,
+          "sample": "01:24 / 03:41",
+          "font": "mono"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "name": "Pixel headlines + storybook serif",
+      "pick": false,
+      "character": "Loud retro-game titles over dreamy, bookish text.",
+      "why": "Silkscreen pushes the early-internet pixel look into the headlines, and Literata's soft serif body fits the dreamy moon, cloud, and forest photos.",
+      "fonts": {
+        "display": {
+          "family": "Silkscreen",
+          "weights": [
+            400,
+            700
+          ],
+          "role": "Headlines",
+          "use": "Short titles only. Never below 20px."
+        },
+        "ui": {
+          "family": "Literata",
+          "weights": [
+            400,
+            600
+          ],
+          "role": "Interface and body"
+        }
+      },
+      "body": {
+        "measure": 64,
+        "paragraph_spacing": "2.4em",
+        "letter_spacing": "0",
+        "word_spacing": "0",
+        "align": "left"
+      },
+      "scale": [
+        {
+          "label": "Display",
+          "font": "display",
+          "size": "2.25rem",
+          "weight": 700,
+          "line": 1.15,
+          "use": "heading",
+          "sample": "Let the rain play"
+        },
+        {
+          "label": "Heading",
+          "font": "ui",
+          "size": "1.5rem",
+          "weight": 600,
+          "line": 1.25,
+          "use": "heading",
+          "sample": "Midnight Drizzle"
+        },
+        {
+          "label": "Body",
+          "font": "ui",
+          "size": "1.0625rem",
+          "weight": 400,
+          "line": 1.6,
+          "use": "body"
+        },
+        {
+          "label": "Button",
+          "font": "ui",
+          "size": "1rem",
+          "weight": 600,
+          "line": 1.2,
+          "use": "ui",
+          "color": "on-primary",
+          "sample": "Play mood"
+        },
+        {
+          "label": "Caption",
+          "font": "ui",
+          "size": "1rem",
+          "weight": 600,
+          "line": 1.5,
+          "use": "caption",
+          "color": "text",
+          "sample": "Neon Puddles \u00b7 3:41"
+        },
+        {
+          "label": "Time",
+          "font": "ui",
+          "size": "1rem",
+          "weight": 400,
+          "line": 1.2,
+          "use": "data",
+          "tabular": true,
+          "sample": "01:24 / 03:41"
+        }
+      ]
+    }
+  ],
+  "palette": "pal-2.json",
+  "primary": "rain",
+  "fill": {
+    "light": "strong"
+  }
+}

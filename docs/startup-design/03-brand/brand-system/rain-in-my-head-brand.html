@@ -1,0 +1,843 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rain in My Head Brand</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tilt+Neon:wght@400&family=Nunito:wght@400;600;700&family=VT323:wght@400&display=swap">
+<style>
+/* Generated tokens: the page is styled with the same values it documents. */
+:root {
+  /* Surfaces and text */
+  --page: #EFF2F6;
+  --surface: #FDFDFF;
+  --raised: #E4E6EA;
+  --divider: #CED1D7;
+  --line: #A6ABB2;
+  --text-muted: #5E646D;
+  --text: #23272C;
+  /* Brand colors: base, strong (hover), soft (tags, fills), surface (tinted cards), fill (button background: base, or strong when text fails on base), on- (text on fill), -text (as colored text) */
+  --rain: #4A78B8;
+  --rain-strong: #28528C;
+  --rain-soft: #9BB6DB;
+  --rain-surface: #EDF4FE;
+  --rain-fill: #28528C;
+  --on-rain: #FFFFFF;
+  --rain-text: #28528C;
+  --neon: #FF3FA4;
+  --neon-strong: #CB047C;
+  --neon-soft: #FF9EC7;
+  --neon-surface: #FEEFF4;
+  --neon-fill: #FF3FA4;
+  --on-neon: #23272C;
+  --neon-text: #CB047C;
+  --dusk: #5D2968;
+  --dusk-strong: #380541;
+  --dusk-soft: #B192B8;
+  --dusk-surface: #F9F0FB;
+  --dusk-fill: #5D2968;
+  --on-dusk: #FFFFFF;
+  --dusk-text: #5D2968;
+  /* Status */
+  --error: #CC3430;
+  --error-strong: #A92321;
+  --error-soft: #F6C3BC;
+  --error-surface: #FEF0EE;
+  --on-error: #FFFFFF;
+  /* Chart marks and the sequential ramp */
+  --chart-rain: #4572B2;
+  --chart-dusk: #7A4586;
+  --ramp-1: #D5E6FF;
+  --ramp-2: #B0D1FF;
+  --ramp-3: #92BAF3;
+  --ramp-4: #78A5E3;
+  --ramp-5: #608FD0;
+  --ramp-6: #4C7ABA;
+  --ramp-7: #3B66A1;
+  --ramp-8: #2D5286;
+  --ramp-9: #224069;
+  --ramp-10: #1A2E4A;
+  --ramp-dim: #78A5E3;
+  /* Roles: components use these, so a role can move to another brand color in one place */
+  --primary: var(--rain);
+  --primary-strong: var(--rain-strong);
+  --primary-soft: var(--rain-soft);
+  --primary-surface: var(--rain-surface);
+  --primary-fill: var(--rain-fill);
+  --primary-text: var(--rain-text);
+  --on-primary: var(--on-rain);
+  --accent: var(--neon);
+  --accent-strong: var(--neon-strong);
+  --accent-soft: var(--neon-soft);
+  --accent-surface: var(--neon-surface);
+  --accent-fill: var(--neon-fill);
+  --accent-text: var(--neon-text);
+  --on-accent: var(--on-neon);
+  --highlight: var(--dusk);
+  --highlight-strong: var(--dusk-strong);
+  --highlight-soft: var(--dusk-soft);
+  --highlight-surface: var(--dusk-surface);
+  --highlight-fill: var(--dusk-fill);
+  --highlight-text: var(--dusk-text);
+  --on-highlight: var(--on-dusk);
+  --data: var(--rain);
+  --data-strong: var(--rain-strong);
+  --data-soft: var(--rain-soft);
+  --data-surface: var(--rain-surface);
+  --data-fill: var(--rain-fill);
+  --data-text: var(--rain-text);
+  --on-data: var(--on-rain);
+  /* Type, shape, space */
+  --font-display: "Tilt Neon", ui-sans-serif, system-ui, sans-serif;
+  --font: "Nunito", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "VT323", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --radius: 0.75rem;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    /* Surfaces and text */
+    --page: #16181C;
+    --surface: #1C2026;
+    --raised: #252A31;
+    --divider: #2C2F34;
+    --line: #494D54;
+    --text-muted: #A5ABB4;
+    --text: #E1E5EA;
+    /* Brand colors: base, strong (hover), soft (tags, fills), surface (tinted cards), fill (button background: base, or strong when text fails on base), on- (text on fill), -text (as colored text) */
+    --rain: #91B8EF;
+    --rain-strong: #B1D2FF;
+    --rain-soft: #334865;
+    --rain-surface: #19222F;
+    --rain-fill: #91B8EF;
+    --on-rain: #16181C;
+    --rain-text: #91B8EF;
+    --neon: #FEABCD;
+    --neon-strong: #FECFE1;
+    --neon-soft: #7F2E55;
+    --neon-surface: #2D1C23;
+    --neon-fill: #FEABCD;
+    --on-neon: #16181C;
+    --neon-text: #FEABCD;
+    --dusk: #B285BC;
+    --dusk-strong: #C9A1D2;
+    --dusk-soft: #452E4B;
+    --dusk-surface: #281D2A;
+    --dusk-fill: #B285BC;
+    --on-dusk: #16181C;
+    --dusk-text: #B285BC;
+    /* Status */
+    --error: #DF695E;
+    --error-strong: #E6867B;
+    --error-soft: #552D29;
+    --error-surface: #2E1C19;
+    --on-error: #16181C;
+    /* Chart marks and the sequential ramp */
+    --chart-rain: #648EC8;
+    --chart-dusk: #875991;
+    --ramp-1: #1E2E45;
+    --ramp-2: #294061;
+    --ramp-3: #35537C;
+    --ramp-4: #446696;
+    --ramp-5: #567AAE;
+    --ramp-6: #6A8FC3;
+    --ramp-7: #81A5D7;
+    --ramp-8: #9ABAE8;
+    --ramp-9: #B6D0F5;
+    --ramp-10: #D5E6FF;
+    --ramp-dim: #35537C;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  /* Surfaces and text */
+  --page: #16181C;
+  --surface: #1C2026;
+  --raised: #252A31;
+  --divider: #2C2F34;
+  --line: #494D54;
+  --text-muted: #A5ABB4;
+  --text: #E1E5EA;
+  /* Brand colors: base, strong (hover), soft (tags, fills), surface (tinted cards), fill (button background: base, or strong when text fails on base), on- (text on fill), -text (as colored text) */
+  --rain: #91B8EF;
+  --rain-strong: #B1D2FF;
+  --rain-soft: #334865;
+  --rain-surface: #19222F;
+  --rain-fill: #91B8EF;
+  --on-rain: #16181C;
+  --rain-text: #91B8EF;
+  --neon: #FEABCD;
+  --neon-strong: #FECFE1;
+  --neon-soft: #7F2E55;
+  --neon-surface: #2D1C23;
+  --neon-fill: #FEABCD;
+  --on-neon: #16181C;
+  --neon-text: #FEABCD;
+  --dusk: #B285BC;
+  --dusk-strong: #C9A1D2;
+  --dusk-soft: #452E4B;
+  --dusk-surface: #281D2A;
+  --dusk-fill: #B285BC;
+  --on-dusk: #16181C;
+  --dusk-text: #B285BC;
+  /* Status */
+  --error: #DF695E;
+  --error-strong: #E6867B;
+  --error-soft: #552D29;
+  --error-surface: #2E1C19;
+  --on-error: #16181C;
+  /* Chart marks and the sequential ramp */
+  --chart-rain: #648EC8;
+  --chart-dusk: #875991;
+  --ramp-1: #1E2E45;
+  --ramp-2: #294061;
+  --ramp-3: #35537C;
+  --ramp-4: #446696;
+  --ramp-5: #567AAE;
+  --ramp-6: #6A8FC3;
+  --ramp-7: #81A5D7;
+  --ramp-8: #9ABAE8;
+  --ramp-9: #B6D0F5;
+  --ramp-10: #D5E6FF;
+  --ramp-dim: #35537C;
+  color-scheme: dark;
+}
+</style>
+<style>
+/* Layout: one 1120px reading column, sticky section nav, each section = header + live specimens
+   drawn with the brand's own tokens. Every color below is a token, so the theme toggle flips it all. */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--page); color: var(--text); font: 16px/1.55 var(--font); -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3, h4 { margin: 0; line-height: 1.2; text-wrap: balance; }
+h1, h2 { font-family: var(--font-display); font-weight: 600; }
+h2 { font-size: clamp(1.5rem, 3vw, 1.85rem); }
+h3 { font-size: 1.1rem; font-weight: 600; }
+h4 { font-size: 1rem; font-weight: 600; }
+p { margin: 0; max-width: 66ch; }
+code, .mono { font-family: var(--mono); font-size: .88em; }
+code { background: var(--raised); padding: .1em .35em; border-radius: 4px; overflow-wrap: anywhere; }
+a { color: var(--primary-text); }
+:focus-visible { outline: 2px solid var(--primary-text); outline-offset: 2px; }
+.eyebrow { font: 500 .72rem/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); }
+.lede { color: var(--text-muted); font-size: 1.05rem; }
+.cap { color: var(--text-muted); font-size: .85rem; }
+
+/* nav */
+nav.top { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--page) 90%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--divider); }
+nav.top .wrap { display: flex; align-items: center; gap: 12px; padding-block: 8px; }
+nav.top .links { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; min-width: 0; flex: 1; }
+nav.top .links a { flex: none; color: var(--text-muted); text-decoration: none; font-size: .85rem; padding: 5px 10px; border-radius: 999px; }
+nav.top .links a:hover { color: var(--text); background: var(--raised); }
+.theme { flex: none; display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.theme button { font: .78rem var(--font); background: none; border: 0; color: var(--text-muted); padding: 4px 10px; cursor: pointer; }
+.theme button[aria-pressed="true"] { background: var(--primary-surface); color: var(--primary-text); font-weight: 600; }
+
+/* hero */
+header.hero { padding-block: 56px 44px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 36px; align-items: center; }
+.hero-copy { display: grid; gap: 18px; min-width: 0; }
+.kicker { font-family: var(--mono); color: var(--text-muted); font-size: .85rem; }
+.hero h1 { font-size: clamp(2.6rem, 6vw, 4rem); letter-spacing: -.02em; }
+.hero h1 span { color: var(--primary-text); }
+.stats { display: flex; flex-wrap: wrap; gap: 10px 32px; padding-top: 20px; border-top: 1px solid var(--divider); }
+.stat b { display: block; font-size: 1.6rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat span { color: var(--text-muted); font-size: .82rem; }
+.art { border-radius: 16px; overflow: hidden; aspect-ratio: 5 / 4; background: var(--surface); border: 1px solid var(--divider); }
+.art svg { display: block; width: 100%; height: 100%; }
+
+section { padding-block: 52px; border-top: 1px solid var(--divider); display: grid; gap: 24px; scroll-margin-top: 50px; }
+section > header { display: grid; gap: 10px; }
+.frame { background: var(--surface); border: 1px solid var(--divider); border-radius: 14px; padding: 20px; min-width: 0; display: grid; gap: 12px; align-content: start; }
+.cols2, .cols3, .cols4 { display: grid; gap: 18px; }
+.cols2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cols3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cols4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+/* brand */
+.motif { display: grid; gap: 10px; align-content: start; padding: 18px; border-radius: 12px; background: var(--surface); border: 1px solid var(--divider); min-width: 0; }
+.motif .glyph { height: 44px; display: flex; align-items: center; }
+.motif p { font-size: .9rem; color: var(--text-muted); }
+.motif .role { font: 500 .78rem var(--mono); }
+.voice { display: flex; flex-wrap: wrap; gap: 8px; }
+.voice span { border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; font-size: .9rem; }
+.voice span.no { color: var(--text-muted); text-decoration: line-through; text-decoration-color: var(--error); }
+dl.names, dl.facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 18px; font-size: .92rem; margin: 0; }
+dl dt { color: var(--text-muted); }
+dl.facts dt { font-family: var(--mono); font-size: .82rem; }
+dl dd { margin: 0; min-width: 0; }
+
+/* swatches */
+button.sw { all: unset; box-sizing: border-box; cursor: pointer; display: grid; gap: 6px; min-width: 0; border-radius: 10px; align-content: start; }
+button.sw:focus-visible { outline: 2px solid var(--primary-text); outline-offset: 3px; }
+.chip-c { height: 64px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--text) 12%, transparent); display: flex; align-items: flex-end; padding: 8px; font: 500 .8rem var(--mono); }
+.sw .nm { font-size: .88rem; font-weight: 600; }
+.sw .hx { font: .76rem var(--mono); color: var(--text-muted); }
+.sw .use { font-size: .8rem; color: var(--text-muted); }
+.neutrals { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; }
+.brand-card { display: grid; gap: 14px; padding: 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--divider); min-width: 0; align-content: start; }
+.brand-card .hdr { display: grid; gap: 2px; }
+.brand-card .hdr .use { color: var(--text-muted); font-size: .88rem; }
+.big { height: 92px; border-radius: 10px; display: flex; align-items: flex-end; justify-content: space-between; padding: 10px 12px; font-weight: 600; }
+.big .r { font: 500 .78rem var(--mono); }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.steps .chip-c { height: 44px; }
+.rule { font-size: .84rem; color: var(--text-muted); border-top: 1px solid var(--divider); padding-top: 10px; }
+
+/* contrast table */
+.tbl-wrap { overflow-x: auto; border: 1px solid var(--divider); border-radius: 12px; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--divider); vertical-align: middle; white-space: nowrap; }
+th { font: 500 .72rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); background: var(--surface); }
+tr:last-child td { border-bottom: 0; }
+.pair { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; padding: 3px 8px; border-radius: 6px; font-weight: 600; font-size: .85rem; box-shadow: inset 0 0 0 1px rgb(127 127 127 / .25); }
+.ratio { font-variant-numeric: tabular-nums; font-family: var(--mono); font-size: .82rem; margin: 0 6px; }
+.badge { display: inline-block; font: 500 .7rem var(--mono); padding: 2px 8px; border-radius: 999px; border: 1px solid; }
+.badge.aaa { color: var(--primary-text); border-color: var(--primary-text); background: var(--primary-surface); }
+.badge.aa { color: var(--data-text); border-color: var(--data-text); background: var(--data-surface); }
+.badge.ui { color: var(--text-muted); border-color: var(--line); background: var(--raised); }
+.badge.no { color: var(--error-strong); border-color: var(--error); background: var(--error-surface); }
+
+/* charts */
+.ramp { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
+.ramp .chip-c { height: 56px; border-radius: 6px; justify-content: center; align-items: center; }
+.ramp .hx { text-align: center; font-size: .66rem; }
+.bars { display: flex; align-items: flex-end; gap: 8px; height: 150px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+.bars span { flex: 1; border-radius: 4px 4px 0 0; background: var(--ramp-dim); min-width: 0; }
+.bars span.sel { background: var(--chart-sel); }
+.bar-x { display: flex; gap: 8px; font: .7rem var(--mono); color: var(--text-muted); }
+.bar-x span { flex: 1; text-align: center; min-width: 0; }
+.heat { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 2px; }
+.heat i { aspect-ratio: 1; border-radius: 2px; display: block; }
+.legend-row { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: .88rem; color: var(--text-muted); align-items: center; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 7px; }
+ul.list { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: .92rem; }
+ul.list li::marker { color: var(--text-muted); }
+
+/* signature */
+.verdict { font: 600 .78rem var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+.verdict.ok { color: var(--primary-text); }
+.verdict.bad { color: var(--error-strong); }
+pre { margin: 0; overflow-x: auto; background: var(--page); border: 1px solid var(--divider); border-radius: 10px; padding: 14px 16px; font: .82rem/1.6 var(--mono); color: var(--text); }
+
+/* type */
+.font-card { display: grid; gap: 10px; padding: 18px; border-radius: 12px; background: var(--surface); border: 1px solid var(--divider); min-width: 0; align-content: start; }
+.font-card .spec { font-size: 2.4rem; line-height: 1.05; overflow-wrap: anywhere; }
+.font-card .chars { color: var(--text-muted); overflow-wrap: anywhere; }
+.scale { display: grid; border: 1px solid var(--divider); border-radius: 14px; overflow: hidden; }
+.srow { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 18px; align-items: baseline; padding: 14px 18px; border-bottom: 1px solid var(--divider); }
+.srow:last-child { border-bottom: 0; }
+.srow .lbl { display: grid; gap: 2px; font-size: .82rem; color: var(--text-muted); }
+.srow .lbl b { color: var(--text); font-weight: 600; font-size: .88rem; }
+.srow .lbl span { font-family: var(--mono); font-size: .74rem; }
+.srow .ex { min-width: 0; overflow-wrap: anywhere; }
+
+/* layout */
+.sp { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 12px; align-items: center; font: .8rem var(--mono); color: var(--text-muted); }
+.sp i { display: block; height: 12px; border-radius: 3px; background: var(--primary-soft); max-width: 100%; }
+.shell { display: grid; height: 220px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font: .72rem var(--mono); color: var(--text-muted); background: var(--page); }
+.shell.sidebar { grid-template-columns: 28% minmax(0, 1fr); }
+.shell.site { grid-template-rows: 34px minmax(0, 1fr); }
+.shell .sb { background: var(--surface); padding: 14px 10px; display: grid; gap: 6px; align-content: start; border-right: 1px solid var(--divider); }
+.shell .tb { background: var(--surface); border-bottom: 1px solid var(--divider); display: flex; align-items: center; gap: 8px; padding: 0 12px; }
+.shell .tb i { width: 36px; height: 8px; border-radius: 4px; background: var(--raised); display: block; }
+.shell .tb i.on { background: var(--primary); }
+.shell .sb i { display: block; height: 14px; border-radius: 4px; background: var(--raised); }
+.shell .sb i.on { background: var(--primary-soft); }
+.shell .mn { padding: 12px 14px; display: grid; gap: 8px; align-content: start; }
+.shell .grid12 { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; height: 100px; }
+.shell .grid12 i { background: var(--primary-surface); border: 1px dashed var(--primary-soft); border-radius: 2px; display: block; }
+.shell .mn .h { height: 16px; width: 55%; border-radius: 4px; background: var(--line); }
+
+/* components */
+.specimen { display: grid; gap: 12px; align-content: start; padding: 18px; border-radius: 12px; background: var(--page); border: 1px solid var(--divider); min-width: 0; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn { font: 600 .9rem var(--font); border-radius: var(--radius); padding: 8px 16px; cursor: pointer; border: 1px solid transparent; }
+.btn.primary { background: var(--primary-fill); color: var(--on-primary); }
+.btn.primary:hover { filter: brightness(1.08) saturate(1.05); }
+.btn.secondary { background: transparent; color: var(--primary-text); border-color: var(--primary-text); }
+.btn.secondary:hover { background: var(--primary-surface); }
+.btn.accent { background: var(--accent-fill); color: var(--on-accent); }
+.btn.accent:hover { filter: brightness(1.05); }
+.btn.danger { background: transparent; color: var(--error-strong); border-color: var(--error); }
+.btn:disabled { background: var(--raised); color: var(--text-muted); border-color: var(--divider); cursor: not-allowed; }
+.kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.kpiLabel { font-size: .875rem; color: var(--text-muted); }
+.kpiValue { font-size: 2.1rem; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.delta { display: inline-block; margin-top: 4px; padding: 0 8px; border-radius: 999px; font-size: .8rem; font-variant-numeric: tabular-nums; }
+.delta.up { color: var(--primary-text); background: var(--primary-surface); }
+.delta.down { color: var(--error-strong); background: var(--error-surface); }
+.tabList { display: flex; gap: 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.tab { background: none; border: none; padding: 8px 0; cursor: pointer; color: var(--text); border-bottom: 2px solid transparent; margin-bottom: -1px; font: inherit; }
+.tab[aria-selected="true"] { color: var(--primary-text); border-bottom-color: var(--primary-text); font-weight: 600; }
+.segmented { display: inline-flex; width: fit-content; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.segment { background: none; border: none; padding: 4px 16px; cursor: pointer; font: inherit; font-size: .9rem; color: var(--text); }
+.segment + .segment { border-left: 1px solid var(--line); }
+.segment[aria-pressed="true"] { color: var(--primary-text); background: var(--primary-surface); font-weight: 600; }
+.field { display: grid; gap: 6px; }
+.field label { font-size: .88rem; font-weight: 600; }
+.field input { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--text-muted); border-radius: var(--radius); padding: 8px 12px; }
+.field input::placeholder { color: var(--text-muted); }
+.field input:focus { outline: 2px solid var(--primary-text); outline-offset: 2px; }
+.field.bad input { border-color: var(--error); }
+.field .help { font-size: .82rem; color: var(--text-muted); }
+.field.bad .help { color: var(--error-strong); }
+.notice { padding: 12px 16px; border-radius: var(--radius); font-size: .95rem; }
+.notice.info { background: var(--data-surface); color: var(--data-text); }
+.notice.highlight { background: var(--accent-fill); color: var(--on-accent); }
+.notice.error { background: var(--error-surface); color: var(--error-strong); }
+.rows { display: grid; font-size: .9rem; border: 1px solid var(--divider); border-radius: 10px; overflow: hidden; }
+.rows div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 8px 12px; border-bottom: 1px solid var(--divider); background: var(--surface); }
+.rows div:last-child { border-bottom: 0; }
+.rows .hover { background: var(--raised); }
+.rows .selected { background: var(--primary-surface); box-shadow: inset 3px 0 0 var(--primary); }
+.rows span:last-child { color: var(--text-muted); font-size: .8rem; font-family: var(--mono); }
+.progress { display: flex; align-items: center; gap: 12px; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.progress .bar { flex: 1; height: 6px; min-width: 60px; background: var(--data-soft); border-radius: 3px; overflow: hidden; }
+.progress .bar > span { display: block; height: 100%; background: var(--chart-sel); }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { font-size: .8rem; padding: 2px 10px; border-radius: 999px; color: var(--text); }
+
+/* files */
+.file { display: grid; gap: 6px; padding: 14px; border-radius: 12px; background: var(--page); border: 1px solid var(--line); min-width: 0; align-content: start; }
+.file .path { font: 500 .8rem var(--mono); color: var(--primary-text); overflow-wrap: anywhere; }
+.file p { font-size: .86rem; color: var(--text-muted); }
+.guard { display: grid; gap: 8px; border: 1.5px solid var(--primary); background: var(--primary-surface); border-radius: 14px; padding: 18px; }
+.copybar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--text); color: var(--page); padding: 8px 14px; border-radius: 999px; font: .85rem var(--mono); z-index: 20; }
+footer { padding-block: 32px 56px; border-top: 1px solid var(--divider); color: var(--text-muted); font-size: .82rem; }
+
+@media (max-width: 900px) {
+  header.hero { grid-template-columns: minmax(0, 1fr); }
+  .art { max-width: 520px; }
+  .cols4, .cols3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .neutrals { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .cols2, .cols3, .cols4, .kpis { grid-template-columns: minmax(0, 1fr); }
+  .neutrals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ramp { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .srow { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .heat { gap: 1px; }
+}
+</style>
+<style>
+/* Signature move: from the brand spec, shown below as code too. */
+.rimh-row{padding:.6rem .9rem;border-radius:var(--radius);display:flex;justify-content:space-between;margin-bottom:.4rem;background:var(--surface);color:var(--text)} .rimh-on{box-shadow:0 0 0 2px var(--neon),0 0 18px var(--neon-soft)}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Sections">
+  <div class="wrap">
+    <div class="links" id="navlinks"></div>
+    <div class="theme" role="group" aria-label="Color theme">
+      <button type="button" data-set="auto">Auto</button><button type="button" data-set="light">Light</button><button type="button" data-set="dark">Dark</button>
+    </div>
+  </div>
+</nav>
+<main class="wrap" id="main"></main>
+<footer><div class="wrap" id="foot"></div></footer>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script id="brand-data" type="application/json">{"spec": {"palette": "pal-2.json", "name": "Rain in My Head", "title_accent": "Rain", "title": "Rain in My Head Brand", "kicker": "music player · brand reference", "default_theme": "dark", "lede": "A music player for late, rainy nights. Rain blue sets the calm, neon pink marks what's playing, and moon violet holds the moods. Small pieces of the early internet (pixel clocks and little windows) keep it playful.", "hero_label": "Rain falling into ripple rings under a violet crescent moon, with one neon pink line and a sparkle", "hero_svg": "<svg viewBox=\"0 0 400 320\" aria-hidden=\"true\"><g style=\"fill:none;stroke:var(--rain-text)\" stroke-width=\"2\"><ellipse cx=\"200\" cy=\"250\" rx=\"40\" ry=\"10\"/><ellipse cx=\"200\" cy=\"250\" rx=\"90\" ry=\"22\" opacity=\".7\"/><ellipse cx=\"200\" cy=\"250\" rx=\"150\" ry=\"38\" opacity=\".4\"/><\/g><path d=\"M300 40 a34 34 0 1 0 30 52 a28 28 0 1 1 -30 -52z\" style=\"fill:var(--dusk-soft)\"/><g style=\"stroke:var(--rain)\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M60 30v40M110 70v40M160 20v40M250 90v40M340 140v40M80 140v40M300 190v30M130 170v30\"/><\/g><path d=\"M200 120c-14 22-22 34-22 46a22 22 0 0 0 44 0c0-12-8-24-22-46z\" style=\"fill:var(--rain-soft);stroke:var(--rain-text)\" stroke-width=\"2\"/><path d=\"M40 300 C 120 270, 280 330, 360 290\" style=\"fill:none;stroke:var(--neon)\" stroke-width=\"5\" stroke-linecap=\"round\"/><g style=\"fill:var(--neon)\"><path d=\"M340 60l4 10 10 4-10 4-4 10-4-10-10-4 10-4z\"/><\/g><\/svg>", "stat": ["1", "neon glow per screen"], "brand": {"title": "Night rain, one neon light", "lede": "The mood board has four parts: rain, nocturnal scenes, neon, and early-internet nostalgia. Each brand color takes one job from them."}, "motifs": [{"name": "Rain", "color": "rain", "role": "calm and control", "text": "Ripple rings and droplets: play button, scrubber, volume, links. Most of the screen is rain.", "glyph_svg": "<svg width=\"64\" height=\"40\" viewBox=\"0 0 64 40\" aria-hidden=\"true\"><g style=\"fill:none;stroke:var(--rain-text)\" stroke-width=\"2.5\"><ellipse cx=\"32\" cy=\"24\" rx=\"8\" ry=\"3\"/><ellipse cx=\"32\" cy=\"24\" rx=\"18\" ry=\"7\"/><ellipse cx=\"32\" cy=\"24\" rx=\"28\" ry=\"12\" opacity=\".5\"/><\/g><\/svg>"}, {"name": "Neon", "color": "neon", "role": "what's playing now", "text": "The one glowing thing: the current track, a like, a live state. Like a neon sign on a wet street.", "glyph_svg": "<svg width=\"64\" height=\"40\" viewBox=\"0 0 64 40\" aria-hidden=\"true\"><path d=\"M6 30 C 20 6, 34 34, 58 10\" style=\"fill:none;stroke:var(--neon)\" stroke-width=\"5\" stroke-linecap=\"round\"/><\/svg>"}, {"name": "Dusk", "color": "dusk", "role": "moods and night scenes", "text": "Moon, doorway, and forest: mood tags, playlist covers, and the second chart series.", "glyph_svg": "<svg width=\"64\" height=\"40\" viewBox=\"0 0 64 40\" aria-hidden=\"true\"><path d=\"M30 4 a16 16 0 1 0 14 26 a13 13 0 1 1 -14 -26z\" style=\"fill:var(--dusk-text)\"/><\/svg>"}, {"name": "Static", "color": "rain", "role": "early-internet play", "text": "Pixel clocks (VT323), little window title bars, and sparkles for empty states, errors, and likes. Keep it small.", "glyph_svg": "<svg width=\"64\" height=\"40\" viewBox=\"0 0 64 40\" aria-hidden=\"true\"><g style=\"fill:none;stroke:var(--text)\" stroke-width=\"2\"><rect x=\"6\" y=\"6\" width=\"52\" height=\"30\" rx=\"2\"/><path d=\"M6 14h52\"/><\/g><g style=\"fill:var(--text)\"><rect x=\"50\" y=\"8\" width=\"4\" height=\"4\"/><\/g><\/svg>"}], "personality": {"caption": "How it should feel at 1am with headphones on.", "is": ["Calm", "Dreamy", "Cozy", "A little playful", "Nocturnal"], "is_not": ["Loud", "Corporate", "Bright daytime", "Cluttered"]}, "names": [["In headlines", "<b>Rain in My Head<\/b>, title case, \"in\" lowercase"], ["Short form", "<b>RIMH<\/b>, only for the app icon and file names"], ["Never", "\"Rain In My Head\" or \"RainInMyHead\""]], "roles": {"primary": "rain", "accent": "neon", "data": "rain", "highlight": "dusk"}, "color_rules": {"rain": "Buttons, links, controls, and focus rings. In light mode buttons use the darker rain step for white text.", "neon": "Now playing and likes only. One glow per screen (see Signature).", "dusk": "Mood tags, playlist covers, and night backdrops."}, "charts": {"series": [{"key": "rain", "label": "listening time"}, {"key": "dusk", "label": "comparison"}], "ramp": "rain", "title": "Listening data", "lede": "Stats stay calm: rain and dusk only. Neon is never a chart color.", "bars_label": "Example data · minutes listened per night", "heat_label": "Example data · plays by hour", "rules": ["Rain is always the first series.", "Neon never becomes a series; it is for what's playing now."]}, "signature": {"nav": "Signature", "title": "One neon glow per screen", "lede": "Neon only means \"this is playing now\" or \"you liked this.\" If two things glow, neither one stands out.", "do": {"html": "<div class=\"rimh-row\">Last Train Home <span class=\"cap\">4:12<\/span><\/div><div class=\"rimh-row rimh-on\">Neon Puddles <span class=\"cap\">3:41<\/span><\/div><div class=\"rimh-row\">Moon Doorway <span class=\"cap\">2:58<\/span><\/div>", "caption": "Only the playing track glows."}, "dont": {"html": "<div class=\"rimh-row rimh-on\">Last Train Home<\/div><div class=\"rimh-row rimh-on\">Neon Puddles<\/div><div class=\"rimh-row rimh-on\">Moon Doorway<\/div>", "caption": "Everything glows, so nothing reads as playing."}, "css": ".rimh-row{padding:.6rem .9rem;border-radius:var(--radius);display:flex;justify-content:space-between;margin-bottom:.4rem;background:var(--surface);color:var(--text)} .rimh-on{box-shadow:0 0 0 2px var(--neon),0 0 18px var(--neon-soft)}"}, "type": {"title": "Neon signs, soft windows, pixel clocks", "lede": "Tilt Neon looks like the bent glass tubes in the neon photos, Nunito's round shapes match the cute pastel windows, and VT323 brings the old-OS screens to timestamps and track numbers.", "display": {"family": "Tilt Neon", "weights": [400], "role": "Headlines", "sample": "Rain in My Head", "chars": "Aa Bb Gg Rr Il1 O0 0123456789", "use": "Screen titles and the wordmark. Never below 24px.", "fallback": "ui-sans-serif, system-ui, sans-serif"}, "ui": {"family": "Nunito", "weights": [400, 600, 700], "role": "Interface and body", "sample": "Let the rain play", "chars": "Aa Bb Gg Rr Il1 O0 0123456789", "use": "", "fallback": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif"}, "mono": {"family": "VT323", "weights": [400], "role": "Timestamps and track numbers", "sample": "font-variant-numeric: tabular-nums;", "chars": "Aa Bb Gg Rr Il1 O0 0123456789", "use": "", "fallback": "ui-monospace, SFMono-Regular, Menlo, monospace"}, "scale": [{"label": "Display", "spec": "Tilt Neon 2.75rem / 400", "font": "display", "size": "2.75rem", "weight": 400, "line": 1.1, "sample": "Let the rain play"}, {"label": "Heading", "spec": "Nunito 1.5rem / 700", "font": "ui", "size": "1.5rem", "weight": 700, "line": 1.25, "sample": "Midnight Drizzle"}, {"label": "Body", "spec": "Nunito 1.0625rem / 400", "font": "ui", "size": "1.0625rem", "weight": 400, "line": 1.6, "sample": "Rain in My Head turns your late-night listening into a quiet room. Pick a mood, and the player fills the screen with soft rain, slow neon, and the songs that fit."}, {"label": "Button", "spec": "Nunito 1rem / 700", "font": "ui", "size": "1rem", "weight": 700, "line": 1.2, "sample": "Play mood"}, {"label": "Caption", "spec": "Nunito 1rem / 600", "font": "ui", "size": "1rem", "weight": 600, "line": 1.5, "sample": "Neon Puddles · 3:41"}, {"label": "Time", "spec": "VT323 1.25rem / 400", "font": "mono", "size": "1.25rem", "weight": 400, "line": 1.2, "tabular": true, "sample": "01:24 / 03:41"}]}, "layout": {"title": "Layout", "lede": "One column on phones, a sidebar of moods on desktop.", "shell": "sidebar", "shell_label": "sidebar 240px · main column · player bar 80px", "radius": "0.75rem", "spacing": [4, 8, 12, 16, 24, 32, 48, 64], "facts": [["--radius", "0.75rem on cards and buttons; the play button is a circle"], ["player bar", "fixed to the bottom, 80px tall"]]}, "samples": {"kpis": [{"label": "Minutes this week", "value": "412", "delta": "+12%", "up": true}, {"label": "Moods played", "value": "9", "delta": "+2", "up": true}], "tabs": ["Now playing", "Moods", "Library"], "segments": ["Tonight", "This week"], "buttons": {"primary": "Play mood", "secondary": "Add to queue", "accent": "Like", "danger": "Delete playlist"}, "input": {"label": "Search songs or moods", "placeholder": "rainy train ride", "help": "Try a feeling, a place, or a time of night.", "error": "Nothing found. Try another mood."}, "notices": {"info": "Offline mode: playing saved songs.", "highlight": "New mood: Midnight Drizzle.", "error": "uh oh! That song couldn't load."}, "rows": [["Last Train Home", "done"], ["Neon Puddles", "selected"], ["Moon Doorway", "hover"]], "progress": 38, "tags": {"dusk": "Lo-fi", "rain": "Rainy"}}, "footer": "Rain in My Head · Moon violet palette · example copy"}, "roles": {"primary": "rain", "accent": "neon", "data": "rain", "highlight": "dusk"}, "neutrals": [{"token": "page", "name": "Page", "light": "#EFF2F6", "dark": "#16181C", "use": "Page background"}, {"token": "surface", "name": "Card", "light": "#FDFDFF", "dark": "#1C2026", "use": "Cards, sidebar, inputs"}, {"token": "raised", "name": "Raised", "light": "#E4E6EA", "dark": "#252A31", "use": "Hover rows, raised panels"}, {"token": "divider", "name": "Divider", "light": "#CED1D7", "dark": "#2C2F34", "use": "Row rules, quiet dividers"}, {"token": "line", "name": "Border", "light": "#A6ABB2", "dark": "#494D54", "use": "Borders, disabled states"}, {"token": "text-muted", "name": "Secondary", "light": "#5E646D", "dark": "#A5ABB4", "use": "Captions, icons, labels"}, {"token": "text", "name": "Text", "light": "#23272C", "dark": "#E1E5EA", "use": "Headings, body text"}], "brands": [{"key": "rain", "name": "Rain", "usage": "Primary buttons, links, player controls", "rule": "Buttons, links, controls, and focus rings. In light mode buttons use the darker rain step for white text.", "modes": {"light": {"base": "#4A78B8", "strong": "#28528C", "soft": "#9BB6DB", "surface": "#EDF4FE", "on": "#FFFFFF", "onLabel": "White text", "onRatio": 7.84, "fillStep": "strong", "baseOn": "#FFFFFF", "baseOnRatio": 4.49, "stepNames": {"base": "Base", "strong": "Dark", "soft": "Light", "surface": "Surface"}}, "dark": {"base": "#91B8EF", "strong": "#B1D2FF", "soft": "#334865", "surface": "#19222F", "on": "#16181C", "onLabel": "Dark text", "onRatio": 8.72, "fillStep": "base", "baseOn": "#16181C", "baseOnRatio": 8.72, "stepNames": {"base": "Base", "strong": "Bright", "soft": "Muted", "surface": "Surface"}}}}, {"key": "neon", "name": "Neon", "usage": "Now playing, likes, active states", "rule": "Now playing and likes only. One glow per screen (see Signature).", "modes": {"light": {"base": "#FF3FA4", "strong": "#CB047C", "soft": "#FF9EC7", "surface": "#FEEFF4", "on": "#23272C", "onLabel": "Dark text", "onRatio": 4.64, "fillStep": "base", "baseOn": "#23272C", "baseOnRatio": 4.64, "stepNames": {"base": "Base", "strong": "Dark", "soft": "Light", "surface": "Surface"}}, "dark": {"base": "#FEABCD", "strong": "#FECFE1", "soft": "#7F2E55", "surface": "#2D1C23", "on": "#16181C", "onLabel": "Dark text", "onRatio": 10.08, "fillStep": "base", "baseOn": "#16181C", "baseOnRatio": 10.08, "stepNames": {"base": "Base", "strong": "Bright", "soft": "Muted", "surface": "Surface"}}}}, {"key": "dusk", "name": "Dusk", "usage": "Moods, tags, playlist covers", "rule": "Mood tags, playlist covers, and night backdrops.", "modes": {"light": {"base": "#5D2968", "strong": "#380541", "soft": "#B192B8", "surface": "#F9F0FB", "on": "#FFFFFF", "onLabel": "White text", "onRatio": 10.59, "fillStep": "base", "baseOn": "#FFFFFF", "baseOnRatio": 10.59, "stepNames": {"base": "Base", "strong": "Dark", "soft": "Light", "surface": "Surface"}}, "dark": {"base": "#B285BC", "strong": "#C9A1D2", "soft": "#452E4B", "surface": "#281D2A", "on": "#16181C", "onLabel": "Dark text", "onRatio": 5.9, "fillStep": "base", "baseOn": "#16181C", "baseOnRatio": 5.9, "stepNames": {"base": "Base", "strong": "Bright", "soft": "Muted", "surface": "Surface"}}}}], "contrast": [{"label": "Body text on page", "cells": {"light": {"fg": "#23272C", "bg": "#EFF2F6", "ratio": 13.37, "level": "aaa"}, "dark": {"fg": "#E1E5EA", "bg": "#16181C", "ratio": 14.04, "level": "aaa"}}}, {"label": "Body text on card", "cells": {"light": {"fg": "#23272C", "bg": "#FDFDFF", "ratio": 14.78, "level": "aaa"}, "dark": {"fg": "#E1E5EA", "bg": "#1C2026", "ratio": 12.92, "level": "aaa"}}}, {"label": "Body text on raised", "cells": {"light": {"fg": "#23272C", "bg": "#E4E6EA", "ratio": 12.02, "level": "aaa"}, "dark": {"fg": "#E1E5EA", "bg": "#252A31", "ratio": 11.41, "level": "aaa"}}}, {"label": "Secondary text on page", "cells": {"light": {"fg": "#5E646D", "bg": "#EFF2F6", "ratio": 5.31, "level": "aa"}, "dark": {"fg": "#A5ABB4", "bg": "#16181C", "ratio": 7.68, "level": "aaa"}}}, {"label": "Secondary text on card", "cells": {"light": {"fg": "#5E646D", "bg": "#FDFDFF", "ratio": 5.87, "level": "aa"}, "dark": {"fg": "#A5ABB4", "bg": "#1C2026", "ratio": 7.07, "level": "aaa"}}}, {"label": "Secondary text on raised", "cells": {"light": {"fg": "#5E646D", "bg": "#E4E6EA", "ratio": 4.77, "level": "aa"}, "dark": {"fg": "#A5ABB4", "bg": "#252A31", "ratio": 6.24, "level": "aa"}}}, {"label": "Links (Rain text) on page", "cells": {"light": {"fg": "#28528C", "bg": "#EFF2F6", "ratio": 6.98, "level": "aa"}, "dark": {"fg": "#91B8EF", "bg": "#16181C", "ratio": 8.72, "level": "aaa"}}}, {"label": "Info (Rain text) on its surface", "cells": {"light": {"fg": "#28528C", "bg": "#EDF4FE", "ratio": 7.09, "level": "aaa"}, "dark": {"fg": "#91B8EF", "bg": "#19222F", "ratio": 7.86, "level": "aaa"}}}, {"label": "Button text on Rain", "cells": {"light": {"fg": "#FFFFFF", "bg": "#28528C", "ratio": 7.84, "level": "aaa"}, "dark": {"fg": "#16181C", "bg": "#91B8EF", "ratio": 8.72, "level": "aaa"}}}, {"label": "Button text on Neon", "cells": {"light": {"fg": "#23272C", "bg": "#FF3FA4", "ratio": 4.64, "level": "aa"}, "dark": {"fg": "#16181C", "bg": "#FEABCD", "ratio": 10.08, "level": "aaa"}}}, {"label": "Button text on Dusk", "cells": {"light": {"fg": "#FFFFFF", "bg": "#5D2968", "ratio": 10.59, "level": "aaa"}, "dark": {"fg": "#16181C", "bg": "#B285BC", "ratio": 5.9, "level": "aa"}}}, {"label": "Up delta on Rain surface", "cells": {"light": {"fg": "#28528C", "bg": "#EDF4FE", "ratio": 7.09, "level": "aaa"}, "dark": {"fg": "#91B8EF", "bg": "#19222F", "ratio": 7.86, "level": "aaa"}}}, {"label": "Error text on error surface", "cells": {"light": {"fg": "#A92321", "bg": "#FEF0EE", "ratio": 6.41, "level": "aa"}, "dark": {"fg": "#E6867B", "bg": "#2E1C19", "ratio": 6.21, "level": "aa"}}}, {"label": "Button text on error", "cells": {"light": {"fg": "#FFFFFF", "bg": "#CC3430", "ratio": 5.12, "level": "aa"}, "dark": {"fg": "#16181C", "bg": "#DF695E", "ratio": 5.34, "level": "aa"}}}, {"label": "Border on page", "cells": {"light": {"fg": "#A6ABB2", "bg": "#EFF2F6", "ratio": 2.05, "level": "no"}, "dark": {"fg": "#494D54", "bg": "#16181C", "ratio": 2.09, "level": "no"}}}], "series": [{"key": "rain", "name": "Rain", "label": "listening time", "modes": {"light": {"hex": "#4572B2", "page": 4.34, "card": 4.8}, "dark": {"hex": "#648EC8", "page": 5.28, "card": 4.86}}}, {"key": "dusk", "name": "Dusk", "label": "comparison", "modes": {"light": {"hex": "#7A4586", "page": 6.18, "card": 6.83}, "dark": {"hex": "#875991", "page": 3.27, "card": 3.01}}}], "ramp": {"light": ["#D5E6FF", "#B0D1FF", "#92BAF3", "#78A5E3", "#608FD0", "#4C7ABA", "#3B66A1", "#2D5286", "#224069", "#1A2E4A"], "dark": ["#1E2E45", "#294061", "#35537C", "#446696", "#567AAE", "#6A8FC3", "#81A5D7", "#9ABAE8", "#B6D0F5", "#D5E6FF"]}, "rampFrom": "Rain", "rampFirst": {"light": 1.12, "dark": 1.29}, "rampOn": {"light": ["#23272C", "#23272C", "#23272C", "#23272C", "#23272C", "#FFFFFF", "#FFFFFF", "#FFFFFF", "#FFFFFF", "#FFFFFF"], "dark": ["#FFFFFF", "#FFFFFF", "#FFFFFF", "#FFFFFF", "#FFFFFF", "#23272C", "#23272C", "#23272C", "#23272C", "#23272C"]}, "dimRatio": {"light": 2.25, "dark": 2.26}, "error": {"light": {"base": "#CC3430", "strong": "#A92321", "soft": "#F6C3BC", "surface": "#FEF0EE", "on": "#FFFFFF"}, "dark": {"base": "#DF695E", "strong": "#E6867B", "soft": "#552D29", "surface": "#2E1C19", "on": "#16181C"}}, "passes": ["All 22 required text pairs reach AA, and 13 reach AAA.", "Light mode button text: 4.6:1 (Neon) to 10:1 (Dusk).", "Dark mode button text: 5.9:1 (Dusk) to 10:1 (Neon).", "Light mode chart steps: closest pair is Rain/Dusk under deuteranopia, ΔEOK 0.077 (flag under 0.07).", "Dark mode chart steps: closest pair is Rain/Dusk under deuteranopia, ΔEOK 0.109 (flag under 0.07)."], "watch": ["Both modes: Brand colors that look alike with color blindness: rain/neon (protanopia). Don't let color alone tell them apart; add labels or icons.", "Light mode: Light chart fills that look alike with color blindness: rain/neon (protanopia); rain/dusk (deuteranopia). Label chart series directly or add patterns.", "Both modes: The border grey is about 2.0:1 on the page. That's fine for dividers and disabled states, but placeholder text needs 4.5:1, so use the secondary text grey for placeholders and input outlines.", "Both modes: The soft rain, neon and dusk fills are under 3:1 against the page. When a chart relies on them, add a darker outline or direct labels.", "Dark mode: Muted chart fills that look alike with color blindness: rain/neon (protanopia and deuteranopia); rain/dusk (deuteranopia); neon/dusk (protanopia). Label chart series directly or add patterns."], "always": ["Pair the error red with an icon and a word (\"Sync failed\"), never color alone.", "Keep a legend or direct labels on any chart with two or more series.", "Focus rings: a 2px outline in the primary text color, 2px offset.", "Respect prefers-reduced-motion for any animation."], "stats": [["3", "brand colors"], ["7", "neutrals"], ["10", "ramp steps"], ["22/22", "text pairs pass AA"], ["1", "neon glow per screen"]], "spacing": [4, 8, 12, 16, 24, 32, 48, 64], "radius": "0.75rem", "fonts": {"display": {"family": "Tilt Neon", "weights": [400], "role": "Headlines", "sample": "Rain in My Head", "chars": "Aa Bb Gg Rr Il1 O0 0123456789", "use": "Screen titles and the wordmark. Never below 24px.", "fallback": "ui-sans-serif, system-ui, sans-serif"}, "ui": {"family": "Nunito", "weights": [400, 600, 700], "role": "Interface and body", "sample": "Let the rain play", "chars": "Aa Bb Gg Rr Il1 O0 0123456789", "use": "", "fallback": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif"}, "mono": {"family": "VT323", "weights": [400], "role": "Timestamps and track numbers", "sample": "font-variant-numeric: tabular-nums;", "chars": "Aa Bb Gg Rr Il1 O0 0123456789", "use": "", "fallback": "ui-monospace, SFMono-Regular, Menlo, monospace"}}, "css": ":root {\n  /* Surfaces and text */\n  --page: #EFF2F6;\n  --surface: #FDFDFF;\n  --raised: #E4E6EA;\n  --divider: #CED1D7;\n  --line: #A6ABB2;\n  --text-muted: #5E646D;\n  --text: #23272C;\n  /* Brand colors: base, strong (hover), soft (tags, fills), surface (tinted cards), fill (button background: base, or strong when text fails on base), on- (text on fill), -text (as colored text) */\n  --rain: #4A78B8;\n  --rain-strong: #28528C;\n  --rain-soft: #9BB6DB;\n  --rain-surface: #EDF4FE;\n  --rain-fill: #28528C;\n  --on-rain: #FFFFFF;\n  --rain-text: #28528C;\n  --neon: #FF3FA4;\n  --neon-strong: #CB047C;\n  --neon-soft: #FF9EC7;\n  --neon-surface: #FEEFF4;\n  --neon-fill: #FF3FA4;\n  --on-neon: #23272C;\n  --neon-text: #CB047C;\n  --dusk: #5D2968;\n  --dusk-strong: #380541;\n  --dusk-soft: #B192B8;\n  --dusk-surface: #F9F0FB;\n  --dusk-fill: #5D2968;\n  --on-dusk: #FFFFFF;\n  --dusk-text: #5D2968;\n  /* Status */\n  --error: #CC3430;\n  --error-strong: #A92321;\n  --error-soft: #F6C3BC;\n  --error-surface: #FEF0EE;\n  --on-error: #FFFFFF;\n  /* Chart marks and the sequential ramp */\n  --chart-rain: #4572B2;\n  --chart-dusk: #7A4586;\n  --ramp-1: #D5E6FF;\n  --ramp-2: #B0D1FF;\n  --ramp-3: #92BAF3;\n  --ramp-4: #78A5E3;\n  --ramp-5: #608FD0;\n  --ramp-6: #4C7ABA;\n  --ramp-7: #3B66A1;\n  --ramp-8: #2D5286;\n  --ramp-9: #224069;\n  --ramp-10: #1A2E4A;\n  --ramp-dim: #78A5E3;\n  /* Roles: components use these, so a role can move to another brand color in one place */\n  --primary: var(--rain);\n  --primary-strong: var(--rain-strong);\n  --primary-soft: var(--rain-soft);\n  --primary-surface: var(--rain-surface);\n  --primary-fill: var(--rain-fill);\n  --primary-text: var(--rain-text);\n  --on-primary: var(--on-rain);\n  --accent: var(--neon);\n  --accent-strong: var(--neon-strong);\n  --accent-soft: var(--neon-soft);\n  --accent-surface: var(--neon-surface);\n  --accent-fill: var(--neon-fill);\n  --accent-text: var(--neon-text);\n  --on-accent: var(--on-neon);\n  --highlight: var(--dusk);\n  --highlight-strong: var(--dusk-strong);\n  --highlight-soft: var(--dusk-soft);\n  --highlight-surface: var(--dusk-surface);\n  --highlight-fill: var(--dusk-fill);\n  --highlight-text: var(--dusk-text);\n  --on-highlight: var(--on-dusk);\n  --data: var(--rain);\n  --data-strong: var(--rain-strong);\n  --data-soft: var(--rain-soft);\n  --data-surface: var(--rain-surface);\n  --data-fill: var(--rain-fill);\n  --data-text: var(--rain-text);\n  --on-data: var(--on-rain);\n  /* Type, shape, space */\n  --font-display: \"Tilt Neon\", ui-sans-serif, system-ui, sans-serif;\n  --font: \"Nunito\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif;\n  --mono: \"VT323\", ui-monospace, SFMono-Regular, Menlo, monospace;\n  --radius: 0.75rem;\n  --space-1: 4px;\n  --space-2: 8px;\n  --space-3: 12px;\n  --space-4: 16px;\n  --space-5: 24px;\n  --space-6: 32px;\n  --space-7: 48px;\n  --space-8: 64px;\n  color-scheme: light;\n}\n@media (prefers-color-scheme: dark) {\n  :root:not([data-theme=\"light\"]) {\n    /* Surfaces and text */\n    --page: #16181C;\n    --surface: #1C2026;\n    --raised: #252A31;\n    --divider: #2C2F34;\n    --line: #494D54;\n    --text-muted: #A5ABB4;\n    --text: #E1E5EA;\n    /* Brand colors: base, strong (hover), soft (tags, fills), surface (tinted cards), fill (button background: base, or strong when text fails on base), on- (text on fill), -text (as colored text) */\n    --rain: #91B8EF;\n    --rain-strong: #B1D2FF;\n    --rain-soft: #334865;\n    --rain-surface: #19222F;\n    --rain-fill: #91B8EF;\n    --on-rain: #16181C;\n    --rain-text: #91B8EF;\n    --neon: #FEABCD;\n    --neon-strong: #FECFE1;\n    --neon-soft: #7F2E55;\n    --neon-surface: #2D1C23;\n    --neon-fill: #FEABCD;\n    --on-neon: #16181C;\n    --neon-text: #FEABCD;\n    --dusk: #B285BC;\n    --dusk-strong: #C9A1D2;\n    --dusk-soft: #452E4B;\n    --dusk-surface: #281D2A;\n    --dusk-fill: #B285BC;\n    --on-dusk: #16181C;\n    --dusk-text: #B285BC;\n    /* Status */\n    --error: #DF695E;\n    --error-strong: #E6867B;\n    --error-soft: #552D29;\n    --error-surface: #2E1C19;\n    --on-error: #16181C;\n    /* Chart marks and the sequential ramp */\n    --chart-rain: #648EC8;\n    --chart-dusk: #875991;\n    --ramp-1: #1E2E45;\n    --ramp-2: #294061;\n    --ramp-3: #35537C;\n    --ramp-4: #446696;\n    --ramp-5: #567AAE;\n    --ramp-6: #6A8FC3;\n    --ramp-7: #81A5D7;\n    --ramp-8: #9ABAE8;\n    --ramp-9: #B6D0F5;\n    --ramp-10: #D5E6FF;\n    --ramp-dim: #35537C;\n    color-scheme: dark;\n  }\n}\n:root[data-theme=\"dark\"] {\n  /* Surfaces and text */\n  --page: #16181C;\n  --surface: #1C2026;\n  --raised: #252A31;\n  --divider: #2C2F34;\n  --line: #494D54;\n  --text-muted: #A5ABB4;\n  --text: #E1E5EA;\n  /* Brand colors: base, strong (hover), soft (tags, fills), surface (tinted cards), fill (button background: base, or strong when text fails on base), on- (text on fill), -text (as colored text) */\n  --rain: #91B8EF;\n  --rain-strong: #B1D2FF;\n  --rain-soft: #334865;\n  --rain-surface: #19222F;\n  --rain-fill: #91B8EF;\n  --on-rain: #16181C;\n  --rain-text: #91B8EF;\n  --neon: #FEABCD;\n  --neon-strong: #FECFE1;\n  --neon-soft: #7F2E55;\n  --neon-surface: #2D1C23;\n  --neon-fill: #FEABCD;\n  --on-neon: #16181C;\n  --neon-text: #FEABCD;\n  --dusk: #B285BC;\n  --dusk-strong: #C9A1D2;\n  --dusk-soft: #452E4B;\n  --dusk-surface: #281D2A;\n  --dusk-fill: #B285BC;\n  --on-dusk: #16181C;\n  --dusk-text: #B285BC;\n  /* Status */\n  --error: #DF695E;\n  --error-strong: #E6867B;\n  --error-soft: #552D29;\n  --error-surface: #2E1C19;\n  --on-error: #16181C;\n  /* Chart marks and the sequential ramp */\n  --chart-rain: #648EC8;\n  --chart-dusk: #875991;\n  --ramp-1: #1E2E45;\n  --ramp-2: #294061;\n  --ramp-3: #35537C;\n  --ramp-4: #446696;\n  --ramp-5: #567AAE;\n  --ramp-6: #6A8FC3;\n  --ramp-7: #81A5D7;\n  --ramp-8: #9ABAE8;\n  --ramp-9: #B6D0F5;\n  --ramp-10: #D5E6FF;\n  --ramp-dim: #35537C;\n  color-scheme: dark;\n}", "counts": {"pairs": 22, "aa_pass": 22, "aaa_pass": 13, "cvd_warnings": 8}, "paletteName": "Rain in My Head"}</script>
+<script>
+(function () {
+  var D = JSON.parse(document.getElementById('brand-data').textContent);
+  var S = D.spec, R = D.roles;
+  var root = document.documentElement;
+  var mq = window.matchMedia('(prefers-color-scheme: dark)');
+  var main = document.getElementById('main');
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function h(tag, cls, inner) { var e = el(tag, cls); e.innerHTML = inner; return e; }
+  // Text that differs by mode: both values ride on the element and applyMode() picks one.
+  function md(tag, cls, light, dark) { var e = el(tag, cls); e.setAttribute('data-light', light); e.setAttribute('data-dark', dark); return e; }
+  function mode() { return root.getAttribute('data-theme') || (mq.matches ? 'dark' : 'light'); }
+  function applyMode() {
+    var m = mode();
+    document.querySelectorAll('[data-light]').forEach(function (e) { e.textContent = e.getAttribute('data-' + m); });
+    document.querySelectorAll('[data-on-light]').forEach(function (e) { e.style.color = e.getAttribute('data-on-' + m); });
+    var set = root.getAttribute('data-theme') || 'auto';
+    document.querySelectorAll('.theme button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-set') === set ? 'true' : 'false'); });
+  }
+  var toastTimer;
+  function toast(msg) { var t = document.getElementById('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; }, 1400); }
+  function copy(text, label) {
+    try { navigator.clipboard.writeText(text).then(function () { toast('Copied ' + label); }, function () { toast(text); }); } catch (e) { toast(text); }
+  }
+  // A swatch for a token: shows the active mode's hex and copies it.
+  function sw(token, values, name, use, chipText) {
+    var b = el('button', 'sw'); b.type = 'button';
+    var chip = el('div', 'chip-c'); chip.style.background = 'var(--' + token + ')';
+    if (chipText) { chip.textContent = chipText; }
+    b.appendChild(chip);
+    if (name) b.appendChild(el('span', 'nm', name));
+    b.appendChild(md('span', 'hx', values.light, values.dark));
+    if (use) b.appendChild(el('span', 'use', use));
+    b.setAttribute('aria-label', 'Copy ' + (name || token));
+    b.addEventListener('click', function () { var v = values[mode()]; copy(v, v); });
+    return b;
+  }
+  function section(id, n, eyebrow, title, lede) {
+    var s = el('section'); s.id = id;
+    var hd = el('header');
+    hd.appendChild(el('div', 'eyebrow', n + ' · ' + eyebrow));
+    hd.appendChild(el('h2', null, title));
+    if (lede) hd.appendChild(h('p', 'lede', lede));
+    s.appendChild(hd);
+    main.appendChild(s);
+    return s;
+  }
+  function list(items) { var u = el('ul', 'list'); items.forEach(function (t) { u.appendChild(h('li', null, t)); }); return u; }
+  function frame(title, child) { var f = el('div', 'frame'); if (title) f.appendChild(el('h3', null, title)); if (child) f.appendChild(child); return f; }
+  var byKey = {}; D.brands.forEach(function (b) { byKey[b.key] = b; });
+
+  // ---------- hero ----------
+  var hero = el('header', 'hero');
+  var copyCol = el('div', 'hero-copy');
+  if (S.kicker) copyCol.appendChild(el('div', 'kicker', S.kicker));
+  var h1 = el('h1');
+  var accent = S.title_accent && S.name.indexOf(S.title_accent) >= 0 ? S.title_accent : '';
+  if (accent) {
+    var i = S.name.indexOf(accent);
+    h1.appendChild(document.createTextNode(S.name.slice(0, i)));
+    h1.appendChild(el('span', null, accent));
+    h1.appendChild(document.createTextNode(S.name.slice(i + accent.length)));
+  } else h1.textContent = S.name;
+  copyCol.appendChild(h1);
+  if (S.lede) copyCol.appendChild(h('p', 'lede', S.lede));
+  var stats = el('div', 'stats');
+  D.stats.forEach(function (s) { var d = el('div', 'stat'); d.appendChild(el('b', null, s[0])); d.appendChild(el('span', null, s[1])); stats.appendChild(d); });
+  copyCol.appendChild(stats);
+  hero.appendChild(copyCol);
+  if (S.hero_svg) {
+    var art = h('div', 'art', S.hero_svg);
+    art.setAttribute('role', 'img'); art.setAttribute('aria-label', S.hero_label || S.name);
+    hero.appendChild(art);
+  }
+  main.appendChild(hero);
+
+  var nav = [];
+  var n = 0;
+  function add(id, label) { nav.push([id, label]); return ++n; }
+
+  // ---------- 1 brand ----------
+  var B = S.brand || {};
+  var hasBrand = B.title || (S.motifs && S.motifs.length) || S.personality || (S.names && S.names.length);
+  var s1 = hasBrand ? section('brand', add('brand', 'Brand'), 'Brand', B.title || 'What the brand is about', B.lede) : el('div');
+  if (S.motifs && S.motifs.length) {
+    var mg = el('div', 'cols4');
+    S.motifs.forEach(function (m) {
+      var c = el('div', 'motif');
+      if (m.glyph_svg) c.appendChild(h('div', 'glyph', m.glyph_svg));
+      c.appendChild(el('h3', null, m.name));
+      var role = el('div', 'role', '→ ' + m.role);
+      if (m.color && byKey[m.color]) role.style.color = 'var(--' + m.color + '-text)';
+      c.appendChild(role);
+      c.appendChild(h('p', null, m.text));
+      mg.appendChild(c);
+    });
+    s1.appendChild(mg);
+  }
+  var row2 = el('div', 'cols2');
+  if (S.personality) {
+    var pf = frame('Personality');
+    if (S.personality.caption) pf.appendChild(el('p', 'cap', S.personality.caption));
+    var yes = el('div', 'voice'); (S.personality.is || []).forEach(function (t) { yes.appendChild(el('span', null, t)); });
+    var no = el('div', 'voice'); (S.personality.is_not || []).forEach(function (t) { no.appendChild(el('span', 'no', t)); });
+    pf.appendChild(yes); pf.appendChild(no);
+    row2.appendChild(pf);
+  }
+  if (S.names && S.names.length) {
+    var dl = el('dl', 'names');
+    S.names.forEach(function (r) { dl.appendChild(el('dt', null, r[0])); dl.appendChild(h('dd', null, r[1])); });
+    row2.appendChild(frame('The name', dl));
+  }
+  if (row2.children.length) s1.appendChild(row2);
+
+  // ---------- 2 color ----------
+  var s2 = section('color', add('color', 'Color'), 'Color', 'Seven neutrals, ' + D.brands.length + ' brand colors, light and dark',
+    'The neutrals are tinted toward ' + esc(byKey[R.primary].name.toLowerCase()) + ' so they look chosen, not default. Every brand color has four steps: <b>Base</b> for buttons and brand moments, a <b>strong</b> step for hover (Dark in light mode, Bright in dark mode), a <b>soft</b> step for tags and fills, and <b>Surface</b> for tinted cards. Switch the theme at the top right to see both modes. Click any swatch to copy its hex.');
+  var ng = el('div', 'neutrals');
+  D.neutrals.forEach(function (x) { ng.appendChild(sw(x.token, x, x.name, x.use)); });
+  s2.appendChild(ng);
+  var bg = el('div', 'cols4');
+  D.brands.forEach(function (b) {
+    var card = el('div', 'brand-card');
+    var hdr = el('div', 'hdr'); hdr.appendChild(el('h3', null, b.name)); hdr.appendChild(el('span', 'use', b.usage)); card.appendChild(hdr);
+    var big = el('button', 'sw'); big.type = 'button'; big.setAttribute('aria-label', 'Copy ' + b.name + ' base');
+    var chip = el('div', 'big'); chip.style.background = 'var(--' + b.key + ')';
+    chip.setAttribute('data-on-light', b.modes.light.baseOn); chip.setAttribute('data-on-dark', b.modes.dark.baseOn);
+    chip.appendChild(el('span', null, 'Aa ' + b.name));
+    chip.appendChild(md('span', 'r', b.modes.light.baseOnRatio + ':1', b.modes.dark.baseOnRatio + ':1'));
+    big.appendChild(chip);
+    function baseNote(mm) {
+      var x = b.modes[mm];
+      return 'Base ' + x.base + ' · ' + (x.fillStep === 'base' ? x.onLabel.toLowerCase() : 'no text passes; buttons use ' + x.stepNames.strong + ' (' + x.onRatio + ':1)');
+    }
+    big.appendChild(md('span', 'hx', baseNote('light'), baseNote('dark')));
+    big.addEventListener('click', function () { var v = b.modes[mode()].base; copy(v, v); });
+    card.appendChild(big);
+    var st = el('div', 'steps');
+    ['strong', 'soft', 'surface'].forEach(function (s) {
+      var btn = sw(b.key + '-' + s, { light: b.modes.light[s], dark: b.modes.dark[s] });
+      btn.insertBefore(md('span', 'nm', b.modes.light.stepNames[s], b.modes.dark.stepNames[s]), btn.children[1]);
+      st.appendChild(btn);
+    });
+    card.appendChild(st);
+    if (b.rule) card.appendChild(h('p', 'rule', b.rule));
+    bg.appendChild(card);
+  });
+  s2.appendChild(bg);
+  var labels = { aaa: 'AAA', aa: 'AA', ui: 'UI only', no: 'below 3:1' };
+  var tw = el('div', 'tbl-wrap'); var tb = el('table');
+  tb.innerHTML = '<thead><tr><th>Pair</th><th>Light mode</th><th>Dark mode</th></tr></thead>';
+  var tbody = el('tbody');
+  D.contrast.forEach(function (r) {
+    var tr = el('tr'); tr.appendChild(el('td', null, r.label));
+    ['light', 'dark'].forEach(function (m) {
+      var c = r.cells[m];
+      tr.appendChild(h('td', null, '<span class="pair" style="background:' + c.bg + ';color:' + c.fg + '">Aa</span><span class="ratio">' + c.ratio.toFixed(2) + ':1</span><span class="badge ' + c.level + '">' + labels[c.level] + '</span>'));
+    });
+    tbody.appendChild(tr);
+  });
+  tb.appendChild(tbody); tw.appendChild(tb); s2.appendChild(tw);
+  s2.appendChild(el('p', 'cap', 'Measured with brand-palette\'s checker, never rounded up. AAA is 7:1, AA is 4.5:1, and UI marks and large text need 3:1. ' +
+    (S.error && byKey[S.error] ? byKey[S.error].name + ' doubles as the error color, so it never appears as a chart series.' : 'The error red is derived for status and is not a brand color.')));
+
+  // ---------- 3 charts ----------
+  var C = S.charts || {};
+  var s3 = section('charts', add('charts', 'Charts'), 'Charts', C.title || 'Chart colors are their own steps',
+    C.lede || 'Brand bases are tuned for buttons and text, which often makes them too light or too dark for chart marks. Charts use their own mid-tone steps instead, each at least 3:1 on the page and on cards, and spaced apart in lightness so they stay distinct under simulated color blindness.');
+  root.style.setProperty('--chart-sel', 'var(--chart-' + (C.ramp || R.data) + ', var(--' + R.data + '))');
+  var cg = el('div', 'cols3');
+  D.series.forEach(function (s, idx) {
+    var b = sw('chart-' + s.key, { light: s.modes.light.hex, dark: s.modes.dark.hex }, 'Series ' + (idx + 1) + ' · ' + s.name, s.label);
+    b.appendChild(md('span', 'use', s.modes.light.page + ':1 on page, ' + s.modes.light.card + ':1 on card', s.modes.dark.page + ':1 on page, ' + s.modes.dark.card + ':1 on card'));
+    var code = el('code', null, '--chart-' + s.key); var wrapc = el('span', 'use'); wrapc.appendChild(code); b.appendChild(wrapc);
+    cg.appendChild(b);
+  });
+  s3.appendChild(cg);
+  var rf = el('div', 'frame');
+  var rbar = el('div', 'copybar'); rbar.appendChild(el('h3', null, 'Heatmap ramp, low to high'));
+  rbar.appendChild(md('span', 'cap', 'one hue (' + D.rampFrom + ') · step 1 is ' + D.rampFirst.light + ':1 on the page', 'one hue (' + D.rampFrom + ') · step 1 is ' + D.rampFirst.dark + ':1 on the page'));
+  rf.appendChild(rbar);
+  var rp = el('div', 'ramp');
+  for (var ri = 0; ri < 10; ri++) {
+    var rb = sw('ramp-' + (ri + 1), { light: D.ramp.light[ri], dark: D.ramp.dark[ri] }, null, null, String(ri + 1));
+    rb.firstChild.setAttribute('data-on-light', D.rampOn.light[ri]); rb.firstChild.setAttribute('data-on-dark', D.rampOn.dark[ri]);
+    rp.appendChild(rb);
+  }
+  rf.appendChild(rp);
+  rf.appendChild(md('p', 'cap',
+    'Low values sit close to the page color and high values stand out, so the ramp runs light to dark in light mode. Unselected bars use --ramp-dim (' + D.dimRatio.light + ':1 on the page): context, not data.',
+    'Low values sit close to the page color and high values stand out, so the ramp runs dark to light in dark mode. Unselected bars use --ramp-dim (' + D.dimRatio.dark + ':1 on the page): context, not data.'));
+  s3.appendChild(rf);
+  var demo = el('div', 'cols2');
+  var bf = el('div', 'frame');
+  bf.appendChild(el('div', 'eyebrow', C.bars_label || 'Example data · per month'));
+  var bars = el('div', 'bars'); bars.setAttribute('role', 'img'); bars.setAttribute('aria-label', 'Example bar chart with one month selected');
+  [62, 88, 100, 70, 58, 44, 36, 30].forEach(function (v, i) { var sp = el('span', i === 2 ? 'sel' : null); sp.style.height = v + '%'; bars.appendChild(sp); });
+  bf.appendChild(bars);
+  bf.appendChild(h('div', 'bar-x', '<span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span>'));
+  bf.appendChild(h('p', 'cap', 'The selected period is <code>--chart-' + esc(C.ramp || R.data) + '</code> and the rest drop to <code>--ramp-dim</code>.'));
+  demo.appendChild(bf);
+  var hf = el('div', 'frame');
+  hf.appendChild(el('div', 'eyebrow', C.heat_label || 'Example data · by hour of day'));
+  var heat = el('div', 'heat'); heat.setAttribute('role', 'img'); heat.setAttribute('aria-label', 'Example heatmap by hour of day');
+  for (var d = 0; d < 7; d++) for (var hr = 0; hr < 24; hr++) {
+    var base = Math.exp(-Math.pow((hr - 14) / 5, 2)), wk = d >= 5 ? 0.55 : 1, wob = ((d * 7 + hr * 13) % 5) / 25;
+    var v2 = Math.min(0.999, Math.max(0, (base * wk + wob) * 0.95));
+    var cell = el('i'); cell.style.background = 'var(--ramp-' + (Math.floor(v2 * 10) + 1) + ')'; heat.appendChild(cell);
+  }
+  hf.appendChild(heat);
+  hf.appendChild(h('div', 'bar-x', '<span style="text-align:left">0h</span><span>6h</span><span>12h</span><span>18h</span><span style="text-align:right">23h</span>'));
+  hf.appendChild(el('p', 'cap', 'Cells use the 10-step ramp with a 2px page-colored gap.'));
+  demo.appendChild(hf);
+  s3.appendChild(demo);
+  var lr = el('div', 'cols2');
+  var lg = el('div', 'legend-row');
+  D.series.forEach(function (s) { var sp = el('span'); var dot = el('span', 'dot'); dot.style.background = 'var(--chart-' + s.key + ')'; sp.appendChild(dot); sp.appendChild(document.createTextNode(s.name + (s.label ? ': ' + s.label : ''))); lg.appendChild(sp); });
+  lr.appendChild(frame('Series order', lg));
+  if (C.rules && C.rules.length) lr.appendChild(frame('Rules', list(C.rules)));
+  s3.appendChild(lr);
+
+  // ---------- 4 signature ----------
+  var G = S.signature;
+  if (G) {
+    var s4 = section('signature', add('signature', G.nav || 'Signature'), G.nav || 'Signature', G.title, G.lede);
+    var dd = el('div', 'cols2');
+    [['ok', 'Do', G.do], ['bad', "Don't", G.dont]].forEach(function (x) {
+      if (!x[2]) return;
+      var f = el('div', 'frame'); f.appendChild(el('div', 'verdict ' + x[0], x[1]));
+      f.appendChild(h('div', null, x[2].html)); if (x[2].caption) f.appendChild(h('p', 'cap', x[2].caption));
+      dd.appendChild(f);
+    });
+    s4.appendChild(dd);
+    if (G.css) s4.appendChild(el('pre', null, G.css.trim()));
+  }
+
+  // ---------- 5 type ----------
+  var T = S.type || {};
+  var s5 = section('type', add('type', 'Typography'), 'Typography', T.title || (D.fonts.display.family === D.fonts.ui.family ? D.fonts.ui.family + ' for everything, ' + D.fonts.mono.family + ' for code' : D.fonts.display.family + ', ' + D.fonts.ui.family + ' and ' + D.fonts.mono.family), T.lede);
+  var fg = el('div', D.fonts.display.family === D.fonts.ui.family ? 'cols2' : 'cols3');
+  [['display', '--font-display'], ['ui', '--font'], ['mono', '--mono']].forEach(function (x) {
+    var f = D.fonts[x[0]];
+    if (x[0] === 'display' && f.family === D.fonts.ui.family) return;
+    var c = el('div', 'font-card');
+    c.appendChild(h('div', 'eyebrow', esc(f.role || x[0]) + ' · <code>' + x[1] + '</code>'));
+    var spec = el('div', 'spec', f.sample || f.family); spec.style.fontFamily = 'var(' + x[1] + ')'; spec.style.fontWeight = f.sample_weight || 600;
+    if (x[0] === 'mono') spec.style.fontSize = '1.8rem';
+    c.appendChild(spec);
+    var ch = el('div', 'chars', f.chars || 'Aa Bb Cc · 0123456789'); ch.style.fontFamily = 'var(' + x[1] + ')'; c.appendChild(ch);
+    c.appendChild(h('p', 'cap', esc(f.family) + ', weights ' + (f.weights || [400]).join(', ') + '. ' + (f.use || '')));
+    fg.appendChild(c);
+  });
+  s5.appendChild(fg);
+  if (T.scale && T.scale.length) {
+    var sc = el('div', 'scale');
+    T.scale.forEach(function (r) {
+      var rw = el('div', 'srow');
+      rw.appendChild(h('div', 'lbl', '<b>' + esc(r.label) + '</b><span>' + esc(r.spec) + '</span>'));
+      var ex = el('div', 'ex', r.sample);
+      ex.style.fontSize = r.size || '1rem'; ex.style.fontWeight = r.weight || 400; ex.style.lineHeight = r.line || 1.3;
+      ex.style.fontFamily = 'var(' + ({ display: '--font-display', ui: '--font', mono: '--mono' }[r.font || 'ui']) + ')';
+      if (r.muted) ex.style.color = 'var(--text-muted)';
+      if (r.tabular) ex.style.fontVariantNumeric = 'tabular-nums';
+      rw.appendChild(ex); sc.appendChild(rw);
+    });
+    s5.appendChild(sc);
+  }
+
+  // ---------- 6 layout ----------
+  var L = S.layout || {};
+  var s6 = section('layout', add('layout', 'Layout'), 'Layout', L.title || 'Grid, spacing and shape', L.lede);
+  var lc = el('div', 'cols2');
+  var lf = el('div', 'frame');
+  var shell = el('div', 'shell ' + (L.shell === 'sidebar' ? 'sidebar' : 'site'));
+  shell.setAttribute('role', 'img'); shell.setAttribute('aria-label', L.shell === 'sidebar' ? 'Diagram: sidebar on the left, main column on the right' : 'Diagram: top bar above a 12-column content grid');
+  if (L.shell === 'sidebar') {
+    shell.innerHTML = '<div class="sb"><i class="on"></i><i></i><i></i><i></i><span>sidebar</span></div><div class="mn"><div class="h"></div><div class="grid12">' + new Array(13).join('<i></i>') + '</div><span>' + esc(L.shell_label || 'main column') + '</span></div>';
+  } else {
+    shell.innerHTML = '<div class="tb"><i class="on"></i><i></i><i></i><i></i></div><div class="mn"><div class="h"></div><div class="grid12">' + new Array(13).join('<i></i>') + '</div><span>' + esc(L.shell_label || '12 columns') + '</span></div>';
+  }
+  lf.appendChild(shell);
+  if (L.facts && L.facts.length) {
+    var fdl = el('dl', 'facts');
+    L.facts.forEach(function (r) { fdl.appendChild(el('dt', null, r[0])); fdl.appendChild(h('dd', null, r[1])); });
+    lf.appendChild(fdl);
+  }
+  lc.appendChild(lf);
+  var spf = frame('Spacing scale');
+  D.spacing.forEach(function (px, i) {
+    var r = h('div', 'sp', '<span>--space-' + (i + 1) + '</span><span style="display:flex;align-items:center;gap:10px"><i style="width:' + Math.min(px * 4, 260) + 'px"></i>' + px + 'px</span>');
+    spf.appendChild(r);
+  });
+  lc.appendChild(spf);
+  s6.appendChild(lc);
+
+  // ---------- 7 components ----------
+  var X = S.samples;
+  var s7 = section('components', add('components', 'Components'), 'Components', S.components_title || 'The pieces, live',
+    S.components_lede || 'Every specimen uses the role tokens (<code>--primary</code>, <code>--accent</code>, <code>--data</code>, <code>--highlight</code>), so moving a role to another brand color is a one-line change. The tabs, toggles and input are live.');
+  var kg = el('div', 'cols2');
+  function spec(label) { var s = el('div', 'specimen'); s.appendChild(el('div', 'eyebrow', label)); kg.appendChild(s); return s; }
+  var sb = spec('Buttons');
+  sb.appendChild(h('div', 'btn-row', '<button class="btn primary" type="button">' + esc(X.buttons.primary) + '</button><button class="btn secondary" type="button">' + esc(X.buttons.secondary) + '</button><button class="btn accent" type="button">' + esc(X.buttons.accent) + '</button>'));
+  sb.appendChild(h('div', 'btn-row', '<button class="btn danger" type="button">' + esc(X.buttons.danger) + '</button><button class="btn primary" type="button" disabled>Disabled</button>'));
+  sb.appendChild(h('p', 'cap', 'Primary is ' + esc(byKey[R.primary].name) + ' with ' + esc(byKey[R.primary].modes.light.onLabel.toLowerCase()) + ' in light mode. The accent button is ' + esc(byKey[R.accent].name) + ' and always carries the text color that passes on it.'));
+  var sk = spec('KPI cards');
+  var kp = el('div', 'kpis');
+  X.kpis.forEach(function (k) { kp.appendChild(h('div', null, '<div class="kpiLabel">' + esc(k.label) + '</div><div class="kpiValue">' + esc(k.value) + '</div><span class="delta ' + (k.up ? 'up' : 'down') + '">' + (k.up ? '↑ ' : '↓ ') + esc(k.delta) + '</span>')); });
+  sk.appendChild(kp);
+  sk.appendChild(el('p', 'cap', 'Up is ' + byKey[R.primary].name + ' and down is ' + (S.error && byKey[S.error] ? byKey[S.error].name : 'the error red') + ', each with an arrow, so color is never the only cue.'));
+  var stb = spec('Tabs and segmented control');
+  var tl = el('div', 'tabList'); tl.setAttribute('role', 'tablist');
+  X.tabs.forEach(function (t, i) { var b = el('button', 'tab', t); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', i === 0 ? 'true' : 'false'); tl.appendChild(b); });
+  tl.addEventListener('click', function (e) { if (e.target.classList.contains('tab')) tl.querySelectorAll('.tab').forEach(function (x) { x.setAttribute('aria-selected', x === e.target ? 'true' : 'false'); }); });
+  stb.appendChild(tl);
+  var sg = el('div', 'segmented');
+  X.segments.forEach(function (t, i) { var b = el('button', 'segment', t); b.type = 'button'; b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false'); sg.appendChild(b); });
+  sg.addEventListener('click', function (e) { if (e.target.classList.contains('segment')) sg.querySelectorAll('.segment').forEach(function (x) { x.setAttribute('aria-pressed', x === e.target ? 'true' : 'false'); }); });
+  stb.appendChild(sg);
+  var sf = spec('Form field');
+  sf.appendChild(h('div', 'field', '<label for="f1">' + esc(X.input.label) + '</label><input id="f1" type="email" placeholder="' + esc(X.input.placeholder) + '"><span class="help">' + esc(X.input.help) + '</span>'));
+  sf.appendChild(h('div', 'field bad', '<label for="f2">' + esc(X.input.label) + '</label><input id="f2" type="email" value="not-an-email" aria-invalid="true" aria-describedby="f2h"><span class="help" id="f2h">⚠ ' + esc(X.input.error) + '</span>'));
+  sf.appendChild(el('p', 'cap', 'Input borders use the secondary text grey (the border grey is too faint to outline a field), and placeholders use secondary text too.'));
+  var sn = spec('Notices');
+  sn.appendChild(el('div', 'notice info', 'ⓘ ' + X.notices.info));
+  sn.appendChild(el('div', 'notice highlight', X.notices.highlight));
+  sn.appendChild(el('div', 'notice error', '⚠ ' + X.notices.error));
+  var sr = spec('Rows, progress and tags');
+  var rows = el('div', 'rows');
+  X.rows.forEach(function (r) { var d = el('div', r[1] === 'hover' || r[1] === 'selected' ? r[1] : null); d.appendChild(el('span', null, r[0])); d.appendChild(el('span', null, r[1])); rows.appendChild(d); });
+  sr.appendChild(rows);
+  sr.appendChild(h('div', 'progress', '<div class="bar"><span style="width:' + Number(X.progress) + '%"></span></div><span>' + Number(X.progress) + '%</span>'));
+  var tags = el('div', 'tags');
+  D.brands.forEach(function (b) { var t = el('span', 'tag', (X.tags && X.tags[b.key]) || b.name); t.style.background = 'var(--' + b.key + '-soft)'; tags.appendChild(t); });
+  sr.appendChild(tags);
+  s7.appendChild(kg);
+
+  // ---------- 8 accessibility ----------
+  var s8 = section('access', add('access', 'Accessibility'), 'Accessibility', 'Measured, not eyeballed',
+    'Contrast and color-blindness results come from brand-palette\'s checker: WCAG 2.2 ratios and OKLab distance (ΔEOK) under simulated protanopia, deuteranopia and tritanopia (Machado 2009).');
+  var ag = el('div', 'cols3');
+  ag.appendChild(frame('Passes', list(D.passes.map(esc))));
+  ag.appendChild(frame('Watch', list(D.watch.length ? D.watch.map(esc) : ['Nothing flagged.'])));
+  ag.appendChild(frame('Always', list(D.always)));
+  s8.appendChild(ag);
+
+  // ---------- 9 tokens ----------
+  var s9 = section('tokens', add('tokens', 'Tokens'), 'Tokens', 'Copy the whole system',
+    'CSS custom properties for both modes. They follow the system setting and also respond to <code>data-theme="light"</code> or <code>data-theme="dark"</code> on the root element. This page is styled with exactly these values.');
+  var cb = el('div', 'copybar'); cb.appendChild(el('span', 'cap', 'CSS custom properties · light and dark'));
+  var cbtn = el('button', 'btn primary', 'Copy tokens'); cbtn.type = 'button';
+  cbtn.addEventListener('click', function () { copy(D.css, 'tokens'); });
+  cb.appendChild(cbtn); s9.appendChild(cb);
+  var pre = el('pre', null, D.css); pre.style.maxHeight = '420px'; s9.appendChild(pre);
+
+  // ---------- 10 files (optional) ----------
+  if (S.files && S.files.length) {
+    var s10 = section('files', add('files', 'Where it lives'), 'Where it lives', S.files_title || 'The files that hold the brand', S.files_lede);
+    var fgd = el('div', 'cols3');
+    S.files.forEach(function (f) { var c = el('div', 'file'); c.appendChild(el('div', 'path', f.path)); c.appendChild(h('p', null, f.text)); fgd.appendChild(c); });
+    s10.appendChild(fgd);
+    if (S.change_process) { var g = el('div', 'guard'); g.appendChild(el('h3', null, 'Changing a color')); g.appendChild(h('p', null, S.change_process)); s10.appendChild(g); }
+  }
+
+  // nav + footer
+  var nl = document.getElementById('navlinks');
+  nav.forEach(function (x) { var a = el('a', null, x[1]); a.href = '#' + x[0]; nl.appendChild(a); });
+  document.getElementById('foot').textContent = S.footer || (S.name + ' brand reference · palette "' + D.paletteName + '" · built with brand-builder');
+
+  // theme
+  function setTheme(v) {
+    if (v === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', v);
+    try { localStorage.setItem('brand-theme', v); } catch (e) {}
+    applyMode();
+  }
+  // The spec can open the page in one mode (default_theme); a viewer's own choice wins.
+  var saved = null;
+  try { saved = localStorage.getItem('brand-theme'); } catch (e) {}
+  if (saved === 'light' || saved === 'dark') root.setAttribute('data-theme', saved);
+  else if (saved !== 'auto' && (S.default_theme === 'light' || S.default_theme === 'dark')) root.setAttribute('data-theme', S.default_theme);
+  document.querySelectorAll('.theme button').forEach(function (b) { b.addEventListener('click', function () { setTheme(b.getAttribute('data-set')); }); });
+  if (mq.addEventListener) mq.addEventListener('change', applyMode);
+  applyMode();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+{
+  "name": "Rain in My Head",
+  "description": "Rain blue and neon pink, with a deep violet from the moon doorway and neon alley.",
+  "seeds": [
+    "#4A78B8",
+    "#FF3FA4"
+  ],
+  "brand": [
+    {
+      "key": "rain",
+      "name": "Rain",
+      "usage": "Primary buttons, links, player controls",
+      "light": {
+        "base": "#4A78B8",
+        "strong": "#28528C",
+        "soft": "#9BB6DB",
+        "surface": "#EDF4FE"
+      },
+      "dark": {
+        "base": "#91B8EF",
+        "strong": "#B1D2FF",
+        "soft": "#334865",
+        "surface": "#19222F"
+      }
+    },
+    {
+      "key": "neon",
+      "name": "Neon",
+      "usage": "Now playing, likes, active states",
+      "light": {
+        "base": "#FF3FA4",
+        "strong": "#CB047C",
+        "soft": "#FF9EC7",
+        "surface": "#FEEFF4"
+      },
+      "dark": {
+        "base": "#FEABCD",
+        "strong": "#FECFE1",
+        "soft": "#7F2E55",
+        "surface": "#2D1C23"
+      }
+    },
+    {
+      "key": "dusk",
+      "name": "Dusk",
+      "usage": "Moods, tags, playlist covers",
+      "light": {
+        "base": "#5D2968",
+        "strong": "#380541",
+        "soft": "#B192B8",
+        "surface": "#F9F0FB"
+      },
+      "dark": {
+        "base": "#B285BC",
+        "strong": "#C9A1D2",
+        "soft": "#452E4B",
+        "surface": "#281D2A"
+      }
+    }
+  ],
+  "neutrals": {
+    "text": {
+      "light": "#23272C",
+      "dark": "#E1E5EA"
+    },
+    "muted": {
+      "light": "#5E646D",
+      "dark": "#A5ABB4"
+    },
+    "line": {
+      "light": "#A6ABB2",
+      "dark": "#494D54"
+    },
+    "page": {
+      "light": "#EFF2F6",
+      "dark": "#16181C"
+    }
+  },
+  "notes": []
+}

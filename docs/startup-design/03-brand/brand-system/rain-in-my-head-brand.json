@@ -1,0 +1,310 @@
+{
+ "palette": "pal-2.json",
+ "name": "Rain in My Head",
+ "title_accent": "Rain",
+ "title": "Rain in My Head Brand",
+ "kicker": "music player \u00b7 brand reference",
+ "default_theme": "dark",
+ "lede": "A music player for late, rainy nights. Rain blue sets the calm, neon pink marks what's playing, and moon violet holds the moods. Small pieces of the early internet (pixel clocks and little windows) keep it playful.",
+ "hero_label": "Rain falling into ripple rings under a violet crescent moon, with one neon pink line and a sparkle",
+ "hero_svg": "<svg viewBox=\"0 0 400 320\" aria-hidden=\"true\"><g style=\"fill:none;stroke:var(--rain-text)\" stroke-width=\"2\"><ellipse cx=\"200\" cy=\"250\" rx=\"40\" ry=\"10\"/><ellipse cx=\"200\" cy=\"250\" rx=\"90\" ry=\"22\" opacity=\".7\"/><ellipse cx=\"200\" cy=\"250\" rx=\"150\" ry=\"38\" opacity=\".4\"/></g><path d=\"M300 40 a34 34 0 1 0 30 52 a28 28 0 1 1 -30 -52z\" style=\"fill:var(--dusk-soft)\"/><g style=\"stroke:var(--rain)\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M60 30v40M110 70v40M160 20v40M250 90v40M340 140v40M80 140v40M300 190v30M130 170v30\"/></g><path d=\"M200 120c-14 22-22 34-22 46a22 22 0 0 0 44 0c0-12-8-24-22-46z\" style=\"fill:var(--rain-soft);stroke:var(--rain-text)\" stroke-width=\"2\"/><path d=\"M40 300 C 120 270, 280 330, 360 290\" style=\"fill:none;stroke:var(--neon)\" stroke-width=\"5\" stroke-linecap=\"round\"/><g style=\"fill:var(--neon)\"><path d=\"M340 60l4 10 10 4-10 4-4 10-4-10-10-4 10-4z\"/></g></svg>",
+ "stat": [
+  "1",
+  "neon glow per screen"
+ ],
+ "brand": {
+  "title": "Night rain, one neon light",
+  "lede": "The mood board has four parts: rain, nocturnal scenes, neon, and early-internet nostalgia. Each brand color takes one job from them."
+ },
+ "motifs": [
+  {
+   "name": "Rain",
+   "color": "rain",
+   "role": "calm and control",
+   "text": "Ripple rings and droplets: play button, scrubber, volume, links. Most of the screen is rain.",
+   "glyph_svg": "<svg width=\"64\" height=\"40\" viewBox=\"0 0 64 40\" aria-hidden=\"true\"><g style=\"fill:none;stroke:var(--rain-text)\" stroke-width=\"2.5\"><ellipse cx=\"32\" cy=\"24\" rx=\"8\" ry=\"3\"/><ellipse cx=\"32\" cy=\"24\" rx=\"18\" ry=\"7\"/><ellipse cx=\"32\" cy=\"24\" rx=\"28\" ry=\"12\" opacity=\".5\"/></g></svg>"
+  },
+  {
+   "name": "Neon",
+   "color": "neon",
+   "role": "what's playing now",
+   "text": "The one glowing thing: the current track, a like, a live state. Like a neon sign on a wet street.",
+   "glyph_svg": "<svg width=\"64\" height=\"40\" viewBox=\"0 0 64 40\" aria-hidden=\"true\"><path d=\"M6 30 C 20 6, 34 34, 58 10\" style=\"fill:none;stroke:var(--neon)\" stroke-width=\"5\" stroke-linecap=\"round\"/></svg>"
+  },
+  {
+   "name": "Dusk",
+   "color": "dusk",
+   "role": "moods and night scenes",
+   "text": "Moon, doorway, and forest: mood tags, playlist covers, and the second chart series.",
+   "glyph_svg": "<svg width=\"64\" height=\"40\" viewBox=\"0 0 64 40\" aria-hidden=\"true\"><path d=\"M30 4 a16 16 0 1 0 14 26 a13 13 0 1 1 -14 -26z\" style=\"fill:var(--dusk-text)\"/></svg>"
+  },
+  {
+   "name": "Static",
+   "color": "rain",
+   "role": "early-internet play",
+   "text": "Pixel clocks (VT323), little window title bars, and sparkles for empty states, errors, and likes. Keep it small.",
+   "glyph_svg": "<svg width=\"64\" height=\"40\" viewBox=\"0 0 64 40\" aria-hidden=\"true\"><g style=\"fill:none;stroke:var(--text)\" stroke-width=\"2\"><rect x=\"6\" y=\"6\" width=\"52\" height=\"30\" rx=\"2\"/><path d=\"M6 14h52\"/></g><g style=\"fill:var(--text)\"><rect x=\"50\" y=\"8\" width=\"4\" height=\"4\"/></g></svg>"
+  }
+ ],
+ "personality": {
+  "caption": "How it should feel at 1am with headphones on.",
+  "is": [
+   "Calm",
+   "Dreamy",
+   "Cozy",
+   "A little playful",
+   "Nocturnal"
+  ],
+  "is_not": [
+   "Loud",
+   "Corporate",
+   "Bright daytime",
+   "Cluttered"
+  ]
+ },
+ "names": [
+  [
+   "In headlines",
+   "<b>Rain in My Head</b>, title case, \"in\" lowercase"
+  ],
+  [
+   "Short form",
+   "<b>RIMH</b>, only for the app icon and file names"
+  ],
+  [
+   "Never",
+   "\"Rain In My Head\" or \"RainInMyHead\""
+  ]
+ ],
+ "roles": {
+  "primary": "rain",
+  "accent": "neon",
+  "data": "rain",
+  "highlight": "dusk"
+ },
+ "color_rules": {
+  "rain": "Buttons, links, controls, and focus rings. In light mode buttons use the darker rain step for white text.",
+  "neon": "Now playing and likes only. One glow per screen (see Signature).",
+  "dusk": "Mood tags, playlist covers, and night backdrops."
+ },
+ "charts": {
+  "series": [
+   {
+    "key": "rain",
+    "label": "listening time"
+   },
+   {
+    "key": "dusk",
+    "label": "comparison"
+   }
+  ],
+  "ramp": "rain",
+  "title": "Listening data",
+  "lede": "Stats stay calm: rain and dusk only. Neon is never a chart color.",
+  "bars_label": "Example data \u00b7 minutes listened per night",
+  "heat_label": "Example data \u00b7 plays by hour",
+  "rules": [
+   "Rain is always the first series.",
+   "Neon never becomes a series; it is for what's playing now."
+  ]
+ },
+ "signature": {
+  "nav": "Signature",
+  "title": "One neon glow per screen",
+  "lede": "Neon only means \"this is playing now\" or \"you liked this.\" If two things glow, neither one stands out.",
+  "do": {
+   "html": "<div class=\"rimh-row\">Last Train Home <span class=\"cap\">4:12</span></div><div class=\"rimh-row rimh-on\">Neon Puddles <span class=\"cap\">3:41</span></div><div class=\"rimh-row\">Moon Doorway <span class=\"cap\">2:58</span></div>",
+   "caption": "Only the playing track glows."
+  },
+  "dont": {
+   "html": "<div class=\"rimh-row rimh-on\">Last Train Home</div><div class=\"rimh-row rimh-on\">Neon Puddles</div><div class=\"rimh-row rimh-on\">Moon Doorway</div>",
+   "caption": "Everything glows, so nothing reads as playing."
+  },
+  "css": ".rimh-row{padding:.6rem .9rem;border-radius:var(--radius);display:flex;justify-content:space-between;margin-bottom:.4rem;background:var(--surface);color:var(--text)} .rimh-on{box-shadow:0 0 0 2px var(--neon),0 0 18px var(--neon-soft)}"
+ },
+ "type": {
+  "title": "Neon signs, soft windows, pixel clocks",
+  "lede": "Tilt Neon looks like the bent glass tubes in the neon photos, Nunito's round shapes match the cute pastel windows, and VT323 brings the old-OS screens to timestamps and track numbers.",
+  "display": {
+   "family": "Tilt Neon",
+   "weights": [
+    400
+   ],
+   "role": "Headlines",
+   "sample": "Rain in My Head",
+   "chars": "Aa Bb Gg Rr Il1 O0 0123456789",
+   "use": "Screen titles and the wordmark. Never below 24px.",
+   "fallback": "ui-sans-serif, system-ui, sans-serif"
+  },
+  "ui": {
+   "family": "Nunito",
+   "weights": [
+    400,
+    600,
+    700
+   ],
+   "role": "Interface and body",
+   "sample": "Let the rain play",
+   "chars": "Aa Bb Gg Rr Il1 O0 0123456789",
+   "use": "",
+   "fallback": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif"
+  },
+  "mono": {
+   "family": "VT323",
+   "weights": [
+    400
+   ],
+   "role": "Timestamps and track numbers",
+   "sample": "font-variant-numeric: tabular-nums;",
+   "chars": "Aa Bb Gg Rr Il1 O0 0123456789",
+   "use": "",
+   "fallback": "ui-monospace, SFMono-Regular, Menlo, monospace"
+  },
+  "scale": [
+   {
+    "label": "Display",
+    "spec": "Tilt Neon 2.75rem / 400",
+    "font": "display",
+    "size": "2.75rem",
+    "weight": 400,
+    "line": 1.1,
+    "sample": "Let the rain play"
+   },
+   {
+    "label": "Heading",
+    "spec": "Nunito 1.5rem / 700",
+    "font": "ui",
+    "size": "1.5rem",
+    "weight": 700,
+    "line": 1.25,
+    "sample": "Midnight Drizzle"
+   },
+   {
+    "label": "Body",
+    "spec": "Nunito 1.0625rem / 400",
+    "font": "ui",
+    "size": "1.0625rem",
+    "weight": 400,
+    "line": 1.6,
+    "sample": "Rain in My Head turns your late-night listening into a quiet room. Pick a mood, and the player fills the screen with soft rain, slow neon, and the songs that fit."
+   },
+   {
+    "label": "Button",
+    "spec": "Nunito 1rem / 700",
+    "font": "ui",
+    "size": "1rem",
+    "weight": 700,
+    "line": 1.2,
+    "sample": "Play mood"
+   },
+   {
+    "label": "Caption",
+    "spec": "Nunito 1rem / 600",
+    "font": "ui",
+    "size": "1rem",
+    "weight": 600,
+    "line": 1.5,
+    "sample": "Neon Puddles \u00b7 3:41"
+   },
+   {
+    "label": "Time",
+    "spec": "VT323 1.25rem / 400",
+    "font": "mono",
+    "size": "1.25rem",
+    "weight": 400,
+    "line": 1.2,
+    "tabular": true,
+    "sample": "01:24 / 03:41"
+   }
+  ]
+ },
+ "layout": {
+  "title": "Layout",
+  "lede": "One column on phones, a sidebar of moods on desktop.",
+  "shell": "sidebar",
+  "shell_label": "sidebar 240px \u00b7 main column \u00b7 player bar 80px",
+  "radius": "0.75rem",
+  "spacing": [
+   4,
+   8,
+   12,
+   16,
+   24,
+   32,
+   48,
+   64
+  ],
+  "facts": [
+   [
+    "--radius",
+    "0.75rem on cards and buttons; the play button is a circle"
+   ],
+   [
+    "player bar",
+    "fixed to the bottom, 80px tall"
+   ]
+  ]
+ },
+ "samples": {
+  "kpis": [
+   {
+    "label": "Minutes this week",
+    "value": "412",
+    "delta": "+12%",
+    "up": true
+   },
+   {
+    "label": "Moods played",
+    "value": "9",
+    "delta": "+2",
+    "up": true
+   }
+  ],
+  "tabs": [
+   "Now playing",
+   "Moods",
+   "Library"
+  ],
+  "segments": [
+   "Tonight",
+   "This week"
+  ],
+  "buttons": {
+   "primary": "Play mood",
+   "secondary": "Add to queue",
+   "accent": "Like",
+   "danger": "Delete playlist"
+  },
+  "input": {
+   "label": "Search songs or moods",
+   "placeholder": "rainy train ride",
+   "help": "Try a feeling, a place, or a time of night.",
+   "error": "Nothing found. Try another mood."
+  },
+  "notices": {
+   "info": "Offline mode: playing saved songs.",
+   "highlight": "New mood: Midnight Drizzle.",
+   "error": "uh oh! That song couldn't load."
+  },
+  "rows": [
+   [
+    "Last Train Home",
+    "done"
+   ],
+   [
+    "Neon Puddles",
+    "selected"
+   ],
+   [
+    "Moon Doorway",
+    "hover"
+   ]
+  ],
+  "progress": 38,
+  "tags": {
+   "dusk": "Lo-fi",
+   "rain": "Rainy"
+  }
+ },
+ "footer": "Rain in My Head \u00b7 Moon violet palette \u00b7 example copy"
+}

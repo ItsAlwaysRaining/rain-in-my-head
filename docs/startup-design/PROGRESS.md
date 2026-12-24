@@ -1,7 +1,7 @@
 # PROGRESS: Rain in My Head (startup-design)
 
 Created: 2026-11-18
-Last updated: 2026-11-18
+Last updated: 2026-12-23
 
 - Language: English
 - Mode: Full, adapted for a portfolio project (no financial projections; interviews deferred)
@@ -24,3 +24,4 @@ Last updated: 2026-11-18
 ## Notes
 - Worktree: ../rain-in-my-head-startup-design on branch docs/startup-design
 - A first-pass competitor list was given in chat on 2026-11-18. It gets formalized in Phase 3.
+- 2026-12-23: Brand system files added to `03-brand/brand-system/` (brand page, brand and type tokens, palette 2). Linked from the README.
