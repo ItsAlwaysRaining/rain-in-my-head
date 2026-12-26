@@ -24571,3 +24571,5 @@
 {"artist_key":"piezo","name":"Piezo","mbid":"eae888e3-9165-40f3-b5bf-dd5cb1a9435e","global_listeners":23354,"global_playcount":103604,"fetched_at":1798006076,"tags":[["techno",100],["electronic",56],["idm",16],["progressive rock",16]]}
 {"artist_key":"ninze","name":"Ninze","mbid":"5edf96af-482a-4b92-9cc8-8d33a603c4f1","global_listeners":20942,"global_playcount":140886,"fetched_at":1798153198,"tags":[["ketapop",100],["electronic",25],["deep house",16],["germany",16]]}
 {"artist_key":"dr. toast","name":"Dr. Toast","mbid":"d594b1d8-a3e5-4851-91d7-6a6cc36139c6","global_listeners":18088,"global_playcount":172958,"fetched_at":1798206983,"tags":[["chillout",44],["electronic",29]]}
+{"artist_key":"dav julca","name":"Dav Julca","mbid":null,"global_listeners":8550,"global_playcount":26509,"fetched_at":1798322176,"tags":[]}
+{"artist_key":"meg stalter","name":"Meg Stalter","mbid":null,"global_listeners":51960,"global_playcount":317372,"fetched_at":1798322176,"tags":[["pop",100],["electronic",44],["queer",29],["dance",29]]}
